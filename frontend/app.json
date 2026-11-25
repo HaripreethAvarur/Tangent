@@ -20,6 +20,18 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "e04a2b69-57db-413e-a42f-bfa126dd7c5e"
+      }
+    },
+    "owner": "haripreeth21s-team",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/e04a2b69-57db-413e-a42f-bfa126dd7c5e"
     }
   }
 }
