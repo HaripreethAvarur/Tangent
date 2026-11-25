@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node and Expo
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# SQLite database file
+*.db
+*.sqlite3
+
+# Editors and OS
+.vscode/
+.DS_Store
