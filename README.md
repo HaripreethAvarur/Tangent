@@ -1,0 +1,164 @@
+# Tangent
+
+Tangent is an open-source app that nudges two nearby people who share interests to say hi.
+
+When someone with shared interests is physically near you, both phones buzz with one question: "Someone near you shares your interests, want to say hi?". Names are revealed only if both people tap yes, and then they can chat. Nobody ever sees anyone's location, only a rough distance like "within 100 m".
+
+It is a nudge to talk to a stranger on campus, not a dating app.
+
+## What works today
+
+- A **FastAPI backend** with a health check (`GET /health`) and a location endpoint (`POST /location`).
+- A **database layer** that runs on a local SQLite file or on hosted PostgreSQL, chosen by one environment variable.
+- A **phone app** (React Native with Expo) that:
+  - checks that the server is reachable and shows "Server is ok",
+  - asks for location permission,
+  - reads the phone's GPS position and sends it to the server every 15 seconds while the app is open,
+  - shows the current latitude, longitude, the time of the last successful send, and any error in red.
+- The backend is **hosted on Render** with a managed PostgreSQL database, and redeploys on every push to `main`.
+- The phone app is **published through Expo (EAS Update)** and opened in the Expo Go app, so no laptop needs to be on the same Wi-Fi as the phone.
+
+The app currently uses a random temporary user id per app launch. Accounts, interest tags, matching, consent and chat come next (see [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) and [docs/ROADMAP.md](docs/ROADMAP.md)).
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    Phone["Phone<br/>Expo Go app"] -- "GET /health<br/>POST /location every 15 s" --> Backend["FastAPI backend<br/>(Render)"]
+    Backend -- "save latest position<br/>one row per user" --> Database[("PostgreSQL<br/>(Render)")]
+    Developer["Developer"] -- "git push" --> GitHub["GitHub repo"]
+    GitHub -- "auto deploy" --> Backend
+    Developer -- "eas update" --> Expo["Expo update servers"]
+    Expo -- "app code" --> Phone
+```
+
+## Repository layout
+
+```
+backend/
+  main.py                    starts the server (python main.py)
+  requirements.txt           Python packages
+  app/
+    server.py                builds the FastAPI app, creates tables, plugs in routes
+    settings.py              reads PORT and DATABASE_URL in one place
+    database/                engine, table definitions, table creation
+    locations/               saving a user's latest position
+    routes/                  thin HTTP routes (health, location)
+    request_and_response_shapes/   Pydantic models for request and response bodies
+  tests/                     pytest tests (use a throwaway SQLite file)
+  scripts/show_latest_locations.py   prints the latest_locations table
+frontend/
+  App.tsx                    the screen
+  src/settings/              server address and temporary user id
+  src/server_calls/          one file per backend area, plain fetch
+  src/repeating_tasks/       the 15 second location loop
+render.yaml                  Render Blueprint (web service plus PostgreSQL)
+docs/                        spec, roadmap, deployment guide, development log
+```
+
+## Requirements
+
+- Python 3.11 or newer
+- Node.js 20 or newer
+- The **Expo Go** app on your phone
+- For hosting: free accounts on [Render](https://render.com) and [Expo](https://expo.dev)
+
+On the University of Michigan Great Lakes cluster, load the tools first:
+
+```bash
+module load python/3.11.5 node.js/22.14.0
+```
+
+## Run the backend and tests
+
+```bash
+cd backend
+python3 -m venv ../.venv
+source ../.venv/bin/activate          # Windows: ..\.venv\Scripts\activate
+pip install -r requirements.txt
+pytest                                # all tests must pass
+python main.py                        # serves on http://0.0.0.0:8000
+```
+
+Check it: open `http://localhost:8000/health`, which should show `{"status":"ok"}`. Interactive API docs are at `http://localhost:8000/docs`.
+
+Environment variables (see `backend/.env.example`):
+
+| Name | Default | Meaning |
+|---|---|---|
+| `PORT` | `8000` | Port the server listens on. Render sets this itself. |
+| `DATABASE_URL` | `sqlite:///./tangent.db` | Database address. `postgres://` addresses are rewritten automatically to the form SQLAlchemy needs. |
+
+## Run the phone app
+
+There are two ways. Both need the backend address in `EXPO_PUBLIC_API_URL`.
+
+### Option 1: laptop and phone on the same Wi-Fi
+
+```bash
+cd frontend
+npm install
+echo "EXPO_PUBLIC_API_URL=http://<laptop-ip>:8000" > .env
+npx expo start
+```
+
+Find the laptop IP with `ipconfig getifaddr en0` (Mac) or `ipconfig` (Windows). Scan the QR code with Expo Go (Android) or the Camera app (iPhone). `cd backend && python main.py --with-app` starts the backend and the Expo dev server together.
+
+Campus Wi-Fi often blocks phone to laptop traffic. If the phone cannot open `http://<laptop-ip>:8000/health`, use a phone hotspot or Option 2.
+
+### Option 2: hosted backend and published app (works from anywhere)
+
+This is how the project is currently tested, because it works from a remote machine such as Great Lakes.
+
+1. **Backend:** deploy once with the Render Blueprint, following [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). After that, every `git push` to `main` redeploys.
+2. **Server address for the app:** store it once as an Expo environment variable:
+   ```bash
+   cd frontend
+   npx eas-cli@latest login --device        # device code login, works on remote machines
+   npx eas-cli@latest env:create --name EXPO_PUBLIC_API_URL --value https://<your-service>.onrender.com \
+       --environment development --environment preview --environment production --visibility plaintext
+   ```
+3. **Publish the app** after each change:
+   ```bash
+   npx eas-cli@latest update --branch main --environment development --message "what changed"
+   ```
+4. **Open it on the phone:** sign in to Expo Go with the same Expo account, open the update on expo.dev, click **Preview** and scan the QR code. Afterwards, fully closing and reopening the app loads the newest update.
+
+## Look inside the database
+
+`backend/scripts/show_latest_locations.py` prints every row of the `latest_locations` table using `DATABASE_URL`:
+
+```bash
+cd backend
+../.venv/bin/python scripts/show_latest_locations.py        # local SQLite
+```
+
+For the hosted database, copy the **External Database URL** from the Render database page and enter it without echoing it (it contains the password). The Great Lakes cluster blocks outgoing database connections (port 5432), so run this on a personal computer:
+
+```bash
+pip install "psycopg[binary]"
+read -s "DATABASE_URL?DB URL: " && export DATABASE_URL && echo     # zsh (Mac)
+# bash: read -s -p "DB URL: " DATABASE_URL && export DATABASE_URL && echo
+python -c 'import os, psycopg; rows = psycopg.connect(os.environ["DATABASE_URL"]).execute("select * from latest_locations").fetchall(); [print(r) for r in rows]; print(len(rows), "rows")'
+```
+
+Each row is `(user_id, latitude, longitude, updated_at)`.
+
+## Contributing
+
+- `main` must always run. Build each feature on its own branch (for example `feature/blocking`) and merge it when its tests pass.
+- Keep files small (about 30 to 40 lines, never above 60), one job per file, descriptive names, type hints, and a comment on every meaningful line.
+- Run `cd backend && pytest` and `cd frontend && npx tsc --noEmit` before every commit.
+- Never commit secrets. `.env` files are ignored by git.
+
+## Documents
+
+- [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md): everything done so far, problems hit and decisions taken
+- [docs/MVP_SPEC.md](docs/MVP_SPEC.md): the full first version specification
+- [docs/ROADMAP.md](docs/ROADMAP.md): later versions (privacy, safety, real time, smarter matching)
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): deploying the backend on Render
+- [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md): the course and the idea
+
+## License
+
+GNU Affero General Public License v3.0, see [LICENSE](LICENSE).
