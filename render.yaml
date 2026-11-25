@@ -1,0 +1,25 @@
+# Render Blueprint: one web service for the backend plus one PostgreSQL database.
+# Render reads this file when you choose New > Blueprint and pick this repo.
+services:
+  - type: web
+    name: tangent-backend
+    runtime: python
+    plan: free
+    rootDir: backend                          # commands below run inside the backend folder
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py              # the same command we use locally
+    healthCheckPath: /health                  # Render waits for this to answer before going live
+    autoDeploy: true                          # every push to main redeploys
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tangent-db
+          property: connectionString          # settings.py fixes the postgres:// prefix
+
+databases:
+  - name: tangent-db
+    plan: free
+    databaseName: tangent
+    user: tangent
