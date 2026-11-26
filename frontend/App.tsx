@@ -1,37 +1,45 @@
-// The root of the phone app. For milestone 1 it checks the server and sends GPS every 15 seconds.
+// The root of the phone app. It only decides which screen to show, using one state variable.
+// v2: a navigation library once there are more screens.
 
-import { useEffect, useState } from "react"; // React tools for running code and storing values
-import { StyleSheet, Text, View } from "react-native"; // basic building blocks of a screen
+import { useState } from "react"; // React tool for storing values
 
-import { useSendLocationEvery15Seconds } from "./src/repeating_tasks/useSendLocationEvery15Seconds";
-import { checkServerHealth } from "./src/server_calls/health_calls"; // GET /health
-import { TEMPORARY_USER_ID } from "./src/settings/temporary_user_id"; // replaced by login in milestone 2
+import { deleteLoginToken, saveLoginToken } from "./src/saved_login/login_token_storage"; // saved login
+import { InterestPickerScreen } from "./src/screens/InterestPickerScreen";
+import { LoginScreen } from "./src/screens/LoginScreen";
+import { NearbyScreen } from "./src/screens/NearbyScreen";
+import { SignupScreen } from "./src/screens/SignupScreen";
+import { StartingScreen } from "./src/screens/StartingScreen";
+
+type ScreenName = "starting" | "signup" | "login" | "interests" | "nearby"; // every screen the app has
 
 export default function App() {
-  // The health message shown on screen; starts as a waiting message.
-  const [serverStatusMessage, setServerStatusMessage] = useState<string>("Checking server...");
-  const locationStatus = useSendLocationEvery15Seconds(TEMPORARY_USER_ID); // starts the 15 second loop
+  const [currentScreen, setCurrentScreen] = useState<ScreenName>("starting"); // always begin by checking login
+  const [loginToken, setLoginToken] = useState<string>(""); // empty until logged in
 
-  useEffect(() => {
-    checkServerHealth().then(setServerStatusMessage); // ask once when the app opens
-  }, []); // the empty list means "run only on the first render"
+  async function rememberLogin(newToken: string): Promise<void> {
+    await saveLoginToken(newToken); // survives closing the app
+    setCurrentScreen("starting"); // StartingScreen then decides: tag picker or Nearby
+  }
 
-  return (
-    <View style={styles.screen}>
-      <Text style={styles.title}>Tangent</Text>
-      <Text>{serverStatusMessage}</Text>
-      <Text style={styles.gap}>My user id: {TEMPORARY_USER_ID}</Text>
-      <Text>Latitude: {locationStatus.latitude?.toFixed(5) ?? "waiting for GPS"}</Text>
-      <Text>Longitude: {locationStatus.longitude?.toFixed(5) ?? "waiting for GPS"}</Text>
-      <Text>Last sent: {locationStatus.lastSuccessfulSendTime ?? "not yet"}</Text>
-      {locationStatus.problem && <Text style={styles.problem}>{locationStatus.problem}</Text>}
-    </View>
-  );
+  async function logOut(): Promise<void> {
+    await deleteLoginToken(); // v2: also delete the token on the server
+    setLoginToken("");
+    setCurrentScreen("login");
+  }
+
+  if (currentScreen === "starting") {
+    return <StartingScreen
+      onLoggedIn={(savedToken, hasPickedTags) => { setLoginToken(savedToken); setCurrentScreen(hasPickedTags ? "nearby" : "interests"); }}
+      onNeedsLogin={() => setCurrentScreen("signup")} />;
+  }
+  if (currentScreen === "signup") {
+    return <SignupScreen onSignedUp={rememberLogin} onWantsLogin={() => setCurrentScreen("login")} />;
+  }
+  if (currentScreen === "login") {
+    return <LoginScreen onLoggedIn={rememberLogin} onWantsSignup={() => setCurrentScreen("signup")} />;
+  }
+  if (currentScreen === "interests") {
+    return <InterestPickerScreen loginToken={loginToken} onSaved={() => setCurrentScreen("nearby")} />;
+  }
+  return <NearbyScreen loginToken={loginToken} onEditInterests={() => setCurrentScreen("interests")} onLogOut={logOut} />;
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#fff" },
-  title: { fontSize: 28, fontWeight: "bold", marginBottom: 12 }, // big app name at the top
-  gap: { marginTop: 16 }, // space between the health line and the location lines
-  problem: { color: "red", marginTop: 12, textAlign: "center" }, // errors stand out
-});

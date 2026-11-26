@@ -6,10 +6,14 @@ from fastapi import FastAPI  # the web framework
 from app.database.create_tables import create_all_tables  # makes missing tables
 from app.routes.health_routes import health_router  # GET /health
 from app.routes.location_routes import location_router  # POST /location
+from app.routes.profile_routes import profile_router  # GET /interest-tags, GET and PUT /profile
+from app.routes.signup_and_login_routes import signup_and_login_router  # POST /signup, POST /login
 
 create_all_tables()  # make sure every table exists before the first request arrives
 
 app = FastAPI(title="Tangent")  # the one app object the whole backend shares
 
 app.include_router(health_router)  # makes GET /health available
+app.include_router(signup_and_login_router)  # makes signup and login available
+app.include_router(profile_router)  # makes interest tags and profile available
 app.include_router(location_router)  # makes POST /location available

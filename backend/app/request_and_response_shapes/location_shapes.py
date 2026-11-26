@@ -4,9 +4,8 @@ from pydantic import BaseModel, Field  # Pydantic checks incoming JSON against t
 
 
 class LocationRequest(BaseModel):
-    """What the phone sends: who it is and where it is."""
+    """What the phone sends: where it is. Who it is comes from the login token."""
 
-    user_id: int = Field(gt=0)  # temporary until login exists in milestone 2
     latitude: float = Field(ge=-90, le=90)  # valid latitudes only
     longitude: float = Field(ge=-180, le=180)  # valid longitudes only
 
