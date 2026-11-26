@@ -10,7 +10,8 @@ It is a nudge to talk to a stranger on campus, not a dating app.
 
 - **Accounts:** sign up with email, password and first name, log in, and stay logged in after closing the app. Passwords are stored only as salted PBKDF2 hashes, and the phone keeps its login token in encrypted storage.
 - **Interests:** pick interest tags from a fixed list of 20 (music, chess, hiking, AI and machine learning, and so on), and edit them any time.
-- **Location:** while the app is open, the phone sends its GPS position every 15 seconds as the logged-in user. The server keeps only the latest position per user.
+- **Location:** while the app is open, the phone sends its GPS position every 15 seconds as the logged-in user. The server keeps only the latest position per user, and deletes any position older than 2 minutes.
+- **Matching and the buzz:** when two people with the app open are within 200 m and share at least one interest (Jaccard similarity at least 0.1), the server creates a match. Both phones check every 5 seconds, vibrate, and ask "Someone within 50 m shares 1 of your interests. Want to say hi?". Nothing identifying is shown, only a rough distance and how many interests are shared. The same two people are matched at most once every 24 hours.
 - A **FastAPI backend** with these endpoints. Everything except health, signup and login needs `Authorization: Bearer <token>`.
 
   | Endpoint | What it does |
@@ -20,14 +21,15 @@ It is a nudge to talk to a stranger on campus, not a dating app.
   | `POST /login` | email, password; returns a token |
   | `GET /interest-tags` | the fixed tag list |
   | `GET /profile`, `PUT /profile` | read or change your own first name and tags |
-  | `POST /location` | latitude, longitude; saves your latest position |
+  | `POST /location` | latitude, longitude; saves your latest position and runs matching |
+  | `GET /matches/pending` | your pending matches: id, distance bucket, number of shared tags only |
 
 - A **database layer** that runs on a local SQLite file or on hosted PostgreSQL, chosen by one environment variable. Tables: `users`, `login_tokens`, `latest_locations`.
 - A **phone app** (React Native with Expo) with Signup, Login, Interest Picker and Nearby screens. Nearby greets you by name, lists your interests, and shows your coordinates, the last successful send time, and any error in red.
 - The backend is **hosted on Render** with a managed PostgreSQL database, and redeploys on every push to `main`.
 - The phone app is **published through Expo (EAS Update)** and opened in the Expo Go app, so no laptop needs to be on the same Wi-Fi as the phone.
 
-Proximity matching and the buzz, mutual consent and reveal, and chat come next (see [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) and [docs/ROADMAP.md](docs/ROADMAP.md)).
+Answering Yes or No (mutual consent and reveal of first names) and chat come next (see [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) and [docs/ROADMAP.md](docs/ROADMAP.md)).
 
 ## How it fits together
 
@@ -55,19 +57,22 @@ backend/
     accounts/                creating accounts and checking logins
     profile/                 reading and changing your own profile
     interests/               the fixed interest tag list
-    locations/               saving a user's latest position
+    locations/               saving a user's latest position, deleting old ones
+    proximity/               haversine distance, distance labels, nearby users
+    matching/                Jaccard similarity, 24 hour pair cooldown, creating and reading matches
     routes/                  thin HTTP routes (health, signup and login, profile, location)
     request_and_response_shapes/   Pydantic models for request and response bodies
   tests/                     pytest tests (use a throwaway SQLite file)
   scripts/show_latest_locations.py   prints the latest_locations table
+  scripts/fake_nearby_user.py        a fake person beside you who says yes, for testing with one phone
 frontend/
   App.tsx                    decides which screen to show
   src/screens/               Starting, Signup, Login, Interest Picker, Nearby
-  src/components/            InterestTagButton
+  src/components/            InterestTagButton, BuzzPrompt (the Yes / No popup)
   src/saved_login/           keeps the login token in encrypted storage
   src/settings/              server address
   src/server_calls/          one shared request helper plus one file per backend area
-  src/repeating_tasks/       the 15 second location loop
+  src/repeating_tasks/       the 15 second location loop and the 5 second match check
 render.yaml                  Render Blueprint (web service plus PostgreSQL)
 docs/                        spec, roadmap, deployment guide, development log
 ```
@@ -139,6 +144,23 @@ This is how the project is currently tested, because it works from a remote mach
    npx eas-cli@latest update --branch main --environment development --message "what changed"
    ```
 4. **Open it on the phone:** sign in to Expo Go with the same Expo account, open the update on expo.dev, click **Preview** and scan the QR code. Afterwards, fully closing and reopening the app loads the newest update.
+
+## Test the buzz with one phone
+
+`backend/scripts/fake_nearby_user.py` pretends to be a second person about 30 m from you who always says yes.
+
+1. Open the app on your phone, stay on the Nearby screen, and note the latitude and longitude it shows.
+2. Run, with your numbers:
+   ```bash
+   cd backend
+   ../.venv/bin/python scripts/fake_nearby_user.py --latitude 42.2948 --longitude -83.6990 \
+       --server https://<your-service>.onrender.com
+   ```
+   The fake user "Sam" has the tags AI and machine learning and music (change them with `--tags "music,chess"`). You need at least one tag in common.
+3. Within about 20 seconds the script prints `Matched!` and the phone vibrates and shows the buzz popup. If haptics are off on the iPhone (Settings, Sounds and Haptics), only the popup appears.
+4. Stop it with Ctrl+C. The same pair is not matched again for 24 hours, so for another round add `--email fake2@example.com` (any new address).
+
+If the script says `Matched!` but the phone shows nothing, the phone is probably still on an older app version: fully close Expo Go and open the newest update through **Preview** on expo.dev.
 
 ## Look inside the database
 

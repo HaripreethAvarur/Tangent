@@ -30,6 +30,8 @@ A complete record of what has been built, why, what went wrong, what was decided
 | `eae9f01` | 2026-11-25 | Milestone 1: phone sends GPS to the server |
 | `77c3e60` | 2026-11-25 | README and this development log |
 | `1d31d5f` | 2026-11-25 | Milestone 2: signup, login and interest tags |
+| `5e64e7c` | 2026-11-25 | Log and README updated for Milestone 2 |
+| `921cd14` | 2026-11-26 | Milestone 3: proximity matching and the buzz |
 
 ---
 
@@ -184,7 +186,7 @@ Phone app:
   - `POST /location` with the token returned `{"saved":true}`; without a token 401 "Please log in first"
   - These checks left one test account, `livecheck_...@example.com` named "Check", in the database.
 - EAS update group `9e000a88-7ca5-492b-a826-d515aac64a17` ("signup, login and interest tags"), with the Render address confirmed in the bundle.
-- On the phone: not yet confirmed at the time of writing. To check: sign up, pick tags, see "Hi <name>" with Last sent updating, close and reopen the app (should skip login), log out, try a wrong password, log in again.
+- On the phone: confirmed working. Signed up as user 2 (Haripreeth) with AI and machine learning, photography, open source and travel; stayed logged in after reopening the app. The database query from the Mac showed user 2 with one login and its position stored under id 2 (no longer a random id).
 
 ### Accepted limits
 - Login tokens never expire, and logging out only forgets the token on the phone (the server copy stays). Noted as v2.
@@ -193,18 +195,63 @@ Phone app:
 
 ---
 
-## Next: Milestone 3, proximity matching and the buzz (planned, not started)
+## Milestone 3: proximity matching and the buzz
+
+### Goal
+The core Tangent moment. When two people with the app open are within 200 m and share at least one interest, the server pairs them, and both phones buzz with "Someone within 50 m shares 1 of your interests. Want to say hi?". Nobody learns who the other person is at this stage.
+
+### What was built
+Backend:
+- `app/settings.py`: all matching numbers in one place. Radius 200 m, position fresh for 120 s, minimum Jaccard 0.1, pair cooldown 24 h, unanswered buzz hidden after 120 s.
+- `app/proximity/distance_in_meters.py`: the haversine formula (Earth radius 6,371,000 m), so distances follow the Earth's curve.
+- `app/proximity/distance_bucket.py`: exact meters become "within 50 m", "within 100 m" or "within 200 m". The exact distance is never sent to a phone.
+- `app/proximity/nearby_users.py`: loads other users' positions newer than 120 s, computes the distance to each in Python, keeps those within 200 m, closest first. Simple on purpose; v2 narrows the search with H3 cells first.
+- `app/locations/delete_old_locations.py`: deletes every position older than 120 s on each location update. The server never holds GPS data longer than 2 minutes.
+- `app/database/tables/match_table.py`: `matches` (id, first_user_id always the smaller id, second_user_id, shared tags, distance bucket, both answers starting as `waiting`, status starting as `pending`, created at).
+- `app/matching/jaccard_similarity.py`: shared tags divided by all distinct tags. Hari (music, AI) and Sam (music, chess) score 1 / 3.
+- `app/matching/pair_cooldown.py`: `ordered_pair` puts the smaller id first so each pair has one spelling; `pair_was_matched_recently` checks for any match of the pair in the last 24 hours, whatever its status.
+- `app/matching/create_matches.py`: runs after every location update. For each nearby user: shared tags (in the fixed list order), at least one shared tag, Jaccard at least 0.1, not in cooldown, then insert a pending match.
+- `app/matching/read_pending_matches.py` and `GET /matches/pending`: my matches that are still `pending`, still waiting for my answer, and younger than 120 s. Each item has only `id`, `distance_bucket` and `number_of_shared_tags`. No name, email, user id or tag names.
+- `POST /location` now does three things: save my position, delete old positions, create matches.
+- `scripts/fake_nearby_user.py`: logs in (or signs up the first time) a fake user, sets its tags (default AI and machine learning, music), sends a position about 30 m north of given coordinates every 15 s, and says yes to each new pending match (prints a note while the answer endpoint does not exist yet). `--email` picks a different fake person, which is how to get past the 24 h cooldown when testing again.
+- Tests (13 new): distance (same point 0 m, one degree of latitude about 111,195 m, a 30 m campus gap), buckets including the 50 m edge, Jaccard (identical, disjoint, the demo pair 1/3, empty sets), two users 30 m apart see one identical match "within 50 m" with 1 shared tag, a pending match contains only the three allowed keys and no name, email or tag, no match without a shared tag or at 300 m, three rounds of updates still give one match (cooldown), and a position aged 3 minutes is neither matched nor kept. Each matching test uses its own far apart coordinates so users from different tests never meet.
+
+Phone app:
+- `src/server_calls/match_calls.ts`: `GET /matches/pending`.
+- `src/repeating_tasks/useCheckForMatchesEvery5Seconds.ts`: checks every 5 s. A match id not seen before triggers `Vibration.vibrate([0, 400, 200, 400])` and becomes the current buzz. Each match buzzes only once per app session. A failed check is ignored; the next one comes 5 s later.
+- `src/components/BuzzPrompt.tsx`: a popup over a dimmed screen with the message, "Want to say hi?", and No and Yes buttons. Both buttons only close the popup for now; sending the answer is the next step.
+- `NearbyScreen.tsx` runs both loops (location every 15 s, matches every 5 s) and shows the popup.
+
+### Problems and what was done
+1. **`test_matching.py` reached 59 lines of code**, right at the 60 line limit. The stale position test was moved to its own file, `tests/test_old_location_cleanup.py`.
+2. **First phone test: the fake user matched but the phone showed nothing.** The script printed "Matched!", which proved the server found the phone's fresh position and created the match. The phone was still running the previous app version: Expo Go downloads a new update in the background on one launch and applies it on the next, so reopening once is often not enough. On top of that, a pending match is only shown for 120 s, and the same pair is then in the 24 h cooldown. Fix: fully close Expo Go, open the new update directly through **Preview** on expo.dev, and run the script again with a new fake person (`--email fake2@example.com`).
+3. **The popup appeared but the phone did not vibrate.** The iPhone had haptics turned off (Settings, Sounds and Haptics). Not a code problem. With haptics on, the vibration plays.
+
+### Result
+- `pytest`: 34 passed. TypeScript check passed.
+- Render redeployed about 60 s after the push. Live check with two throwaway users placed 30 m apart at latitude 0.5, longitude 0.5 (open ocean, so they could not match a real user): both saw the same single match `{"id": 1, "distance_bucket": "within 50 m", "number_of_shared_tags": 1}`; another update did not create a second match.
+- EAS update group `28e7673d-9737-4bc9-9b2b-8c8cdf823136` ("proximity matching and the buzz").
+- On the phone, with the fake user `fake2@example.com` (AI and machine learning, music) 30 m north of the phone: the script printed "Matched! within 50 m, 1 shared tag(s)" and the phone showed **"Someone within 50 m shares 1 of your interests. Want to say hi?"**. Tapping Yes closed the popup, as intended for this step.
+- Test accounts left in the database: `livecheck_LiveA_...`, `livecheck_LiveB_...` (example.com), `fake.nearby@example.com` and `fake2@example.com` (both "Sam").
+
+### Accepted limits
+- Yes and No do nothing on the server yet.
+- Matching runs inside the location request, so a very busy area would make that request slower (v2: background job, H3 cells).
+- Two location updates at exactly the same moment could in theory create the same match twice (v2: a unique rule in the database).
+- A phone only learns about a new update on the second launch after publishing; opening through Preview is the reliable way while testing.
+
+---
+
+## Next: Milestone 4, consent and reveal (planned, not started)
 
 The plan as of now:
 
 - **Backend**
-  - `proximity/` folder: haversine distance in meters, distance buckets ("within 50 m", "within 100 m", "within 200 m"), and finding other users whose location is fresher than 2 minutes and within 200 m.
-  - `matching/` folder: Jaccard similarity of interest tags (at least 1 shared tag and similarity at least 0.1), a 24 hour cooldown per pair, and `create_matches` run after every location update.
-  - `matches` table (pair stored with the smaller user id first, shared tags, distance bucket, both answers, status, created at).
-  - Locations older than 2 minutes deleted on every update (this also clears the old random id rows).
-  - `GET /matches/pending` returns only id, distance bucket and number of shared tags. Never a name, email or tags before both people say yes.
+  - `consent/` folder: the allowed states and moves (`pending` to `connected`, `declined` or `expired`), `answer_match`, and `expire_old_matches`, which runs whenever matches are read.
+  - `POST /matches/{id}/answer` with `yes` or `no`. Both yes within 120 s makes the match `connected`; any no makes it `declined`; no answer in 120 s makes it `expired`.
+  - `GET /matches/connected`: for connected matches only, the other person's first name and the shared tags.
 - **Phone app**
-  - `useCheckForMatchesEvery5Seconds`: on a new pending match, vibrate and show the `BuzzPrompt` ("Someone within 50 m shares 1 of your interests. Want to say hi?") with Yes and No. The buttons do nothing yet; consent comes in the step after.
-- **Solo testing:** `scripts/fake_nearby_user.py` signs up or logs in a fake user with chosen tags, sends a location right next to given coordinates every 15 seconds, and answers yes to any pending match. This removes the need for a second phone while building.
-- **Tests:** distance, Jaccard, cooldown, and that pending matches never contain the other person's name.
-- **Done when:** with the fake user running beside your phone's coordinates, your phone vibrates and shows the buzz prompt within about 20 seconds, and does not buzz again for the same pair.
+  - Yes and No in the buzz popup call the server.
+  - After a mutual yes: "You matched with <first name>, you both like <tags>", and a Connected list screen.
+- **Tests:** yes plus yes connects, any no declines, after 120 s the match expires, a user cannot answer someone else's match, and connected details are visible only to the two people in the match.
+- **Done when:** the fake user says yes, you tap Yes, and your phone shows "You matched with Sam, you both like AI and machine learning".
