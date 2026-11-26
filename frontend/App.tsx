@@ -4,13 +4,14 @@
 import { useState } from "react"; // React tool for storing values
 
 import { deleteLoginToken, saveLoginToken } from "./src/saved_login/login_token_storage"; // saved login
+import { ConnectedListScreen } from "./src/screens/ConnectedListScreen";
 import { InterestPickerScreen } from "./src/screens/InterestPickerScreen";
 import { LoginScreen } from "./src/screens/LoginScreen";
 import { NearbyScreen } from "./src/screens/NearbyScreen";
 import { SignupScreen } from "./src/screens/SignupScreen";
 import { StartingScreen } from "./src/screens/StartingScreen";
 
-type ScreenName = "starting" | "signup" | "login" | "interests" | "nearby"; // every screen the app has
+type ScreenName = "starting" | "signup" | "login" | "interests" | "nearby" | "connected"; // every screen
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<ScreenName>("starting"); // always begin by checking login
@@ -41,5 +42,9 @@ export default function App() {
   if (currentScreen === "interests") {
     return <InterestPickerScreen loginToken={loginToken} onSaved={() => setCurrentScreen("nearby")} />;
   }
-  return <NearbyScreen loginToken={loginToken} onEditInterests={() => setCurrentScreen("interests")} onLogOut={logOut} />;
+  if (currentScreen === "connected") {
+    return <ConnectedListScreen loginToken={loginToken} onBack={() => setCurrentScreen("nearby")} />;
+  }
+  return <NearbyScreen loginToken={loginToken} onEditInterests={() => setCurrentScreen("interests")}
+    onShowConnections={() => setCurrentScreen("connected")} onLogOut={logOut} />;
 }

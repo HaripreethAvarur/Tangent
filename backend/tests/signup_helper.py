@@ -2,6 +2,8 @@
 
 import secrets  # random part so every test user has a unique email
 
+import httpx  # the response type the test client returns
+
 from fastapi.testclient import TestClient  # calls the app directly, no real server needed
 
 from app.server import app  # the FastAPI app under test
@@ -36,3 +38,22 @@ def send_location(headers: dict[str, str], latitude: float, longitude: float) ->
 def pending_matches(headers: dict[str, str]) -> list[dict]:
     """The pending matches the user behind these headers would see."""
     return test_client.get("/matches/pending", headers=headers).json()["pending_matches"]
+
+
+def connected_matches(headers: dict[str, str]) -> list[dict]:
+    """The connected matches (with revealed names) the user behind these headers would see."""
+    return test_client.get("/matches/connected", headers=headers).json()["connected_matches"]
+
+
+def matched_pair(latitude: float, first_name: str = "Hari", second_name: str = "Sam") -> tuple[dict, dict, int]:
+    """Two new users sharing "music", placed about 11 m apart. Returns both headers and the match id."""
+    first = sign_up_with_tags(first_name, ["music", "AI and machine learning"])
+    second = sign_up_with_tags(second_name, ["music", "chess"])
+    send_location(first, latitude, latitude)
+    send_location(second, latitude + 0.0001, latitude)  # about 11 m north
+    return first, second, pending_matches(first)[0]["id"]
+
+
+def answer(headers: dict[str, str], match_id: int, yes_or_no: str) -> httpx.Response:
+    """Send yes or no for a match and return the raw response."""
+    return test_client.post(f"/matches/{match_id}/answer", headers=headers, json={"answer": yes_or_no})

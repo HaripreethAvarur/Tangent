@@ -1,0 +1,31 @@
+"""Reads my connected matches. Only here, after both said yes, are first names and shared tags revealed."""
+
+from sqlalchemy import and_, or_, select  # building blocks for the query
+
+from app.consent.match_status import CONNECTED  # state name
+from app.database.connection import database_engine  # the shared database engine
+from app.database.tables.match_table import matches_table  # where matches live
+from app.database.tables.user_table import users_table  # where first names live
+from app.profile.read_profile import split_interest_tags  # "music,chess" to ["music", "chess"]
+
+
+def read_connected_matches(user_id: int) -> list[dict]:
+    """Return [{id, other_first_name, shared_tags}] for every connected match I am part of, newest first."""
+    other_user = users_table.alias("other_user")  # the users table again, this time for the other person
+    other_person_in_my_match = or_(  # joining this way also keeps only matches I am part of
+        and_(matches_table.c.first_user_id == user_id, other_user.c.id == matches_table.c.second_user_id),
+        and_(matches_table.c.second_user_id == user_id, other_user.c.id == matches_table.c.first_user_id),
+    )
+    connected_query = (
+        select(matches_table.c.id, matches_table.c.shared_tags, other_user.c.first_name)
+        .join(other_user, other_person_in_my_match)
+        .where(matches_table.c.status == CONNECTED)  # never reveal anything for pending, declined or expired
+        .order_by(matches_table.c.id.desc())
+    )
+    with database_engine.connect() as connection:  # read only
+        match_rows = list(connection.execute(connected_query))
+    return [
+        {"id": match_row.id, "other_first_name": match_row.first_name,
+         "shared_tags": split_interest_tags(match_row.shared_tags)}
+        for match_row in match_rows
+    ]  # first name and tags only: never email, user id or location

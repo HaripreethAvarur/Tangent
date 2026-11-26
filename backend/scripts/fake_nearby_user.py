@@ -44,8 +44,10 @@ def answer_yes_to_new_matches(client: httpx.Client, headers: dict[str, str], ans
         answered_ids.add(match["id"])
         print(f"  Matched! {match['distance_bucket']}, {match['number_of_shared_tags']} shared tag(s). Saying yes.")
         answer_response = client.post(f"/matches/{match['id']}/answer", headers=headers, json={"answer": "yes"})
-        if answer_response.status_code == 404:  # the answer endpoint does not exist yet
-            print("  (answering is not available on this server yet, skipped)")
+        if answer_response.status_code == 200:  # pending means now waiting for you; connected means you said yes first
+            print(f"  Answered yes. Match status: {answer_response.json()['status']}")
+        else:  # for example the match expired before the fake user saw it
+            print(f"  Could not answer: {answer_response.status_code} {answer_response.text}")
 
 
 def main() -> None:
