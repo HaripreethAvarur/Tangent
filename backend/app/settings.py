@@ -18,3 +18,10 @@ SERVER_PORT: int = int(os.environ.get("PORT", "8000"))  # hosts like Render set 
 # SQLite file unless the host gives us a PostgreSQL address.
 DATABASE_URL: str = fix_postgres_address(os.environ.get("DATABASE_URL", "sqlite:///./tangent.db"))
 # v2: load backend/.env automatically (python-dotenv); for now export variables in the shell.
+
+# Matching rules. Every number the matching uses lives here so it is easy to find and change.
+NEARBY_RADIUS_METERS: float = 200  # people further apart than this never match
+LOCATION_FRESH_SECONDS: int = 120  # a position older than this is ignored and then deleted
+MINIMUM_JACCARD_SIMILARITY: float = 0.1  # shared tags divided by all tags of both people
+PAIR_COOLDOWN_HOURS: int = 24  # the same two people are matched at most once in this time
+PENDING_MATCH_EXPIRES_SECONDS: int = 120  # a buzz nobody answered stops showing after this
