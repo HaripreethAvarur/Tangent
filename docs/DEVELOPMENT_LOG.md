@@ -28,6 +28,8 @@ A complete record of what has been built, why, what went wrong, what was decided
 | `a3fc154` | 2026-11-24 | Render Blueprint, PostgreSQL address fix, deployment guide |
 | `192381b` | 2026-11-25 | Expo project linked, EAS Update configured |
 | `eae9f01` | 2026-11-25 | Milestone 1: phone sends GPS to the server |
+| `77c3e60` | 2026-11-25 | README and this development log |
+| `1d31d5f` | 2026-11-25 | Milestone 2: signup, login and interest tags |
 
 ---
 
@@ -137,17 +139,72 @@ Phone app:
 
 ---
 
-## Next: Milestone 2, signup, login and interest tags (planned, not started)
+## Milestone 2: signup, login and interest tags
+
+### Goal
+Real accounts. A user signs up with email, password and first name, picks interest tags from a fixed list, and stays logged in after closing the app. Locations are stored under the real account instead of a random id. Interest tags are what matching will compare later.
+
+### What was built
+Backend:
+- `app/database/tables/user_table.py`: `users` (id given by the database, unique lowercase email, first name up to 40 characters, password hash, interest tags as comma separated text, created at).
+- `app/database/tables/login_token_table.py`: `login_tokens` (random token as primary key, user id linked to `users.id`, created at). One row per login, so one user can be logged in on several phones.
+- `app/login/password_hashing.py`: PBKDF2 with SHA-256 from Python's standard `hashlib`, 200,000 rounds and a random 16 byte salt per password. Stored as `pbkdf2_sha256$rounds$salt$hash`. Checking uses `hmac.compare_digest` so timing does not reveal anything. The password itself is never stored.
+- `app/login/login_tokens.py`: tokens from `secrets.token_urlsafe(32)` (about 43 random characters) and a lookup from token to user id.
+- `app/login/current_user.py`: a FastAPI dependency that reads `Authorization: Bearer <token>`. Any route that uses it answers 401 without a valid token.
+- `app/accounts/create_account.py` and `app/accounts/check_login.py`: emails are trimmed and lowercased, so `Hari@UMich.edu` and `hari@umich.edu` are the same account. Login gives the same "Wrong email or password" answer for an unknown email and a wrong password, so nobody can probe which emails are registered.
+- `app/interests/interest_tag_list.py`: the fixed list of 20 tags from the spec.
+- `app/profile/read_profile.py` and `app/profile/update_profile.py`: read and change your own name and tags. Repeated tags are dropped, order is kept, and tags outside the fixed list are refused.
+- New endpoints: `POST /signup` and `POST /login` (both return a token), `GET /interest-tags`, `GET /profile`, `PUT /profile`. Everything except health, signup and login needs a token.
+- `POST /location` no longer takes `user_id` in the body. The user comes from the token, so nobody can send a position for someone else.
+- Validation: email must look like `something@something.something` (400 otherwise, with a friendly message), password 8 to 128 characters, first name 1 to 40 characters (422 otherwise). Spaces around text are trimmed.
+- Tests (14 new): password hashing (right password, wrong password, salt makes equal passwords hash differently), signup returns a token, duplicate email refused even with different capitals (409), right password logs in, wrong password refused (401), bad email and short password refused, tag list has 20 tags, new profile has no tags, saving tags drops repeats, unknown tag refused (400), and every protected endpoint refuses a missing or made up token (401). `tests/signup_helper.py` creates a fresh user with a unique email for each test.
+
+Phone app:
+- `expo-secure-store` installed (`~58.0.3`, its config plugin was added to `app.json` automatically). The token is kept in the phone's encrypted storage (iOS Keychain, Android Keystore).
+- `src/server_calls/call_server.ts`: one helper for every request. Adds the token header, and turns failures into `{ status, message }` with a readable message (status 0 means the server could not be reached).
+- `src/server_calls/login_calls.ts`, `profile_calls.ts`, and `location_calls.ts` (now sends the token instead of a user id).
+- `src/saved_login/login_token_storage.ts`: save, read and delete the token.
+- Screens: `StartingScreen` (checks the saved token with `GET /profile`; a 401 deletes it and shows signup; a network problem keeps it and offers "Try again"), `SignupScreen`, `LoginScreen`, `InterestPickerScreen` (tappable tags, at least one required), `NearbyScreen` ("Hi <name>", your interests, coordinates, last sent time, Edit interests, Log out). `src/components/InterestTagButton.tsx` and shared `src/screens/screen_styles.ts`.
+- `App.tsx` only switches screens with one `currentScreen` variable (no navigation library). After signup or login the token is saved and the starting check decides between the tag picker (no tags yet) and Nearby.
+- Removed: `src/settings/temporary_user_id.ts` (replaced by login) and `src/server_calls/health_calls.ts` (the starting check now proves the server works).
+
+### Problems and what was done
+1. **Render can be asleep when the app opens**, which makes the first request take up to a minute. The starting screen says "Connecting (can take a minute if the server was asleep)" and offers "Try again" instead of logging the user out on a network problem. Only a real 401 from the server clears the saved login.
+2. **FastAPI validation errors are hard to read on a phone** (a list of objects). `call_server.ts` turns them into one line like `password: String should have at least 8 characters`. The email check returns its own plain message because a regular expression error would be unreadable.
+3. **Old location rows still have random ids** from before login existed (for example `195319`, `999999`). They do not belong to any account and are left in place. The 2 minute cleanup planned for the next step removes them automatically.
+4. **A GUI database viewer was considered** (TablePlus, DBeaver, pgAdmin, Postico). Render itself has no table browser, and a VS Code extension would run on Great Lakes where port 5432 is blocked. Decision: keep using the Python query from the Mac. The query that shows users, logins and locations is in the README.
+
+### Result
+- `pytest`: 21 passed. TypeScript check passed. Every file stays under the 60 line limit.
+- Render redeployed about 40 seconds after the push. Checks against the live server and the hosted PostgreSQL database:
+  - signup 200, same email again 409 "An account with this email already exists"
+  - wrong password 401 "Wrong email or password", right password 200
+  - `GET /interest-tags` returned the 20 tags
+  - `PUT /profile` with music and chess returned the updated profile
+  - `POST /location` with the token returned `{"saved":true}`; without a token 401 "Please log in first"
+  - These checks left one test account, `livecheck_...@example.com` named "Check", in the database.
+- EAS update group `9e000a88-7ca5-492b-a826-d515aac64a17` ("signup, login and interest tags"), with the Render address confirmed in the bundle.
+- On the phone: not yet confirmed at the time of writing. To check: sign up, pick tags, see "Hi <name>" with Last sent updating, close and reopen the app (should skip login), log out, try a wrong password, log in again.
+
+### Accepted limits
+- Login tokens never expire, and logging out only forgets the token on the phone (the server copy stays). Noted as v2.
+- No email verification: any address that looks like an email is accepted. The U-M email check is on the roadmap (version 3).
+- Logging in again creates a new token each time; old ones stay valid.
+
+---
+
+## Next: Milestone 3, proximity matching and the buzz (planned, not started)
 
 The plan as of now:
 
 - **Backend**
-  - `users` table (id, unique email, first name, password hash, interest tags as comma separated text, created at) and `login_tokens` table (random token, user id, created at).
-  - `login/` folder: password hashing with `hashlib.pbkdf2_hmac` from the standard library, random tokens from `secrets.token_urlsafe(32)`, and a `current_user` FastAPI dependency that reads `Authorization: Bearer <token>`.
-  - New endpoints: `POST /signup`, `POST /login`, `GET /interest-tags` (the fixed list of 20 tags), `GET /profile`, `PUT /profile`.
-  - `POST /location` uses the logged-in user instead of a `user_id` in the body. The temporary random id goes away.
-  - Tests: signup works, duplicate email rejected, wrong password rejected, endpoints reject a missing token.
+  - `proximity/` folder: haversine distance in meters, distance buckets ("within 50 m", "within 100 m", "within 200 m"), and finding other users whose location is fresher than 2 minutes and within 200 m.
+  - `matching/` folder: Jaccard similarity of interest tags (at least 1 shared tag and similarity at least 0.1), a 24 hour cooldown per pair, and `create_matches` run after every location update.
+  - `matches` table (pair stored with the smaller user id first, shared tags, distance bucket, both answers, status, created at).
+  - Locations older than 2 minutes deleted on every update (this also clears the old random id rows).
+  - `GET /matches/pending` returns only id, distance bucket and number of shared tags. Never a name, email or tags before both people say yes.
 - **Phone app**
-  - Signup, Login, Interest Picker and Nearby screens, switched with a simple `currentScreen` state (no navigation library).
-  - The login token is saved with `expo-secure-store`, so you stay logged in after restarting the app.
-- **Done when:** you can sign up on the phone, pick tags, close and reopen the app and still be logged in, and the database shows your position under your real user id.
+  - `useCheckForMatchesEvery5Seconds`: on a new pending match, vibrate and show the `BuzzPrompt` ("Someone within 50 m shares 1 of your interests. Want to say hi?") with Yes and No. The buttons do nothing yet; consent comes in the step after.
+- **Solo testing:** `scripts/fake_nearby_user.py` signs up or logs in a fake user with chosen tags, sends a location right next to given coordinates every 15 seconds, and answers yes to any pending match. This removes the need for a second phone while building.
+- **Tests:** distance, Jaccard, cooldown, and that pending matches never contain the other person's name.
+- **Done when:** with the fake user running beside your phone's coordinates, your phone vibrates and shows the buzz prompt within about 20 seconds, and does not buzz again for the same pair.

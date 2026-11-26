@@ -8,24 +8,33 @@ It is a nudge to talk to a stranger on campus, not a dating app.
 
 ## What works today
 
-- A **FastAPI backend** with a health check (`GET /health`) and a location endpoint (`POST /location`).
-- A **database layer** that runs on a local SQLite file or on hosted PostgreSQL, chosen by one environment variable.
-- A **phone app** (React Native with Expo) that:
-  - checks that the server is reachable and shows "Server is ok",
-  - asks for location permission,
-  - reads the phone's GPS position and sends it to the server every 15 seconds while the app is open,
-  - shows the current latitude, longitude, the time of the last successful send, and any error in red.
+- **Accounts:** sign up with email, password and first name, log in, and stay logged in after closing the app. Passwords are stored only as salted PBKDF2 hashes, and the phone keeps its login token in encrypted storage.
+- **Interests:** pick interest tags from a fixed list of 20 (music, chess, hiking, AI and machine learning, and so on), and edit them any time.
+- **Location:** while the app is open, the phone sends its GPS position every 15 seconds as the logged-in user. The server keeps only the latest position per user.
+- A **FastAPI backend** with these endpoints. Everything except health, signup and login needs `Authorization: Bearer <token>`.
+
+  | Endpoint | What it does |
+  |---|---|
+  | `GET /health` | `{"status": "ok"}` |
+  | `POST /signup` | email, password, first_name; returns a token |
+  | `POST /login` | email, password; returns a token |
+  | `GET /interest-tags` | the fixed tag list |
+  | `GET /profile`, `PUT /profile` | read or change your own first name and tags |
+  | `POST /location` | latitude, longitude; saves your latest position |
+
+- A **database layer** that runs on a local SQLite file or on hosted PostgreSQL, chosen by one environment variable. Tables: `users`, `login_tokens`, `latest_locations`.
+- A **phone app** (React Native with Expo) with Signup, Login, Interest Picker and Nearby screens. Nearby greets you by name, lists your interests, and shows your coordinates, the last successful send time, and any error in red.
 - The backend is **hosted on Render** with a managed PostgreSQL database, and redeploys on every push to `main`.
 - The phone app is **published through Expo (EAS Update)** and opened in the Expo Go app, so no laptop needs to be on the same Wi-Fi as the phone.
 
-The app currently uses a random temporary user id per app launch. Accounts, interest tags, matching, consent and chat come next (see [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) and [docs/ROADMAP.md](docs/ROADMAP.md)).
+Proximity matching and the buzz, mutual consent and reveal, and chat come next (see [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) and [docs/ROADMAP.md](docs/ROADMAP.md)).
 
 ## How it fits together
 
 ```mermaid
 flowchart LR
-    Phone["Phone<br/>Expo Go app"] -- "GET /health<br/>POST /location every 15 s" --> Backend["FastAPI backend<br/>(Render)"]
-    Backend -- "save latest position<br/>one row per user" --> Database[("PostgreSQL<br/>(Render)")]
+    Phone["Phone<br/>Expo Go app<br/>(token in secure storage)"] -- "signup, login, profile<br/>POST /location every 15 s" --> Backend["FastAPI backend<br/>(Render)"]
+    Backend -- "users, login tokens,<br/>latest position per user" --> Database[("PostgreSQL<br/>(Render)")]
     Developer["Developer"] -- "git push" --> GitHub["GitHub repo"]
     GitHub -- "auto deploy" --> Backend
     Developer -- "eas update" --> Expo["Expo update servers"]
@@ -42,15 +51,22 @@ backend/
     server.py                builds the FastAPI app, creates tables, plugs in routes
     settings.py              reads PORT and DATABASE_URL in one place
     database/                engine, table definitions, table creation
+    login/                   password hashing, login tokens, current user check
+    accounts/                creating accounts and checking logins
+    profile/                 reading and changing your own profile
+    interests/               the fixed interest tag list
     locations/               saving a user's latest position
-    routes/                  thin HTTP routes (health, location)
+    routes/                  thin HTTP routes (health, signup and login, profile, location)
     request_and_response_shapes/   Pydantic models for request and response bodies
   tests/                     pytest tests (use a throwaway SQLite file)
   scripts/show_latest_locations.py   prints the latest_locations table
 frontend/
-  App.tsx                    the screen
-  src/settings/              server address and temporary user id
-  src/server_calls/          one file per backend area, plain fetch
+  App.tsx                    decides which screen to show
+  src/screens/               Starting, Signup, Login, Interest Picker, Nearby
+  src/components/            InterestTagButton
+  src/saved_login/           keeps the login token in encrypted storage
+  src/settings/              server address
+  src/server_calls/          one shared request helper plus one file per backend area
   src/repeating_tasks/       the 15 second location loop
 render.yaml                  Render Blueprint (web service plus PostgreSQL)
 docs/                        spec, roadmap, deployment guide, development log
@@ -143,6 +159,26 @@ python -c 'import os, psycopg; rows = psycopg.connect(os.environ["DATABASE_URL"]
 ```
 
 Each row is `(user_id, latitude, longitude, updated_at)`.
+
+To see accounts, logins and locations together:
+
+```bash
+python - <<'PYTHON'
+import os, psycopg
+db = psycopg.connect(os.environ["DATABASE_URL"])
+print("USERS (id, email, first name, interests, created)")
+for row in db.execute("select id, email, first_name, interest_tags, created_at from users order by id"):
+    print("  ", row)
+print("\nLOGINS (user id, number of logins)")
+for row in db.execute("select user_id, count(*) from login_tokens group by user_id order by user_id"):
+    print("  ", row)
+print("\nLATEST LOCATIONS (user id, latitude, longitude, updated)")
+for row in db.execute("select user_id, latitude, longitude, updated_at from latest_locations order by updated_at desc"):
+    print("  ", row)
+PYTHON
+```
+
+Password hashes are deliberately left out; they are not readable anyway.
 
 ## Contributing
 
