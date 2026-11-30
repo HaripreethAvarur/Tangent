@@ -255,3 +255,53 @@ The plan as of now:
   - After a mutual yes: "You matched with <first name>, you both like <tags>", and a Connected list screen.
 - **Tests:** yes plus yes connects, any no declines, after 120 s the match expires, a user cannot answer someone else's match, and connected details are visible only to the two people in the match.
 - **Done when:** the fake user says yes, you tap Yes, and your phone shows "You matched with Sam, you both like AI and machine learning".
+
+---
+
+## Milestone 5: chat
+
+Built by a teammate on the `chat` branch, on top of milestone 4 (consent and reveal).
+
+### Goal
+Once both people said yes, they can message each other in the app. The phone checks for new messages every 3 seconds, as the MVP spec says. Only the two people in a connected match can read or send.
+
+### What was built
+Backend:
+- `app/database/tables/chat_message_table.py`: `chat_messages` (id, match_id, sender_user_id, text, created_at), with an index on `match_id` because every read looks up one chat.
+- `app/chat/check_chat_access.py`: the one rule every chat action checks first. Someone else's or an unknown match raises `LookupError` (404, with the same message for both so nobody can probe other people's matches). A match that is mine but not `connected` raises `ValueError` (409, saying "this match is pending", "declined" or "expired").
+- `app/chat/send_message.py` and `app/chat/read_messages.py`. Reads return messages newer than `after_id`, oldest first, at most 100 at a time; the phone asks again with the last id for the rest.
+- Each message goes to the phone as `{id, text, sent_by_me, created_at}`. `sent_by_me` replaces the sender's user id, which never leaves the server.
+- `GET /chat/{match_id}/messages?after_id=0` and `POST /chat/{match_id}/messages` in `app/routes/chat_routes.py`. Text is trimmed; empty, only spaces or over 500 characters gives 422, and a negative `after_id` gives 422.
+- `app/settings.py`: `MAX_CHAT_MESSAGE_CHARACTERS = 500` and `CHAT_MESSAGES_PER_READ = 100`.
+- `scripts/fake_chat_replies.py`: the fake nearby user now answers every message within about 3 seconds (its 15 second wait is split into 3 second chat checks). It lives in its own file because `fake_nearby_user.py` was close to the 60 line limit.
+- Tests (6 new): both people send and read in order with the right `sent_by_me`; `after_id` returns only newer messages; text comes back trimmed and with only the four allowed keys and a UTC time; a stranger gets 404 for reading and sending; no chat while pending (409) or after a no (409, "declined"); empty, only spaces and 501 characters are rejected while exactly 500 is fine. New helpers in `signup_helper.py`: `connected_pair`, `send_chat`, `read_chat`. Chat tests use latitudes 50 to 55.
+
+Phone app:
+- `src/server_calls/chat_calls.ts`: the two chat endpoints.
+- `src/repeating_tasks/useCheckForMessagesEvery3Seconds.ts`: asks only for messages after the last id it has. A message I send is shown straight away from the server's answer and skipped when the next check returns it again.
+- `src/screens/ChatScreen.tsx`, `src/components/ChatHeader.tsx` (Back, first name, "You both like ...") and `src/components/ChatBubble.tsx` (mine on the right in blue, theirs on the left in grey, with the time in the phone's time zone). The text box stops at 500 characters; Send is disabled while empty or sending; a failed send keeps the typed text and shows the reason.
+- My connections: the whole card opens the chat. It is announced to screen readers as a button ("Chat with Sam", hint "Opens your messages"), shows "Tap to chat ›", and darkens while pressed.
+- The reveal popup has a new **Say hi** button that opens the chat directly.
+- `App.tsx` has a `chat` screen and remembers whose chat is open. Back from a chat goes to My connections.
+- New packages, all added with `npx expo install` so they match Expo Go: `react-native-safe-area-context` (notch and home bar sizes), `react-native-keyboard-controller` with `react-native-reanimated` and `react-native-worklets` (the message bar follows the keyboard).
+
+### Problems and what was done
+1. **`npm install` warned about the Node version, and the Expo dev server crashed with `URL.parse is not a function`** as soon as the phone connected. Expo SDK 58 and React Native 0.88 need Node 22.13 or newer; the laptop had Node 20.12. Fix: `brew install node@24 && brew link --overwrite --force node@24`, reinstall `node_modules`, restart Expo. The README requirement was updated.
+2. **Expo Go on iPhone refused to open the project**: "You need to be signed in to Expo Go and Expo CLI". Proceeding anonymously does not work on iOS. Fix: sign in to Expo Go on the phone and run `npx expo login` on the laptop with the same account. Noted in the README.
+3. **The API docs page (`/docs`) cannot send the login token.** The routes read the `authorization` header directly, and Swagger UI silently drops a header with that name, so every try answered 401 "Please log in first". Manual testing used `curl` with `-H "Authorization: Bearer $TOKEN"` instead. A real Authorize button would need a change in `login/current_user.py`; left for the owner to decide.
+4. **SQLite returns stored times without a timezone** (PostgreSQL keeps it), so a phone could show local message times wrongly when testing locally. `read_messages.py` labels them UTC; a test checks the time ends in `Z` or `+00:00`.
+5. **On the phone, the message bar sat too low and touched the keyboard, and the header was squeezed under the notch.** React Native's `KeyboardAvoidingView` sets its own bottom padding, which replaced the screen's padding, and the first version guessed the notch size. Fix: real safe area sizes, padding on an inner view.
+6. **The keyboard appeared before the message bar moved.** The built in keyboard view starts its own JavaScript animation a moment after iOS starts the keyboard's. Fix: `react-native-keyboard-controller`. The bar's bottom space is worked out on the UI thread on every frame as 12 points above whichever is taller, the keyboard or the home bar.
+7. **`ChatScreen.tsx` reached 63 lines of code**, over the 60 line limit. The header moved to `components/ChatHeader.tsx`.
+
+### Result
+- `pytest`: 50 passed. TypeScript check passed. Every changed file is under the 60 line limit.
+- Local end to end check on a throwaway server: a scripted phone and the fake user matched, both said yes, the phone sent "hi Sam!", and the fake user's reply arrived about 50 ms later.
+- With the real phone and the local backend: matched with the fake user, said yes, sent "hi Sam!" with `curl` and read back both messages (mine with `sent_by_me: true`, Sam's with `false`). Then in the app: opened the chat from Sam's card and checked the layout with the keyboard open and closed.
+- Not yet checked on the hosted Render server or with an EAS update; that happens after the branch is reviewed and merged into `main`.
+
+### Accepted limits
+- New messages are only noticed while the chat screen is open: no unread count and no notification (v4 in the roadmap: push notifications and WebSocket chat).
+- While a chat or My connections is open, the Nearby screen is not shown, so the phone stops sending its position and checking for buzzes. My connections already worked this way.
+- Messages are kept as long as the match exists; there is no way to delete one yet.
+- Reusing a fake person with `--email` makes it reply to messages from earlier runs too.
