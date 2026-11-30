@@ -25,3 +25,7 @@ LOCATION_FRESH_SECONDS: int = 120  # a position older than this is ignored and t
 MINIMUM_JACCARD_SIMILARITY: float = 0.1  # shared tags divided by all tags of both people
 PAIR_COOLDOWN_HOURS: int = 24  # the same two people are matched at most once in this time
 PENDING_MATCH_EXPIRES_SECONDS: int = 120  # a buzz nobody answered stops showing after this
+
+# Chat rules.
+MAX_CHAT_MESSAGE_CHARACTERS: int = 500  # longer messages are rejected
+CHAT_MESSAGES_PER_READ: int = 100  # one read returns at most this many; the phone asks again for the rest

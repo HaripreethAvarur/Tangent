@@ -1,5 +1,5 @@
-"""Pretends to be a second person standing about 30 m from you who always says yes, so matching
-can be tested with one phone. Each run is a brand-new fake person unless --email is given. Stop it with Ctrl+C.
+"""Pretends to be a second person standing about 30 m from you who always says yes and answers your chat
+messages, so matching and chat can be tested with one phone. Each run is a brand-new fake person unless --email is given. Stop it with Ctrl+C.
 Example: python scripts/fake_nearby_user.py --latitude 42.2948 --longitude -83.6990 --server https://...onrender.com"""
 
 import argparse  # reads the command line options
@@ -7,6 +7,7 @@ import time  # to wait between sends
 
 import httpx  # makes HTTP requests, like the phone does
 
+from fake_chat_replies import wait_and_reply  # answers chat messages, in the same folder
 from fake_user_account import log_in_or_sign_up, new_fake_email  # account setup, in the same folder
 
 NORTH_OFFSET_DEGREES = 0.00027  # about 30 m north of the given point
@@ -46,6 +47,7 @@ def main() -> None:
         headers = log_in_or_sign_up(client, email, options.first_name, options.tags.split(","))
         print(f"Fake user {options.first_name} ({email}) with tags: {options.tags}")
         answered_ids: set[int] = set()  # match ids already answered
+        last_seen_message_ids: dict[int, int] = {}  # match id to the last chat message handled
         for round_number in range(1, 10_000):  # practically forever, until Ctrl+C
             position = {"latitude": options.latitude + NORTH_OFFSET_DEGREES, "longitude": options.longitude}
             client.post("/location", headers=headers, json=position).raise_for_status()
@@ -53,7 +55,7 @@ def main() -> None:
             answer_yes_to_new_matches(client, headers, answered_ids)
             if round_number == 2 and not answered_ids:  # 30 seconds and still nothing
                 print(NO_MATCH_HINT)
-            time.sleep(SEND_EVERY_SECONDS)
+            wait_and_reply(client, headers, last_seen_message_ids, SEND_EVERY_SECONDS)  # chat while waiting
 
 
 if __name__ == "__main__":

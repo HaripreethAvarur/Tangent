@@ -4,6 +4,7 @@ main.py and the tests both import `app` from here."""
 from fastapi import FastAPI  # the web framework
 
 from app.database.create_tables import create_all_tables  # makes missing tables
+from app.routes.chat_routes import chat_router  # GET and POST /chat/{match_id}/messages
 from app.routes.health_routes import health_router  # GET /health
 from app.routes.location_routes import location_router  # POST /location
 from app.routes.match_routes import match_router  # pending, answer and connected matches
@@ -19,3 +20,4 @@ app.include_router(signup_and_login_router)  # makes signup and login available
 app.include_router(profile_router)  # makes interest tags and profile available
 app.include_router(location_router)  # makes POST /location available
 app.include_router(match_router)  # makes the /matches endpoints available
+app.include_router(chat_router)  # makes the /chat endpoints available

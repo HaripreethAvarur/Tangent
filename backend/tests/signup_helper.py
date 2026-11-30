@@ -57,3 +57,21 @@ def matched_pair(latitude: float, first_name: str = "Hari", second_name: str = "
 def answer(headers: dict[str, str], match_id: int, yes_or_no: str) -> httpx.Response:
     """Send yes or no for a match and return the raw response."""
     return test_client.post(f"/matches/{match_id}/answer", headers=headers, json={"answer": yes_or_no})
+
+
+def connected_pair(latitude: float) -> tuple[dict, dict, int]:
+    """Like matched_pair, but both already said yes, so the two can chat."""
+    hari, sam, match_id = matched_pair(latitude)
+    answer(hari, match_id, "yes")
+    answer(sam, match_id, "yes")
+    return hari, sam, match_id
+
+
+def send_chat(headers: dict[str, str], match_id: int, text: str) -> httpx.Response:
+    """Send one chat message and return the raw response."""
+    return test_client.post(f"/chat/{match_id}/messages", headers=headers, json={"text": text})
+
+
+def read_chat(headers: dict[str, str], match_id: int, after_id: int = 0) -> httpx.Response:
+    """Read chat messages newer than after_id and return the raw response."""
+    return test_client.get(f"/chat/{match_id}/messages", headers=headers, params={"after_id": after_id})
