@@ -9,6 +9,7 @@ import { RevealPrompt } from "../components/RevealPrompt"; // "You matched with 
 import { useCheckForConnectionsEvery5Seconds } from "../repeating_tasks/useCheckForConnectionsEvery5Seconds";
 import { useCheckForMatchesEvery5Seconds } from "../repeating_tasks/useCheckForMatchesEvery5Seconds";
 import { useSendLocationEvery15Seconds } from "../repeating_tasks/useSendLocationEvery15Seconds";
+import { ConnectedMatch } from "../server_calls/match_calls"; // a revealed connection
 import { getProfile, Profile } from "../server_calls/profile_calls"; // GET /profile
 import { screenStyles } from "./screen_styles"; // shared look
 
@@ -16,10 +17,11 @@ type Props = {
   loginToken: string; // proves who we are to the server
   onEditInterests: () => void; // go to the tag picker
   onShowConnections: () => void; // go to the list of people I connected with
+  onOpenChat: (connection: ConnectedMatch) => void; // go straight to a chat
   onLogOut: () => void; // forget the login on this phone
 };
 
-export function NearbyScreen({ loginToken, onEditInterests, onShowConnections, onLogOut }: Props) {
+export function NearbyScreen({ loginToken, onEditInterests, onShowConnections, onOpenChat, onLogOut }: Props) {
   const [profile, setProfile] = useState<Profile | null>(null); // for the greeting and tag list
   const locationStatus = useSendLocationEvery15Seconds(loginToken); // 15 second GPS loop
   const { currentBuzz, closeBuzz } = useCheckForMatchesEvery5Seconds(loginToken); // 5 second match loop
@@ -51,7 +53,7 @@ export function NearbyScreen({ loginToken, onEditInterests, onShowConnections, o
       {/* key gives every match a fresh popup, so text from an earlier buzz never carries over */}
       <BuzzPrompt key={currentBuzz?.id ?? "none"} match={currentBuzz} loginToken={loginToken} onClose={closeBuzz} />
       <RevealPrompt connection={newConnection} onClose={closeNewConnection}
-        onSeeConnections={() => { closeNewConnection(); onShowConnections(); }} />
+        onOpenChat={(connection) => { closeNewConnection(); onOpenChat(connection); }} />
     </View>
   );
 }
