@@ -25,3 +25,4 @@ LOCATION_FRESH_SECONDS: int = 120  # a position older than this is ignored and t
 MINIMUM_JACCARD_SIMILARITY: float = 0.1  # shared tags divided by all tags of both people
 PAIR_COOLDOWN_HOURS: int = 24  # the same two people are matched at most once in this time
 PENDING_MATCH_EXPIRES_SECONDS: int = 120  # a buzz nobody answered stops showing after this
+CLEANUP_EVERY_SECONDS: int = 30  # background tidy-up: delete old positions, expire old matches
