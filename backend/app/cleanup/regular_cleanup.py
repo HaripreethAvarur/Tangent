@@ -8,13 +8,14 @@ from contextlib import asynccontextmanager  # FastAPI's standard way to run code
 from fastapi import FastAPI  # the app type
 
 from app.consent.expire_old_matches import expire_old_matches  # pending matches older than 120 s
+from app.events.forget_ended_events import forget_ended_event_memberships  # events that are over
 from app.locations.delete_old_locations import delete_old_locations  # positions older than 120 s
 from app.settings import CLEANUP_EVERY_SECONDS  # 30 seconds
 
 
-def run_cleanup_once() -> tuple[int, int]:
-    """Delete old positions and expire old matches. Returns (positions deleted, matches expired)."""
-    return delete_old_locations(), expire_old_matches()
+def run_cleanup_once() -> tuple[int, int, int]:
+    """Delete old positions, expire old matches, end finished events. Returns how many of each."""
+    return delete_old_locations(), expire_old_matches(), forget_ended_event_memberships()
 
 
 async def cleanup_forever() -> None:
