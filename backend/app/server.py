@@ -13,6 +13,8 @@ from app.routes.location_routes import location_router  # POST /location
 from app.routes.match_routes import match_router  # pending, answer and connected matches
 from app.routes.profile_routes import profile_router  # GET /interest-tags, GET and PUT /profile
 from app.routes.signup_and_login_routes import signup_and_login_router  # POST /signup, POST /login
+from app.routes.travel_routes import travel_router  # the /travel endpoints (travel mode)
+from app.routes.updates_routes import updates_router  # GET /updates, the one frequent check
 
 create_all_tables()  # make sure every table exists before the first request arrives
 
@@ -26,3 +28,5 @@ app.include_router(match_router)  # makes the /matches endpoints available
 app.include_router(chat_router)  # makes the chat endpoints available
 app.include_router(friend_router)  # makes the friend endpoints available
 app.include_router(event_router)  # makes the event endpoints available
+app.include_router(travel_router)  # makes the travel endpoints available
+app.include_router(updates_router)  # makes GET /updates available
