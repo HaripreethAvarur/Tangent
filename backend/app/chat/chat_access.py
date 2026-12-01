@@ -1,0 +1,18 @@
+"""The one rule both chat functions share: only the two people of a connected match may read or send."""
+
+from sqlalchemy import Connection, select  # an open connection and the SELECT command
+
+from app.consent.match_status import CONNECTED  # state name
+from app.database.tables.match_table import matches_table  # where matches live
+
+
+def check_chat_access(connection: Connection, user_id: int, match_id: int) -> None:
+    """Return quietly if this user may use this chat.
+    Raises LookupError if the match does not exist or is not theirs,
+    and PermissionError if it exists but is not connected (both have not said yes)."""
+    match_query = select(matches_table.c.first_user_id, matches_table.c.second_user_id, matches_table.c.status)
+    match_row = connection.execute(match_query.where(matches_table.c.id == match_id)).first()
+    if match_row is None or user_id not in (match_row.first_user_id, match_row.second_user_id):
+        raise LookupError("No such chat")  # same answer for both, so nobody can probe other people's chats
+    if match_row.status != CONNECTED:
+        raise PermissionError("Chat opens only after you both said yes")

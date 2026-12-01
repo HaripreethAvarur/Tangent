@@ -6,11 +6,11 @@ import { ConnectedMatch } from "../server_calls/match_calls"; // first name and 
 
 type Props = {
   connection: ConnectedMatch | null; // null means no popup
-  onSeeConnections: () => void; // open the list of everyone I connected with
+  onOpenChat: (connection: ConnectedMatch) => void; // open the chat with this person
   onClose: () => void;
 };
 
-export function RevealPrompt({ connection, onSeeConnections, onClose }: Props) {
+export function RevealPrompt({ connection, onOpenChat, onClose }: Props) {
   if (!connection) return null; // nothing to show
   return (
     <Modal transparent animationType="fade">
@@ -19,7 +19,7 @@ export function RevealPrompt({ connection, onSeeConnections, onClose }: Props) {
           <Text style={styles.title}>You matched with {connection.other_first_name}!</Text>
           <Text style={styles.message}>You both like {connection.shared_tags.join(", ")}.</Text>
           <Text style={styles.message}>They are close by. Go say hi!</Text>
-          <Button title="See my connections" onPress={onSeeConnections} />
+          <Button title="Say hi in chat" onPress={() => onOpenChat(connection)} />
           <Button title="Close" onPress={onClose} />
         </View>
       </View>

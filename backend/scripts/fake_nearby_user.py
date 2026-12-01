@@ -1,5 +1,5 @@
 """Pretends to be a second person standing about 30 m from you who always says yes, so matching
-can be tested with one phone. Each run is a brand-new fake person unless --email is given. Stop it with Ctrl+C.
+can be tested with one phone. Once connected it also replies in chat. Each run is a brand-new fake person unless --email is given. Stop it with Ctrl+C.
 Example: python scripts/fake_nearby_user.py --latitude 42.2948 --longitude -83.6990 --server https://...onrender.com"""
 
 import argparse  # reads the command line options
@@ -8,6 +8,7 @@ import time  # to wait between sends
 import httpx  # makes HTTP requests, like the phone does
 
 from fake_user_account import log_in_or_sign_up, new_fake_email  # account setup, in the same folder
+from fake_user_chat import reply_to_new_messages  # chat replies, in the same folder
 
 NORTH_OFFSET_DEGREES = 0.00027  # about 30 m north of the given point
 SEND_EVERY_SECONDS = 15  # same rhythm as the phone app
@@ -46,11 +47,13 @@ def main() -> None:
         headers = log_in_or_sign_up(client, email, options.first_name, options.tags.split(","))
         print(f"Fake user {options.first_name} ({email}) with tags: {options.tags}")
         answered_ids: set[int] = set()  # match ids already answered
+        newest_seen_ids: dict[int, int] = {}  # per chat, the newest message id already read
         for round_number in range(1, 10_000):  # practically forever, until Ctrl+C
             position = {"latitude": options.latitude + NORTH_OFFSET_DEGREES, "longitude": options.longitude}
             client.post("/location", headers=headers, json=position).raise_for_status()
             print(f"{time.strftime('%H:%M:%S')} sent position about 30 m north of you")
             answer_yes_to_new_matches(client, headers, answered_ids)
+            reply_to_new_messages(client, headers, newest_seen_ids)  # chat back once connected
             if round_number == 2 and not answered_ids:  # 30 seconds and still nothing
                 print(NO_MATCH_HINT)
             time.sleep(SEND_EVERY_SECONDS)
