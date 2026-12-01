@@ -37,6 +37,9 @@ A complete record of what has been built, why, what went wrong, what was decided
 | `b2f490a` | 2026-11-26 | Fake nearby user: new fake person every run |
 | `216a07a` | 2026-11-30 | Milestone 5: chat (on branch `feature/chat`) |
 | `c54233d` | 2026-11-30 | Merge `feature/chat` into `main` |
+| `c0efe18` | 2026-11-30 | Log and README updated for Milestones 4 and 5 |
+| `032b468` | 2026-11-30 | Milestone 6: demo ready (on branch `feature/demo-ready`) |
+| `3e15c41` | 2026-11-30 | Merge `feature/demo-ready` into `main` |
 
 ---
 
@@ -326,17 +329,49 @@ Phone app:
 
 ---
 
+## Milestone 6: demo ready (built on the branch `feature/demo-ready`, merged into `main`)
+
+### Goal
+Make the demo script in `docs/MVP_SPEC.md` pass reliably against the hosted server, and give the tools and documents needed to run, check, explain and clean up before the demo. Most of the original hosting work (Render, PostgreSQL, the `postgres://` fix, `psycopg`) was already done early, in the hosting setup section above.
+
+### A real bug found by reading the demo script
+Demo step 7 says the `latest_locations` table should be empty a couple of minutes after the phones close. With the code so far that would have failed: old positions were only deleted when some phone sent a new position, so once every phone was closed nothing ever deleted the last rows. The same gap meant unanswered matches only expired when someone read their matches.
+
+### What was built
+- `app/cleanup/regular_cleanup.py`: a background loop started with the server (FastAPI `lifespan`). Every 30 seconds (`CLEANUP_EVERY_SECONDS` in `settings.py`) it deletes positions older than 2 minutes and expires pending matches older than 2 minutes, even when no phone is sending anything. The database work runs in a thread so requests are not blocked, and an error is printed and retried instead of stopping the loop. v4 replaces it with Redis keys that expire on their own.
+- `tests/test_regular_cleanup.py` (2 tests): positions aged 3 minutes are deleted and the pending match becomes expired after one cleanup run, with no location update from anyone; and the server starts and stops cleanly with the loop running.
+- `scripts/check_live_server.py`: signs up two throwaway users in the open ocean (latitude -20, longitude -20) and checks, with PASS or FAIL per step, every demo promise: server awake, buzz "within 50 m" with nothing identifying, yes plus yes connects, first name and shared tag revealed, chat delivered, no second buzz. Also wakes a sleeping Render server.
+- `scripts/delete_test_accounts.py`: finds accounts ending in `@example.com` (the fake user and the live check) and deletes them with their chat messages, matches, tokens and positions in one transaction. Without `--yes` it only lists them.
+- `docs/DEMO_SCRIPT.md`: the day before, ten minutes before, the seven demo steps with what to check at each, what to say, a one phone rehearsal, and a troubleshooting table.
+- `docs/HOW_IT_WORKS.md`: the "understand it" walkthrough with Mermaid diagrams: the big picture, one location update file by file, which files call which, the consent state machine, the buzz and reveal, chat with `after_id`, login, short-lived data, and five things to explain to the professor.
+- `docs/DEPLOYMENT.md` rewritten: Render, publishing the app with EAS Update, renewing the free database before 2026-12-24 (upgrade, or delete and recreate through Blueprint sync), and cleaning test accounts.
+- README: the background tidy-up, the new folders and scripts, a "Check a live server" section, and links to the new documents.
+
+### Problems and what was done
+1. **The demo step 7 bug** described above, fixed by the background cleanup.
+2. **The cleanup script needs direct database access,** which Great Lakes blocks (port 5432). It is documented to run on a Mac with the repo, `sqlalchemy` and `psycopg`, entering the URL without echoing it.
+3. **Knowing when Render finished redeploying.** This change added no new endpoint to watch for, so the check waited about 70 seconds (longer than every earlier redeploy) before running the live check.
+
+### Result
+- `pytest`: 51 passed on the branch and again on `main` after the merge. All files under 60 lines.
+- The two scripts were first tried against a throwaway local server: the live check passed all six steps; the cleanup listed the two `livecheck` accounts without deleting, then deleted them and all their matches and messages with `--yes`, and left a real `@umich.edu` account untouched.
+- Against Render after the merge, `check_live_server.py` printed PASS for all six steps and **ALL PASSED**.
+- No app change in this step, so no new EAS update was needed.
+
+---
+
 ## What is left
 
-Version 1 (the MVP) now has every feature from the spec. What remains:
+Every feature in the version 1 spec is built, tested and live. Before the demo:
 
-1. **Milestone 6, demo ready.** Most hosting work was already done early. Remaining:
-   - Run the full two phone demo script from `docs/MVP_SPEC.md` against Render (two real phones, two accounts, within 200 m) and fix anything it shows.
-   - Confirm on the phone: the reveal ("You matched with Sam") and chat with the fake user.
-   - The free database is deleted on **2026-12-24**. Before the final demo either upgrade it or create a new one from the Blueprint (and then sign up again).
-   - Open `/health` a minute before presenting so the free Render server is awake.
-   - Polish the README for open source contributors and do the "understand it" walkthroughs with diagrams for the professor.
-2. **Clean up test data** before the demo: the `livecheck_...@example.com` and `fake...@example.com` accounts.
-3. **Small known gaps from version 1**, each noted as v2 in the code: tokens never expire and log out only forgets the token on the phone, matching runs inside the location request, expiry only runs when matches are read, developer details (coordinates) are visible on the Nearby screen.
-4. **Features a teammate can take on a branch** (from `docs/ROADMAP.md`): block and report, a distance setting per user, quiet hours, conference mode.
-5. **Later versions** (roadmap): 2 privacy (H3 cells instead of raw GPS, rotating session ids), 3 safety (block, report, U-M email check), 4 real time (push notifications, WebSocket chat, Redis), 5 smarter matching (bios and sentence embeddings), 6 local LLM scoring with guardrails, 7 scale and single sign-on.
+1. **Test on the phone** (not yet reported): the reveal ("You matched with Sam") and chat with the fake user, then the full two phone demo in `docs/DEMO_SCRIPT.md`.
+2. **Renew the database** before **2026-12-24** (`docs/DEPLOYMENT.md`).
+3. **Delete the test accounts** with `scripts/delete_test_accounts.py`, then sign up the two demo accounts.
+4. **On demo day,** run `scripts/check_live_server.py` ten minutes before to wake the server.
+
+Known version 1 limits, each noted as v2 or later in the code: tokens never expire and log out only forgets the token on the phone, matching runs inside the location request, the coordinates are shown on the Nearby screen as developer details, chat and buzz use polling, and there is no blocking yet.
+
+After version 1:
+
+- **Features a teammate can take on a branch** (`docs/ROADMAP.md`): block and report, a distance setting per user, quiet hours, conference mode.
+- **Later versions:** 2 privacy (H3 cells instead of raw GPS, rotating session ids), 3 safety (block, report, U-M email check), 4 real time (push notifications, WebSocket chat, Redis), 5 smarter matching (bios and sentence embeddings), 6 local LLM scoring with guardrails, 7 scale and single sign-on.
