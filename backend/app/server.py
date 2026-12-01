@@ -3,6 +3,7 @@ main.py and the tests both import `app` from here."""
 
 from fastapi import FastAPI  # the web framework
 
+from app.cleanup.regular_cleanup import run_cleanup_in_background  # deletes old positions every 30 s
 from app.database.create_tables import create_all_tables  # makes missing tables
 from app.routes.chat_routes import chat_router  # GET and POST /chat/{match_id}/messages
 from app.routes.health_routes import health_router  # GET /health
@@ -13,7 +14,7 @@ from app.routes.signup_and_login_routes import signup_and_login_router  # POST /
 
 create_all_tables()  # make sure every table exists before the first request arrives
 
-app = FastAPI(title="Tangent")  # the one app object the whole backend shares
+app = FastAPI(title="Tangent", lifespan=run_cleanup_in_background)  # the one app object; cleanup runs alongside
 
 app.include_router(health_router)  # makes GET /health available
 app.include_router(signup_and_login_router)  # makes signup and login available

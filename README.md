@@ -10,7 +10,7 @@ It is a nudge to talk to a stranger on campus, not a dating app.
 
 - **Accounts:** sign up with email, password and first name, log in, and stay logged in after closing the app. Passwords are stored only as salted PBKDF2 hashes, and the phone keeps its login token in encrypted storage.
 - **Interests:** pick interest tags from a fixed list of 20 (music, chess, hiking, AI and machine learning, and so on), and edit them any time.
-- **Location:** while the app is open, the phone sends its GPS position every 15 seconds as the logged-in user. The server keeps only the latest position per user, and deletes any position older than 2 minutes.
+- **Location:** while the app is open, the phone sends its GPS position every 15 seconds as the logged-in user. The server keeps only the latest position per user, and a background tidy-up deletes any position older than 2 minutes every 30 seconds, even when no phone is sending.
 - **Matching and the buzz:** when two people with the app open are within 200 m and share at least one interest (Jaccard similarity at least 0.1), the server creates a match. Both phones check every 5 seconds, vibrate, and ask "Someone within 50 m shares 1 of your interests. Want to say hi?". Nothing identifying is shown, only a rough distance and how many interests are shared. The same two people are matched at most once every 24 hours.
 - **Mutual consent and reveal:** Yes and No go to the server. Only if both say yes within 2 minutes does the match become connected, and then each person sees the other's first name and shared interests ("You matched with Sam! You both like music."). Any no, or no answer in time, reveals nothing.
 - **Chat:** connected people can message each other (up to 500 characters). Only those two people can read or write; the phone checks for new messages every 3 seconds and downloads only what is new.
@@ -68,11 +68,14 @@ backend/
     matching/                Jaccard similarity, 24 hour pair cooldown, creating and reading matches
     consent/                 match states, answering yes or no, expiry, revealing connections
     chat/                    who may chat, sending and reading messages
+    cleanup/                 background tidy-up every 30 s (old positions, old matches)
     routes/                  thin HTTP routes (health, signup and login, profile, location)
     request_and_response_shapes/   Pydantic models for request and response bodies
   tests/                     pytest tests (use a throwaway SQLite file)
   scripts/show_latest_locations.py   prints the latest_locations table
   scripts/fake_nearby_user.py        a fake person beside you who says yes and replies in chat, for testing with one phone
+  scripts/check_live_server.py       runs the whole demo story against a server and prints PASS or FAIL per step
+  scripts/delete_test_accounts.py    removes @example.com test accounts and their data (lists first, --yes deletes)
 frontend/
   App.tsx                    decides which screen to show
   src/screens/               Starting, Signup, Login, Interest Picker, Nearby, Connected list, Chat
@@ -172,6 +175,15 @@ This is how the project is currently tested, because it works from a remote mach
 
 If the script says `Matched!` but the phone shows nothing, the phone is probably still on an older app version: fully close Expo Go and open the newest update through **Preview** on expo.dev.
 
+## Check a live server
+
+```bash
+cd backend
+../.venv/bin/python scripts/check_live_server.py --server https://<your-service>.onrender.com
+```
+
+Signs up two throwaway users in the open ocean and walks through buzz, consent, reveal, chat and cooldown, printing PASS or FAIL for each. It also wakes a sleeping free Render server, so it is a good thing to run before a demo.
+
 ## Look inside the database
 
 `backend/scripts/show_latest_locations.py` prints every row of the `latest_locations` table using `DATABASE_URL`:
@@ -222,10 +234,12 @@ Password hashes are deliberately left out; they are not readable anyway.
 
 ## Documents
 
+- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): running the live demo and what to check at each step
+- [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): how a request travels from the phone to the database, with diagrams
 - [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md): everything done so far, problems hit and decisions taken
 - [docs/MVP_SPEC.md](docs/MVP_SPEC.md): the full first version specification
 - [docs/ROADMAP.md](docs/ROADMAP.md): later versions (privacy, safety, real time, smarter matching)
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): deploying the backend on Render
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Render, publishing the app, renewing the free database, cleaning test accounts
 - [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md): the course and the idea
 
 ## License
