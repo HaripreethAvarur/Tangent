@@ -6,6 +6,7 @@ from fastapi import FastAPI  # the web framework
 from app.cleanup.regular_cleanup import run_cleanup_in_background  # deletes old positions every 30 s
 from app.database.create_tables import create_all_tables  # makes missing tables
 from app.routes.chat_routes import chat_router  # GET and POST /chat/{match_id}/messages
+from app.routes.event_routes import event_router  # the /events endpoints (conference mode)
 from app.routes.friend_routes import friend_router  # the /friends endpoints
 from app.routes.health_routes import health_router  # GET /health
 from app.routes.location_routes import location_router  # POST /location
@@ -24,3 +25,4 @@ app.include_router(location_router)  # makes POST /location available
 app.include_router(match_router)  # makes the /matches endpoints available
 app.include_router(chat_router)  # makes the chat endpoints available
 app.include_router(friend_router)  # makes the friend endpoints available
+app.include_router(event_router)  # makes the event endpoints available
