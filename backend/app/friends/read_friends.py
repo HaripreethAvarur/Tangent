@@ -6,6 +6,7 @@ from app.database.connection import database_engine  # the shared database engin
 from app.database.tables.friendship_table import friendships_table  # friend requests
 from app.database.tables.user_table import users_table  # first names
 from app.friends.friendship_lookup import ACCEPTED, REQUESTED  # states
+from app.friends.latest_connection import latest_connection_ids  # the chat to open
 
 
 def friend_user_ids(connection: Connection, user_id: int) -> dict[int, int]:
@@ -16,11 +17,12 @@ def friend_user_ids(connection: Connection, user_id: int) -> dict[int, int]:
 
 
 def read_friends(user_id: int) -> list[dict]:
-    """[{friendship_id, first_name}] for every accepted friend, alphabetical."""
+    """[{friendship_id, connection_id, first_name}] for every accepted friend, alphabetical."""
     with database_engine.connect() as connection:
         friends = friend_user_ids(connection, user_id)
         name_rows = connection.execute(select(users_table.c.id, users_table.c.first_name).where(users_table.c.id.in_(friends)))
-        named = [{"friendship_id": friends[row.id], "first_name": row.first_name} for row in name_rows]
+        chats = latest_connection_ids(connection, user_id, list(friends))
+        named = [{"friendship_id": friends[row.id], "connection_id": chats[row.id], "first_name": row.first_name} for row in name_rows]
     return sorted(named, key=lambda friend: friend["first_name"].lower())
 
 

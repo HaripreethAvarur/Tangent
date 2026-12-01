@@ -67,3 +67,10 @@ def test_unfriend_keeps_the_connection() -> None:
     assert connected_matches(hari)[0]["friend_status"] == "none"  # still connected, can chat
     test_client.post(f"/chat/{match_id}/messages", headers=hari, json={"text": "still here"})
     assert connected_matches(sam)[0]["last_message"]["text"] == "still here"  # chat preview line
+
+
+def test_friend_carries_the_chat_to_open() -> None:
+    hari, sam, match_id = connected(84.0)
+    ask(hari, match_id)
+    ask(sam, match_id)
+    assert overview(hari)["friends"][0]["connection_id"] == match_id

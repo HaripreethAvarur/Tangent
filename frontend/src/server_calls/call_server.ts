@@ -18,7 +18,7 @@ function readableErrorMessage(responseBody: any, status: number): string {
 
 // Send one request and return the JSON answer, or throw a ServerProblem.
 export async function callServer<ResponseBody>(
-  path: string, method: "GET" | "POST" | "PUT", loginToken: string | null, body?: object,
+  path: string, method: "GET" | "POST" | "PUT" | "DELETE", loginToken: string | null, body?: object,
 ): Promise<ResponseBody> {
   const headers: Record<string, string> = { "Content-Type": "application/json" }; // we send JSON
   if (loginToken) headers.Authorization = `Bearer ${loginToken}`; // proves who we are

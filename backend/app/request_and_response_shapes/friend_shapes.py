@@ -19,6 +19,7 @@ class FriendStatusResponse(BaseModel):
 
 class Friend(BaseModel):
     friendship_id: int  # used to remove the friend
+    connection_id: int  # the chat to open with this friend
     first_name: str
 
 
