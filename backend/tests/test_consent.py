@@ -9,7 +9,8 @@ def test_yes_plus_yes_connects_and_reveals_first_names() -> None:
     assert answer(hari, match_id, "yes").json() == {"status": "pending"}  # waiting for Sam
     assert connected_matches(hari) == []  # nothing revealed after only one yes
     assert answer(sam, match_id, "yes").json() == {"status": "connected"}
-    assert connected_matches(hari) == [{"id": match_id, "other_first_name": "Sam", "shared_tags": ["music"]}]
+    assert connected_matches(hari) == [{"id": match_id, "other_first_name": "Sam", "shared_tags": ["music"],
+                                        "friend_status": "none", "last_message": None}]  # connected is not friends
     assert connected_matches(sam)[0]["other_first_name"] == "Hari"  # each sees the other's name
 
 

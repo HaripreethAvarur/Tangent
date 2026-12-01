@@ -4,6 +4,8 @@ from typing import Literal  # restricts a text field to a few exact values
 
 from pydantic import BaseModel  # Pydantic checks JSON against these shapes
 
+from app.request_and_response_shapes.chat_shapes import ChatMessage  # the chat preview line
+
 
 class PendingMatch(BaseModel):
     """Everything a user may know about a match before both said yes. Nothing that identifies anyone."""
@@ -31,6 +33,8 @@ class ConnectedMatch(BaseModel):
     id: int
     other_first_name: str  # first name only, never email or location
     shared_tags: list[str]  # the interests both people have
+    friend_status: str  # none, request_sent, request_received or friends: decides the friend button
+    last_message: ChatMessage | None  # newest chat message, for the preview line; None before anyone writes
 
 
 class ConnectedMatchListResponse(BaseModel):
