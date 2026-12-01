@@ -7,7 +7,7 @@ from pathlib import Path  # builds file paths that work on every operating syste
 
 import uvicorn  # the web server that runs our FastAPI app
 
-from app.settings import SERVER_HOST, SERVER_PORT  # where the server listens
+from app.settings import SERVER_HOST, SERVER_PORT, SERVER_WORKERS  # where and how the server listens
 
 FRONTEND_FOLDER = Path(__file__).resolve().parent.parent / "frontend"  # tangent/frontend
 
@@ -22,7 +22,7 @@ def main() -> None:
     should_start_phone_app = "--with-app" in sys.argv  # did the user ask for the phone app too?
     expo_process = start_expo_dev_server() if should_start_phone_app else None  # start Expo first
     try:
-        uvicorn.run("app.server:app", host=SERVER_HOST, port=SERVER_PORT)  # blocks until Ctrl+C
+        uvicorn.run("app.server:app", host=SERVER_HOST, port=SERVER_PORT, workers=SERVER_WORKERS)  # until Ctrl+C
     finally:
         if expo_process is not None:  # only clean up if we started Expo
             expo_process.terminate()  # ask Expo to stop when the backend stops

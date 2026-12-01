@@ -12,24 +12,27 @@ from app.matching.jaccard_similarity import jaccard_similarity  # tag overlap sc
 from app.matching.pair_cooldown import ordered_pair, pair_was_matched_recently  # once per 24 hours
 from app.profile.read_profile import split_interest_tags  # "music,chess" to ["music", "chess"]
 from app.proximity.distance_bucket import distance_bucket  # exact meters to a rough label
-from app.proximity.nearby_users import find_nearby_users  # fresh positions within 200 m
-from app.settings import MINIMUM_JACCARD_SIMILARITY  # 0.1
+from app.proximity.nearby_users import find_nearby_users  # fresh positions within the radius
+from app.settings import MINIMUM_JACCARD_SIMILARITY, NEARBY_RADIUS_METERS  # 0.1 and 200 m
 
 
-def read_tags(connection: Connection, user_id: int) -> set[str]:
-    """One user's interest tags as a set."""
-    stored_tags = connection.execute(select(users_table.c.interest_tags).where(users_table.c.id == user_id)).scalar()
-    return set(split_interest_tags(stored_tags or ""))  # a user with no row or no tags has an empty set
+def read_tags_of_users(connection: Connection, user_ids: list[int]) -> dict[int, set[str]]:
+    """Everyone's interest tags in one query, as {user_id: {tags}}."""
+    tag_rows = connection.execute(select(users_table.c.id, users_table.c.interest_tags).where(users_table.c.id.in_(user_ids)))
+    return {tag_row.id: set(split_interest_tags(tag_row.interest_tags or "")) for tag_row in tag_rows}
 
 
 def create_matches(user_id: int, latitude: float, longitude: float) -> int:
     """Create a pending match with every suitable nearby user and return how many were created."""
-    nearby_users = find_nearby_users(user_id, latitude, longitude)  # [(other_user_id, meters), ...]
+    nearby_users = find_nearby_users(user_id, latitude, longitude, NEARBY_RADIUS_METERS)  # [(id, meters)]
+    if not nearby_users:
+        return 0  # the common case: nobody around, no further database work
     created_count = 0
     with database_engine.begin() as connection:  # one transaction for all checks and inserts
-        my_tags = read_tags(connection, user_id)
+        tags_by_user = read_tags_of_users(connection, [user_id] + [other_id for other_id, _ in nearby_users])
+        my_tags = tags_by_user.get(user_id, set())
         for other_user_id, meters_apart in nearby_users:
-            other_tags = read_tags(connection, other_user_id)
+            other_tags = tags_by_user.get(other_user_id, set())
             shared_tags = [tag for tag in INTEREST_TAGS if tag in my_tags and tag in other_tags]
             if not shared_tags or jaccard_similarity(my_tags, other_tags) < MINIMUM_JACCARD_SIMILARITY:
                 continue  # not enough in common
@@ -44,4 +47,3 @@ def create_matches(user_id: int, latitude: float, longitude: float) -> int:
             ))
             created_count += 1
     return created_count
-    # v2: a unique rule in the database so two simultaneous updates can never create the same match twice.

@@ -14,6 +14,7 @@ def fix_postgres_address(database_address: str) -> str:
 
 SERVER_HOST: str = "0.0.0.0"  # listen on every network card so a phone on the same Wi-Fi can reach us
 SERVER_PORT: int = int(os.environ.get("PORT", "8000"))  # hosts like Render set PORT; locally we use 8000
+SERVER_WORKERS: int = int(os.environ.get("WEB_CONCURRENCY", "1"))  # parallel server processes; raise on bigger plans
 
 # SQLite file unless the host gives us a PostgreSQL address.
 DATABASE_URL: str = fix_postgres_address(os.environ.get("DATABASE_URL", "sqlite:///./tangent.db"))
@@ -26,3 +27,4 @@ MINIMUM_JACCARD_SIMILARITY: float = 0.1  # shared tags divided by all tags of bo
 PAIR_COOLDOWN_HOURS: int = 24  # the same two people are matched at most once in this time
 PENDING_MATCH_EXPIRES_SECONDS: int = 120  # a buzz nobody answered stops showing after this
 CLEANUP_EVERY_SECONDS: int = 30  # background tidy-up: delete old positions, expire old matches
+LOGIN_TOKEN_LIFETIME_DAYS: int = 60  # after this a phone has to log in again

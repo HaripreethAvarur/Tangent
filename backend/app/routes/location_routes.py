@@ -1,8 +1,9 @@
-"""POST /location: the logged-in phone reports its current GPS position, which also runs matching."""
+"""POST /location reports the phone's GPS position and runs matching; DELETE /location pauses discovery."""
 
 from fastapi import APIRouter, Depends  # route group and dependencies
 
 from app.locations.delete_old_locations import delete_old_locations  # forget positions older than 2 minutes
+from app.locations.forget_my_location import forget_my_location  # forget my position right now
 from app.locations.save_latest_location import save_latest_location  # store this position
 from app.login.current_user import current_user_id  # refuses requests without a valid token
 from app.matching.create_matches import create_matches  # pair with nearby people who share interests
@@ -28,3 +29,10 @@ def receive_location(
     create_matches(user_id, location_request.latitude, location_request.longitude)  # may create matches
     return LocationSavedResponse(saved=True)  # tells the phone the send worked
     # v2: run matching in the background so the phone gets its answer sooner.
+
+
+@location_router.delete("/location")
+def stop_sharing_location(user_id: int = Depends(current_user_id)) -> dict[str, bool]:
+    """Pause discovery: my position is deleted at once, so nobody can be matched with me until I send again."""
+    forget_my_location(user_id)
+    return {"deleted": True}

@@ -1,4 +1,4 @@
-"""Creates every table that does not exist yet. Runs once when the server starts."""
+"""Creates every table and index that does not exist yet. Runs once when the server starts."""
 
 from app.database.connection import database_engine, table_list  # the engine and the list of tables
 
@@ -11,5 +11,9 @@ from app.database.tables import user_table  # noqa: F401
 
 
 def create_all_tables() -> None:
-    """Create any missing tables; tables that already exist are left untouched."""
-    table_list.create_all(database_engine)  # safe to run on every start
+    """Create any missing tables, then any missing indexes; existing ones are left untouched."""
+    table_list.create_all(database_engine)  # new tables come with their indexes
+    for table in table_list.sorted_tables:  # tables that already existed get indexes added later on
+        for index in table.indexes:
+            index.create(database_engine, checkfirst=True)  # checkfirst skips indexes that are already there
+    # v2: a migration tool (Alembic) once existing tables need new columns.
