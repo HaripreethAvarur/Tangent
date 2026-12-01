@@ -32,6 +32,11 @@ A complete record of what has been built, why, what went wrong, what was decided
 | `1d31d5f` | 2026-11-25 | Milestone 2: signup, login and interest tags |
 | `5e64e7c` | 2026-11-25 | Log and README updated for Milestone 2 |
 | `921cd14` | 2026-11-26 | Milestone 3: proximity matching and the buzz |
+| `2b56fbf` | 2026-11-26 | Log and README updated for Milestone 3 |
+| `5b43aaa` | 2026-11-26 | Milestone 4: consent and reveal |
+| `b2f490a` | 2026-11-26 | Fake nearby user: new fake person every run |
+| `216a07a` | 2026-11-30 | Milestone 5: chat (on branch `feature/chat`) |
+| `c54233d` | 2026-11-30 | Merge `feature/chat` into `main` |
 
 ---
 
@@ -242,16 +247,96 @@ Phone app:
 
 ---
 
-## Next: Milestone 4, consent and reveal (planned, not started)
+## Milestone 4: consent and reveal
 
-The plan as of now:
+### Goal
+Nothing is revealed unless both people agree. Yes and No in the buzz popup are sent to the server. If both say yes within 2 minutes the match becomes connected and each person sees only the other's first name and shared interests. Any no, or no answer in time, reveals nothing.
 
-- **Backend**
-  - `consent/` folder: the allowed states and moves (`pending` to `connected`, `declined` or `expired`), `answer_match`, and `expire_old_matches`, which runs whenever matches are read.
-  - `POST /matches/{id}/answer` with `yes` or `no`. Both yes within 120 s makes the match `connected`; any no makes it `declined`; no answer in 120 s makes it `expired`.
-  - `GET /matches/connected`: for connected matches only, the other person's first name and the shared tags.
-- **Phone app**
-  - Yes and No in the buzz popup call the server.
-  - After a mutual yes: "You matched with <first name>, you both like <tags>", and a Connected list screen.
-- **Tests:** yes plus yes connects, any no declines, after 120 s the match expires, a user cannot answer someone else's match, and connected details are visible only to the two people in the match.
-- **Done when:** the fake user says yes, you tap Yes, and your phone shows "You matched with Sam, you both like AI and machine learning".
+### What was built
+Backend (`app/consent/`):
+- `match_status.py`: a tiny state machine. Answers are `waiting`, `yes`, `no`. Status starts `pending` and can move only to `connected` (both yes), `declined` (any no) or `expired` (120 s passed). Those three are final; nothing moves out of them. `status_after_answers` and `can_move` are plain functions.
+- `expire_old_matches.py`: one UPDATE that moves pending matches older than 120 s to `expired`. Runs before every read of matches and before every answer, so a late yes can never connect.
+- `answer_match.py`: expires old matches, then in one transaction reads the match with a row lock (`with_for_update`, so two answers arriving at the same moment on PostgreSQL cannot overwrite each other), checks the user is in the match, checks it is still pending and that this user has not answered, saves the answer and the new status.
+- `read_connected_matches.py`: joins the users table a second time (as "other_user") to fetch only the other person's first name, for connected matches the user is part of. Never email, user id or location.
+- New endpoints: `POST /matches/{id}/answer` with `{"answer": "yes"}` or `"no"` returns the new status; `GET /matches/connected` returns `id`, `other_first_name`, `shared_tags`. Someone else's match, or a match id that does not exist, gives the same 404 "Match not found", so nobody can probe other people's matches. Answering twice, or after the match is final, gives 409 with the reason (for example "This match is already expired").
+- `scripts/fake_nearby_user.py` now really says yes and prints the resulting status.
+- Tests (10 new): state machine (yes plus yes connects, any no declines even before the other answers, one yes keeps waiting, final states cannot move), yes plus yes through the API reveals first names and the shared tag to both and nothing after only one yes, a no declines and reveals nothing, no answering twice or after the decision, a stranger gets 404 and sees no connections, a match aged 121 s expires and a late yes gets 409 "expired", a match aged 100 s can still connect.
+
+Phone app:
+- `BuzzPrompt` sends Yes or No to the server. If I said yes first it shows "Waiting for them to say yes (up to 2 minutes)...". Errors such as an expired match are shown in the popup.
+- `useCheckForConnectionsEvery5Seconds`: checks `GET /matches/connected` every 5 s. The first check only remembers existing connections; any connection that appears later vibrates the phone and opens the reveal popup.
+- `RevealPrompt`: "You matched with Sam! You both like AI and machine learning. They are close by. Go say hi!"
+- `ConnectedListScreen` ("My connections") and a button for it on the Nearby screen.
+- iOS can show only one popup at a time, so when the reveal appears the buzz popup is closed. Each buzz popup is keyed by match id so text from an earlier buzz never carries over.
+
+### Problems and what was done
+1. **Retesting gave no popup.** Rerunning the fake user with an email already used (`fake2`, `fake3`) means the same pair as before, which the 24 hour cooldown correctly blocks. Fix (`b2f490a`): the script now creates a brand-new fake person with a random email on every run unless `--email` is given, the account setup moved to `scripts/fake_user_account.py` to keep files small, and after 30 s without a match the script prints what to check (app open on Nearby with a recent Last sent, within 200 m, a shared interest).
+
+### Result
+- `pytest`: 44 passed. TypeScript check passed.
+- Live check on Render with two throwaway users at latitude -0.5: nothing connected after one yes (`pending`), `connected` after the second yes, and each saw only the other's first name and `["music"]`.
+- EAS update group `2dcc626a-fd4e-4d71-8974-b38da23598c0` ("consent and reveal").
+- On the phone: the buzz popup appeared for the first test; the retest problem above was found and fixed. A full yes plus yes reveal on the phone ("You matched with Sam") had not been reported back at the time of writing.
+
+### Accepted limits
+- Matches expire only when someone reads or answers matches (v2: a scheduled job).
+- There is no way to undo a connection yet (block and report is on the roadmap).
+
+---
+
+## Milestone 5: chat (built on the branch `feature/chat`, merged into `main`)
+
+### Goal
+Once two people are connected they can message each other. Only those two people can read or write in that chat. Messages are short (at most 500 characters), and the phone asks for new ones every 3 seconds, downloading only what is new.
+
+### Why a branch
+The project rule is that `main` must always run. Chat was built on `feature/chat`, tested there (49 tests passing), then merged into `main` with a merge commit so the history shows the feature as one unit. The branch is also on GitHub. This is the same flow a teammate will use for a new feature.
+
+### What was built
+Backend:
+- `app/database/tables/chat_message_table.py`: `chat_messages` (id, match_id, sender_user_id, text, created_at). Ids only grow, which is what makes `after_id` work.
+- `app/chat/chat_access.py`: the one rule both chat functions share. A match that does not exist or is not mine raises `LookupError` (404 "Chat not found"); a match that exists but is not connected raises `PermissionError` (403 "Chat opens only after you both said yes").
+- `app/chat/send_message.py`: checks access and inserts in one transaction, returns the saved message.
+- `app/chat/read_messages.py`: messages with id above `after_id`, oldest first, at most 200 per request. Each message is `{id, text, sent_by_me, created_at}`: the phone learns only "me or not me", never a user id. Times are labelled UTC (SQLite forgets the time zone, so it is added back).
+- `app/request_and_response_shapes/chat_shapes.py`: text 1 to 500 characters, spaces trimmed, so a message of only spaces is rejected.
+- `app/routes/chat_routes.py`: `GET /chat/{match_id}/messages?after_id=0` and `POST /chat/{match_id}/messages`.
+- `scripts/fake_user_chat.py`: once connected, the fake user prints your messages and answers each new batch with one automatic reply ("Hi! I am a fake test user, but nice to meet you :)"). It never replies to its own reply. Replies come on its next 15 s round.
+- Tests (5 new): `after_id` returns only newer messages and marks who sent them, no chat before both said yes (403), strangers get 404 for reading and sending, exactly 500 characters is fine but 501 and only spaces are rejected. `tests/test_full_flow.py` runs the whole demo script through the API: two sign ups, 30 m apart, both see the same buzz "within 50 m, 1 shared tag", both say yes, Hari sees "Sam" and `music`, they exchange two messages and Sam sees them in order with the right sides, and meeting again gives no second buzz.
+
+Phone app:
+- `src/server_calls/chat_calls.ts`: `getMessages` and `sendMessage`.
+- `src/repeating_tasks/useCheckForMessagesEvery3Seconds.ts`: keeps the newest message id and asks only for newer ones every 3 s. A guard stops two checks running at once (which would download the same messages twice). After sending, it checks immediately so my message appears at once. It does not add my message locally, because that could skip a message the other person sent a moment earlier.
+- `src/components/ChatBubble.tsx`: mine on the right in blue, theirs on the left in grey, with the time.
+- `src/screens/ChatScreen.tsx`: Back button and name at the top, the messages (scrolls to the newest), a text box limited to 500 characters and Send.
+- Tapping a person in **My connections** opens the chat. The "You matched" popup now has **Say hi in chat**.
+
+### Problems and what was done
+1. **A first attempt at updating this log ran its steps in the wrong order** (the edit script tried to read the new text before it was written). It stopped with an error before writing anything, so the log was not damaged, and it was rerun in the right order.
+
+### Result
+- `pytest`: 49 passed on the branch and again on `main` after the merge. TypeScript check passed. All files under 60 lines.
+- Render redeployed about 40 s after pushing `main`. Live check with two throwaway users at latitude -1.5: sending before both said yes gave 403; after both said yes, A sent "Hi B, coffee?" (`sent_by_me: true`), B replied "Sure!", reading with `after_id` returned only "Sure!" with `sent_by_me: false`; a 501 character message gave 422.
+- EAS update group `da5cb6a6-19d3-4ecb-9e4d-bc2195d7010b` ("chat between connected people").
+- On the phone: not yet confirmed at the time of writing. To check: run the fake user, say yes, tap "Say hi in chat", send a message, and the fake user's reply appears within about 15 seconds.
+
+### Accepted limits
+- Chat uses polling every 3 s instead of instant delivery (v4: WebSockets).
+- No notifications for new messages when the chat screen is closed (v4: push notifications).
+- No unread counts, read receipts, deleting messages or blocking yet.
+
+---
+
+## What is left
+
+Version 1 (the MVP) now has every feature from the spec. What remains:
+
+1. **Milestone 6, demo ready.** Most hosting work was already done early. Remaining:
+   - Run the full two phone demo script from `docs/MVP_SPEC.md` against Render (two real phones, two accounts, within 200 m) and fix anything it shows.
+   - Confirm on the phone: the reveal ("You matched with Sam") and chat with the fake user.
+   - The free database is deleted on **2026-12-24**. Before the final demo either upgrade it or create a new one from the Blueprint (and then sign up again).
+   - Open `/health` a minute before presenting so the free Render server is awake.
+   - Polish the README for open source contributors and do the "understand it" walkthroughs with diagrams for the professor.
+2. **Clean up test data** before the demo: the `livecheck_...@example.com` and `fake...@example.com` accounts.
+3. **Small known gaps from version 1**, each noted as v2 in the code: tokens never expire and log out only forgets the token on the phone, matching runs inside the location request, expiry only runs when matches are read, developer details (coordinates) are visible on the Nearby screen.
+4. **Features a teammate can take on a branch** (from `docs/ROADMAP.md`): block and report, a distance setting per user, quiet hours, conference mode.
+5. **Later versions** (roadmap): 2 privacy (H3 cells instead of raw GPS, rotating session ids), 3 safety (block, report, U-M email check), 4 real time (push notifications, WebSocket chat, Redis), 5 smarter matching (bios and sentence embeddings), 6 local LLM scoring with guardrails, 7 scale and single sign-on.
