@@ -5,6 +5,7 @@ from datetime import datetime, timezone  # to label times as UTC
 from sqlalchemy import select  # the SQL command we need
 
 from app.chat.chat_access import check_chat_access  # only the two connected people may read
+from app.chat.read_marks import mark_read_up_to  # reading a message clears its unread badge
 from app.database.connection import database_engine  # the shared database engine
 from app.database.tables.chat_message_table import chat_messages_table  # where messages live
 
@@ -28,8 +29,10 @@ def read_messages(user_id: int, match_id: int, after_id: int) -> list[dict]:
         .order_by(chat_messages_table.c.id)  # ids grow, so this is the order they were sent
         .limit(MAX_MESSAGES_PER_READ)
     )
-    with database_engine.connect() as connection:  # read only
+    with database_engine.begin() as connection:  # reads, then records how far I have read
         check_chat_access(connection, user_id, match_id)  # raises if not allowed
         message_rows = list(connection.execute(message_query))
+        if message_rows:
+            mark_read_up_to(connection, user_id, match_id, message_rows[-1].id)
     return [message_as_dictionary(row.id, row.text, row.sender_user_id, user_id, row.created_at)
             for row in message_rows]

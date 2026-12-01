@@ -35,6 +35,7 @@ class ConnectedMatch(BaseModel):
     shared_tags: list[str]  # the interests both people have
     friend_status: str  # none, request_sent, request_received or friends: decides the friend button
     last_message: ChatMessage | None  # newest chat message, for the preview line; None before anyone writes
+    unread_count: int  # messages from them I have not opened yet, for the badge
 
 
 class ConnectedMatchListResponse(BaseModel):

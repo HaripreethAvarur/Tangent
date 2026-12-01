@@ -24,6 +24,7 @@ DATABASE_URL: str = fix_postgres_address(os.environ.get("DATABASE_URL", "sqlite:
 NEARBY_RADIUS_METERS: float = 200  # people further apart than this never match (campus mode)
 EVENT_RADIUS_METERS: float = 500  # inside an event, anyone at the venue can match
 EVENT_MAX_DAYS: int = 7  # longest an event can run
+CITY_PRESENCE_FRESH_HOURS: int = 12  # a reported city is forgotten after this without an update
 LOCATION_FRESH_SECONDS: int = 120  # a position older than this is ignored and then deleted
 MINIMUM_JACCARD_SIMILARITY: float = 0.1  # shared tags divided by all tags of both people
 PAIR_COOLDOWN_HOURS: int = 24  # the same two people are matched at most once in this time

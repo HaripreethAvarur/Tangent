@@ -4,12 +4,15 @@ from app.database.connection import database_engine, table_list  # the engine an
 
 # Importing a table file is what registers its table in table_list.
 from app.database.tables import chat_message_table  # noqa: F401  (imported for its side effect)
+from app.database.tables import chat_read_mark_table  # noqa: F401
+from app.database.tables import city_presence_table  # noqa: F401
 from app.database.tables import event_membership_table  # noqa: F401
 from app.database.tables import event_table  # noqa: F401
 from app.database.tables import friendship_table  # noqa: F401
 from app.database.tables import latest_location_table  # noqa: F401
 from app.database.tables import login_token_table  # noqa: F401
 from app.database.tables import match_table  # noqa: F401
+from app.database.tables import travel_setting_table  # noqa: F401
 from app.database.tables import user_table  # noqa: F401
 
 
