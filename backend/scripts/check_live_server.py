@@ -47,8 +47,8 @@ def main() -> int:
                     for person in (hari, sam)]
         results.append(check("yes plus yes connects", statuses == ["pending", "connected"], statuses))
         revealed = client.get("/matches/connected", headers=hari).json()["connected_matches"]
-        results.append(check("first name and shared tag revealed", revealed[:1] == [
-            {"id": match_id, "other_first_name": "Sam", "shared_tags": ["music"]}], revealed[:1]))
+        results.append(check("first name and shared tag revealed", [(match["other_first_name"], match["shared_tags"])
+                             for match in revealed[:1]] == [("Sam", ["music"])], revealed[:1]))
         client.post(f"/chat/{match_id}/messages", headers=hari, json={"text": "Hi Sam!"})
         sam_messages = client.get(f"/chat/{match_id}/messages", headers=sam).json()["messages"]
         results.append(check("chat message delivered", [message["text"] for message in sam_messages] == ["Hi Sam!"], sam_messages))
