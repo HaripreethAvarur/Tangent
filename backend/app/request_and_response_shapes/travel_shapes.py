@@ -19,6 +19,7 @@ class CityReport(BaseModel):
 
 class FriendInCity(BaseModel):
     friendship_id: int
+    connection_id: int  # the chat to open with this friend
     first_name: str
 
 

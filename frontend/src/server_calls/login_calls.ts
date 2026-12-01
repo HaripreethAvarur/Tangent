@@ -17,3 +17,8 @@ export async function logIn(email: string, password: string): Promise<string> {
   const answer = await callServer<LoginTokenAnswer>("/login", "POST", null, { email: email, password: password });
   return answer.token;
 }
+
+// Log out on the server too, so the token stops working everywhere. Failures are ignored: we log out locally anyway.
+export async function logOutOnServer(loginToken: string): Promise<void> {
+  await callServer<{ logged_out: boolean }>("/logout", "POST", loginToken).catch(() => undefined);
+}

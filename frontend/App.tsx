@@ -1,58 +1,25 @@
-// The root of the phone app. It only decides which screen to show, using one state variable.
-// v2: a navigation library once there are more screens.
+// The root of the phone app: safe-area handling, the logged-in state, and navigation.
 
-import { useState } from "react"; // React tool for storing values
+import { DefaultTheme, NavigationContainer } from "@react-navigation/native"; // keeps track of screens
+import { StatusBar } from "expo-status-bar"; // dark status bar text on our light screens
+import { SafeAreaProvider } from "react-native-safe-area-context"; // knows where the notch and home bar are
 
-import { deleteLoginToken, saveLoginToken } from "./src/saved_login/login_token_storage"; // saved login
-import { ChatScreen } from "./src/screens/ChatScreen";
-import { ConnectedListScreen } from "./src/screens/ConnectedListScreen";
-import { InterestPickerScreen } from "./src/screens/InterestPickerScreen";
-import { LoginScreen } from "./src/screens/LoginScreen";
-import { NearbyScreen } from "./src/screens/NearbyScreen";
-import { SignupScreen } from "./src/screens/SignupScreen";
-import { StartingScreen } from "./src/screens/StartingScreen";
-import { ConnectedMatch } from "./src/server_calls/match_calls"; // the person a chat is with
+import { AuthProvider } from "./src/context/AuthContext"; // who is logged in
+import { navigationRef } from "./src/navigation/navigation_ref"; // lets the reveal sheet open a chat
+import { RootNavigator } from "./src/navigation/RootNavigator"; // which screens to show
+import { colors } from "./src/theme/theme"; // design system
 
-type ScreenName = "starting" | "signup" | "login" | "interests" | "nearby" | "connected" | "chat"; // every screen
+const navigationTheme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.background, primary: colors.brand } };
 
 export default function App() {
-  const [currentScreen, setCurrentScreen] = useState<ScreenName>("starting"); // always begin by checking login
-  const [loginToken, setLoginToken] = useState<string>(""); // empty until logged in
-  const [chatPartner, setChatPartner] = useState<ConnectedMatch | null>(null); // who the open chat is with
-
-  async function rememberLogin(newToken: string): Promise<void> {
-    await saveLoginToken(newToken); // survives closing the app
-    setCurrentScreen("starting"); // StartingScreen then decides: tag picker or Nearby
-  }
-
-  async function logOut(): Promise<void> {
-    await deleteLoginToken(); // v2: also delete the token on the server
-    setLoginToken("");
-    setCurrentScreen("login");
-  }
-
-  function openChat(connection: ConnectedMatch): void {
-    setChatPartner(connection);
-    setCurrentScreen("chat");
-  }
-
-  if (currentScreen === "starting") {
-    return <StartingScreen
-      onLoggedIn={(savedToken, hasPickedTags) => { setLoginToken(savedToken); setCurrentScreen(hasPickedTags ? "nearby" : "interests"); }}
-      onNeedsLogin={() => setCurrentScreen("signup")} />;
-  }
-  if (currentScreen === "signup") return <SignupScreen onSignedUp={rememberLogin} onWantsLogin={() => setCurrentScreen("login")} />;
-  if (currentScreen === "login") return <LoginScreen onLoggedIn={rememberLogin} onWantsSignup={() => setCurrentScreen("signup")} />;
-  if (currentScreen === "interests") {
-    return <InterestPickerScreen loginToken={loginToken} onSaved={() => setCurrentScreen("nearby")} />;
-  }
-  if (currentScreen === "connected") {
-    return <ConnectedListScreen loginToken={loginToken} onOpenChat={openChat} onBack={() => setCurrentScreen("nearby")} />;
-  }
-  if (currentScreen === "chat" && chatPartner) {
-    return <ChatScreen loginToken={loginToken} matchId={chatPartner.id} otherFirstName={chatPartner.other_first_name}
-      onBack={() => setCurrentScreen("connected")} />;
-  }
-  return <NearbyScreen loginToken={loginToken} onEditInterests={() => setCurrentScreen("interests")}
-    onShowConnections={() => setCurrentScreen("connected")} onOpenChat={openChat} onLogOut={logOut} />;
+  return (
+    <SafeAreaProvider>
+      <AuthProvider>
+        <NavigationContainer theme={navigationTheme} ref={navigationRef}>
+          <StatusBar style="dark" />
+          <RootNavigator />
+        </NavigationContainer>
+      </AuthProvider>
+    </SafeAreaProvider>
+  );
 }
