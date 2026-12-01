@@ -40,6 +40,12 @@ A complete record of what has been built, why, what went wrong, what was decided
 | `c0efe18` | 2026-11-30 | Log and README updated for Milestones 4 and 5 |
 | `032b468` | 2026-11-30 | Milestone 6: demo ready (on branch `feature/demo-ready`) |
 | `3e15c41` | 2026-11-30 | Merge `feature/demo-ready` into `main` |
+| `bd89464` | 2026-11-30 | Log updated for Milestone 6 |
+| `a9330d4` | 2026-11-30 | Merge `feature/scalability` |
+| `641115b` | 2026-11-30 | Merge `feature/friends` |
+| `7c9e8d7` | 2026-11-30 | Merge `feature/events` (conference mode) |
+| `ec0fcaa` | 2026-11-30 | Merge `feature/travel` (travel mode, unread badges, `/updates`) |
+| `be8b47c` | 2026-11-30 | Merge `feature/new-ui` (redesigned app) |
 
 ---
 
@@ -360,18 +366,90 @@ Demo step 7 says the `latest_locations` table should be empty a couple of minute
 
 ---
 
+## Version 2 upgrade: scale, friends, conference mode, travel mode, and a redesigned app
+
+### Goal
+Move from a class demo towards a real MVP that hundreds of people can use: a much better and more professional app, a backend ready for many users, and the two features the professor asked for, conference mode and a city/travel mode.
+
+### Decisions taken (2026-11-30)
+- **New UI packages approved**, replacing the version 1 limit of `expo-location` and `expo-secure-store`: React Navigation (native, bottom tabs, native stack), `react-native-screens`, `react-native-safe-area-context`, `@expo/vector-icons`, `expo-haptics`, `expo-linear-gradient`. The "no navigation library" rule from version 1 no longer applies.
+- **Friends are separate from connections.** Connecting (both said yes) does not make two people friends. One sends a friend request from the chat, the other accepts.
+- **Hosting stays on the free Render plan** for now. The code is made scale-ready; moving to a paid plan is a later click.
+- **Events: anyone can create one, attendees join by code.** Inside an event people match only with fellow attendees, within about 500 m (the venue).
+- **Travel mode is city level only and opt in.** The phone turns GPS into a city name on the device; only the name is sent.
+
+Each part was built on its own branch, tested, merged into `main` and pushed: `feature/scalability`, `feature/friends`, `feature/events`, `feature/travel`, `feature/new-ui`.
+
+### 1. Scalability (`dd210a9`, merged `a9330d4`)
+- **Indexes** on every frequent lookup: positions by latitude and by time, matches by pair, by second user and by status and time, chat messages by chat and id, tokens by user. `create_tables.py` also adds missing indexes to tables that already exist, which matters on Render where the tables were created by the older code. Checked by creating a database with the old code and then starting the new code: all 7 indexes appeared.
+- **Nearby search narrowed by the database:** instead of loading every fresh position and measuring each in Python, the query first keeps only positions inside a small latitude and longitude box around the user (wider in longitude towards the poles), then measures exact distances for those few.
+- **Tags for all nearby people in one query** instead of one query per person.
+- **Connection pooling** for PostgreSQL (5 kept open, 10 extra in a rush, checked before use, renewed every 5 minutes) and a `WEB_CONCURRENCY` setting for more server processes on a bigger plan.
+- **Sessions:** login tokens expire after 60 days; `POST /logout` deletes the token on the server.
+- **Pause discovery:** `DELETE /location` deletes my position at once.
+- Tests (4 new): log out makes the token useless, a 61 day old token is refused, a paused user is not matched, the indexes exist.
+
+### 2. Friends (`1688def`, merged `641115b`)
+- `friendships` table: requester, receiver, status (`requested`, `accepted`, `declined`).
+- Only someone I am connected with can be asked. If they already asked me, asking back accepts. A decline is quiet: the sender keeps seeing "request sent". If I declined and change my mind, I can still ask.
+- `GET /friends` (friends and requests waiting for me), `POST /friends/requests`, `POST /friends/requests/{id}/answer`, `DELETE /friends/{id}` (the connection and chat stay).
+- Each connection now also carries `friend_status` (which button to show) and `last_message` (the chat preview line).
+- Tests (5 new) including the full request flow, quiet declines, strangers refused, unfriend keeps the chat.
+
+### 3. Conference mode (`8a7f3a6`, merged `7c9e8d7`)
+- `events` (name, unique 6 character join code without look-alike characters, end time) and `event_memberships` (one current event per user).
+- Create (1 to 7 days, the creator joins automatically), join by code (spaces, dashes and lower case are fine), current event, leave. The app only ever learns how many people joined, never who.
+- Matching: in an event the radius is 500 m and only attendees of the same event match; campus users and event attendees never mix. A new distance label "within 500 m".
+- The background tidy-up removes memberships of events that have ended.
+- Tests (4 new): create and join with a messy code, attendees 400 m apart match while an outsider 33 m away does not, leaving and ended events return to campus mode, name and length checks.
+
+### 4. Travel mode, unread badges, one combined check (`05ffa57`, merged `ec0fcaa`)
+- `travel_settings` (two switches, both off by default) and `city_presences` (city key for comparing, label for showing, time).
+- A city is stored only while a switch is on. Both off deletes it at once; the tidy-up deletes cities not refreshed for 12 hours.
+- A travelling user sees only **friends** who turned on "let visiting friends see I'm here" and reported the **same city** in the last 12 hours, first names only.
+- **Unread badges:** `chat_read_marks` remembers the newest message each person has read in each chat; opening a chat marks it read.
+- **`GET /updates`:** one answer with buzzes, connection ids, unread total, friend request count and the event name, so each phone makes one request every 5 seconds instead of four. It deliberately does not write to the database (expiry is left to the tidy-up), so frequent checks stay cheap.
+- Tests (5 new): travel flow, nothing without opting in or being friends, switching off and time forget the city; updates follow the whole story; unread badges clear on reading.
+- **Checked on Render's PostgreSQL** with throwaway users: event created and joined with a lower case code, two attendees about 400 m apart matched "within 500 m", unread count 1, friend request then ask back made them friends, the connection showed friend status, last message and unread count, the travelling user saw the visible friend in the same city, log out turned the token into 401. The original six step live check still passed.
+
+### 5. The redesigned app (`df5f434`, merged `be8b47c`)
+- **Design system** (`src/theme/`): one violet brand gradient and a warm pink accent, background and surface colors, a spacing scale, type sizes, rounded corners and soft shadows, and an icon for every interest tag.
+- **Building blocks** (`src/components/ui/`): Button (primary gradient, secondary, ghost, danger, white on gradient, compact, with haptic tap), Card, TextField (label, icon, focus highlight, show or hide password), Avatar (initial on a color picked from the name), Chip, ToggleRow, Banner, ListRow, SegmentedControl, EmptyState, PromiseCard, Screen (safe area, big title, pull to refresh).
+- **Shared state** (`src/context/`): login (start-up check, sign in, sign out on the server too), the 5 second `/updates` check that drives the buzz and reveal sheets and the badges, discovery (15 second GPS loop, pause switch remembered across restarts, permission), and travel (city worked out on the phone every 10 minutes while a switch is on, with a notice when a friend appears). All loops stop while the app is in the background.
+- **Navigation:** splash, then Welcome, Sign up, Log in; then interest onboarding; then five tabs (Discover, Events, Travel, People, Profile) with badges, and Chat and Edit interests on top.
+- **Screens:** Welcome (gradient, three promises), Sign up and Log in, interest picker with a sticky save bar, Discover (animated radar, discovery switch, permission help with Open Settings, mode card, interests, privacy), Events (ticket card with a big join code, share, leave; join and create cards), Travel (hero card, two switches, friends here with Message, privacy), People (Chats with previews, times and unread badges; Friends with requests to accept or decline), Chat (header with Add friend, Requested, Accept or Friends; bubbles; growing input with a send button), Profile (header, interests, what data is kept, log out).
+- **Sheets:** the buzz slides up ("Someone within 50 m shares 1 of your interests") with "Yes, say hi" and "Not now"; the reveal celebrates with the avatar and shared interests and a "Say hi" button; a travel notice drops in at the top.
+- Coordinates are no longer shown on screen. For the fake nearby user script, press and hold the radar.
+- `scripts/fake_nearby_user.py` also accepts friend requests, and with `--city` it becomes visible in that city, so friends and travel can be tested with one phone.
+
+### Problems and what was done
+1. **Existing PostgreSQL tables would not get the new indexes**, because "create missing tables" skips tables that already exist. Fix: create each missing index separately, checked against a database made by the old code.
+2. **New columns on existing tables need a migration tool**, which the project does not have yet. Every new feature was designed with new tables only (friendships, events, memberships, travel settings, cities, read marks), so nothing on Render had to be migrated. Alembic is noted as v2.
+3. **Older tests compared a connection's full contents** and failed once `friend_status`, `last_message` and `unread_count` were added. The tests and the live check were updated to the new shape.
+4. **The reveal sheet is drawn above all screens, outside the navigator,** so the normal navigation hook would have crashed when tapping "Say hi". Fix: a shared navigation reference (`navigation_ref.ts`).
+5. **A "ghost" button would have been invisible** (violet text on the violet Welcome gradient). Replaced with white link text there.
+6. **Travel reporting would have kept using the first GPS reading** for the whole session. Fix: it reads the newest coordinates through a reference each time.
+7. **A buzz sheet could have kept the previous buzz's "waiting" text.** Fix: the note resets for every new buzz.
+8. **Several new files went over the 60 line rule.** Split into small components (ChatHeader, ProfileHeader, TravelHero, PromiseCard, the location loop hook).
+9. **Three Expo packages were a patch version behind** SDK 58's expected versions (`expo`, `expo-location`, `expo-updates`). Updated with `npx expo install --fix`; `npx expo install --check` then reported everything up to date.
+
+### Result
+- `pytest`: 69 passed. TypeScript check passed, also with unused-code checking. The iOS bundle builds (`npx expo export`). Every file is within 60 lines.
+- Render serves all new endpoints; the live check and the PostgreSQL feature check passed.
+- EAS update group `27bd1b43-576b-4fe5-a0b8-d3a7adefd076` ("new app: redesign, events, travel, friends").
+- On the phone: not yet tested at the time of writing.
+
+### Accepted limits
+- Still polling (5 s updates, 3 s chat, 15 s GPS) and only while the app is open; no push notifications or background location yet.
+- The free Render server sleeps after 15 minutes and has very little CPU; hundreds of people at once need the paid plan (and then `WEB_CONCURRENCY` above 1).
+- City names come from the phone's geocoder, so two phones could in rare cases spell a city differently (for example a suburb name instead of the city).
+- No blocking or reporting yet; no profile photos.
+
+---
+
 ## What is left
 
-Every feature in the version 1 spec is built, tested and live. Before the demo:
-
-1. **Test on the phone** (not yet reported): the reveal ("You matched with Sam") and chat with the fake user, then the full two phone demo in `docs/DEMO_SCRIPT.md`.
-2. **Renew the database** before **2026-12-24** (`docs/DEPLOYMENT.md`).
-3. **Delete the test accounts** with `scripts/delete_test_accounts.py`, then sign up the two demo accounts.
-4. **On demo day,** run `scripts/check_live_server.py` ten minutes before to wake the server.
-
-Known version 1 limits, each noted as v2 or later in the code: tokens never expire and log out only forgets the token on the phone, matching runs inside the location request, the coordinates are shown on the Nearby screen as developer details, chat and buzz use polling, and there is no blocking yet.
-
-After version 1:
-
-- **Features a teammate can take on a branch** (`docs/ROADMAP.md`): block and report, a distance setting per user, quiet hours, conference mode.
-- **Later versions:** 2 privacy (H3 cells instead of raw GPS, rotating session ids), 3 safety (block, report, U-M email check), 4 real time (push notifications, WebSocket chat, Redis), 5 smarter matching (bios and sentence embeddings), 6 local LLM scoring with guardrails, 7 scale and single sign-on.
+1. **Test the new app on the phone:** onboarding, Discover, the buzz and reveal with the fake user, chat and unread badges, Add friend (the fake user accepts), Events (create, share the code, join from a second account), Travel (with `--city`).
+2. **Renew the database** before **2026-12-24** (`docs/DEPLOYMENT.md`), and delete test accounts with `scripts/delete_test_accounts.py`.
+3. **For real launches:** move to a paid Render plan, add push notifications so people do not need the app open, add block and report, and add a U-M email check.
+4. **Later versions** (roadmap): H3 cells instead of raw GPS, rotating session ids, WebSocket chat, smarter matching with bios and embeddings, local LLM scoring with guardrails, single sign-on.

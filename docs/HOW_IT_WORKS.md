@@ -165,3 +165,49 @@ Only the two people of a **connected** match can read or write (`chat/chat_acces
 3. **Consent is a state machine** (pending to connected, declined or expired) and nothing identifying leaves the server before "connected": only a distance bucket and a count.
 4. **Privacy by design in version 1:** no exact location is ever shown, GPS is deleted after 2 minutes by a background tidy-up, passwords are salted PBKDF2 hashes, and every endpoint checks the login token.
 5. **It is built to grow:** small single-purpose files, all rules in `settings.py`, 51 automated tests including the full demo story, features on their own git branches, and a roadmap that swaps each simple piece (polling, raw GPS, Jaccard) for a stronger one later.
+
+## 10. Version 2 additions
+
+### One check instead of four
+
+The phone used to ask for buzzes, connections and messages separately. Now it makes one small request every 5 seconds, `GET /updates`, and only while the app is on screen. The answer drives the buzz sheet, the reveal sheet and every badge. It never writes to the database, so hundreds of phones checking often stay cheap; expiry is done by the 30 second tidy-up.
+
+```mermaid
+sequenceDiagram
+    participant Phone as UpdatesContext.tsx
+    participant S as updates/read_updates.py
+    Phone->>S: GET /updates (every 5 s, app open only)
+    S-->>Phone: pending_matches, connection_ids, unread total, friend requests, event name
+    Note over Phone: new pending id: buzz sheet<br/>new connection id: reveal sheet<br/>counts: tab badges
+```
+
+### Conference mode
+
+```mermaid
+flowchart LR
+    Create["Organiser creates<br/>'MHacks 2026'"] --> Code["join code K7MPQ2"]
+    Code --> Join["Attendees join with the code"]
+    Join --> Rule{"create_matches.py:<br/>same event?"}
+    Rule -- "yes, within 500 m" --> Match["pending match"]
+    Rule -- "no (campus or another event)" --> None["never matched"]
+```
+
+Campus users and event attendees never mix. When the event ends, the tidy-up removes the memberships and everyone is back in campus mode.
+
+### Travel mode without tracking
+
+```mermaid
+sequenceDiagram
+    participant Phone as TravelContext.tsx (on the phone)
+    participant S as travel/ on the server
+    Note over Phone: GPS to "Chicago, Illinois"<br/>done on the phone (reverseGeocodeAsync)
+    Phone->>S: POST /travel/city {city, region, country} (only with a switch on)
+    S-->>Phone: friends in the same city who chose to be visible
+    Note over Phone: "Sam is in Chicago too!"
+```
+
+The server never receives GPS for travel, only a city name, only while a switch is on, only shown to friends, and forgotten after 12 hours or the moment both switches go off.
+
+### Friends are a separate step
+
+Connecting (both said yes) makes a chat, not a friendship. From the chat one person taps **Add friend** and the other accepts. Only friends can see each other in travel mode, and a declined request is never announced to the sender.

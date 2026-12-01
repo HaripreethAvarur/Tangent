@@ -8,41 +8,47 @@ It is a nudge to talk to a stranger on campus, not a dating app.
 
 ## What works today
 
-- **Accounts:** sign up with email, password and first name, log in, and stay logged in after closing the app. Passwords are stored only as salted PBKDF2 hashes, and the phone keeps its login token in encrypted storage.
-- **Interests:** pick interest tags from a fixed list of 20 (music, chess, hiking, AI and machine learning, and so on), and edit them any time.
-- **Location:** while the app is open, the phone sends its GPS position every 15 seconds as the logged-in user. The server keeps only the latest position per user, and a background tidy-up deletes any position older than 2 minutes every 30 seconds, even when no phone is sending.
-- **Matching and the buzz:** when two people with the app open are within 200 m and share at least one interest (Jaccard similarity at least 0.1), the server creates a match. Both phones check every 5 seconds, vibrate, and ask "Someone within 50 m shares 1 of your interests. Want to say hi?". Nothing identifying is shown, only a rough distance and how many interests are shared. The same two people are matched at most once every 24 hours.
-- **Mutual consent and reveal:** Yes and No go to the server. Only if both say yes within 2 minutes does the match become connected, and then each person sees the other's first name and shared interests ("You matched with Sam! You both like music."). Any no, or no answer in time, reveals nothing.
-- **Chat:** connected people can message each other (up to 500 characters). Only those two people can read or write; the phone checks for new messages every 3 seconds and downloads only what is new.
-- A **FastAPI backend** with these endpoints. Everything except health, signup and login needs `Authorization: Bearer <token>`.
+**In the app** (five tabs: Discover, Events, Travel, People, Profile):
+
+- **Onboarding:** a welcome screen, sign up or log in, then pick interests from 20 tags with icons. You stay logged in after closing the app; logging out also invalidates the token on the server.
+- **Discover:** an animated radar while you are discoverable. A switch pauses discovery, which deletes your position on the server at once. Friendly location permission help, your current mode (campus or an event), your interests, and a short privacy explanation.
+- **The buzz:** when someone within 200 m with the app open shares at least one interest (Jaccard similarity at least 0.1), both phones vibrate and a sheet asks "Someone within 50 m shares 1 of your interests. Want to say hi?". Nothing identifying is shown. The same pair is buzzed at most once every 24 hours.
+- **Consent and reveal:** only if both say yes within 2 minutes does a celebration sheet show "You matched with Sam! You both like music" with a button straight to the chat. Any no, or no answer in time, reveals nothing.
+- **Conference mode (Events tab):** anyone can create an event (1 to 7 days) and gets a 6 character join code to share. While you are in an event you only match with fellow attendees, anywhere within about 500 m. Leaving, or the event ending, returns you to campus mode.
+- **Friends (People tab):** connections and friends are separate. From a chat you can tap **Add friend**; the other person accepts or declines (a decline is never announced). Friends can be removed; the chat stays.
+- **Travel mode (Travel tab):** two opt-in switches, "I'm travelling" and "Let visiting friends see I'm here". The phone works out its city on the device and sends only the city name, never GPS. A travelling user sees friends in the same city who chose to be visible, and gets a notice like "Sam is in Chicago too!". Turning both switches off deletes the city at once; it also expires after 12 hours.
+- **Chats:** a chat list with last message previews, times and unread badges; bubbles, a growing text box, and messages arriving within 3 seconds.
+- **Profile:** your details, interests, a plain summary of what data is kept and for how long, and log out.
+
+**Behind it:**
+
+- A **FastAPI backend** on Render with PostgreSQL. Everything except health, signup and login needs `Authorization: Bearer <token>`.
 
   | Endpoint | What it does |
   |---|---|
   | `GET /health` | `{"status": "ok"}` |
-  | `POST /signup` | email, password, first_name; returns a token |
-  | `POST /login` | email, password; returns a token |
-  | `GET /interest-tags` | the fixed tag list |
-  | `GET /profile`, `PUT /profile` | read or change your own first name and tags |
-  | `POST /location` | latitude, longitude; saves your latest position and runs matching |
-  | `GET /matches/pending` | your pending matches: id, distance bucket, number of shared tags only |
-  | `POST /matches/{id}/answer` | `yes` or `no`; returns the match status |
-  | `GET /matches/connected` | your connections: id, the other person's first name, shared tags |
-  | `GET /chat/{match_id}/messages?after_id=0` | chat messages newer than `after_id` |
-  | `POST /chat/{match_id}/messages` | send a message (1 to 500 characters) |
+  | `POST /signup`, `POST /login`, `POST /logout` | accounts; signup and login return a token |
+  | `GET /interest-tags`, `GET /profile`, `PUT /profile` | the tag list, and your own name and tags |
+  | `POST /location`, `DELETE /location` | send your position (runs matching), or pause discovery |
+  | `GET /updates` | everything the phone checks every 5 s in one answer: buzzes, connection ids, unread total, friend requests, event |
+  | `GET /matches/pending`, `POST /matches/{id}/answer`, `GET /matches/connected` | buzzes, yes or no, and connections (first name, shared tags, friend status, last message, unread count) |
+  | `GET /chat/{match_id}/messages?after_id=0`, `POST /chat/{match_id}/messages` | chat |
+  | `GET /friends`, `POST /friends/requests`, `POST /friends/requests/{id}/answer`, `DELETE /friends/{id}` | friends |
+  | `POST /events`, `POST /events/join`, `GET /events/current`, `POST /events/leave` | conference mode |
+  | `GET /travel/settings`, `PUT /travel/settings`, `POST /travel/city`, `GET /travel/friends-here` | travel mode |
 
-- A **database layer** that runs on a local SQLite file or on hosted PostgreSQL, chosen by one environment variable. Tables: `users`, `login_tokens`, `latest_locations`, `matches`, `chat_messages`.
-- A **phone app** (React Native with Expo) with Signup, Login, Interest Picker, Nearby, My connections and Chat screens. Nearby greets you by name, lists your interests, and shows your coordinates, the last successful send time, and any error in red.
-- The backend is **hosted on Render** with a managed PostgreSQL database, and redeploys on every push to `main`.
-- The phone app is **published through Expo (EAS Update)** and opened in the Expo Go app, so no laptop needs to be on the same Wi-Fi as the phone.
+- **Built to scale to hundreds of users:** database indexes on every frequent lookup, a nearby search the database narrows to a small box before measuring exact distances, all tags read in one query, connection pooling, one combined status check per phone instead of four, and all polling paused while the app is in the background. A background tidy-up every 30 seconds deletes positions older than 2 minutes, expires unanswered buzzes, ends finished events and forgets old travel cities. Login tokens expire after 60 days.
+- The phone app is **published through Expo (EAS Update)** and opened in Expo Go.
 
-Every version 1 feature is in place. What is left before the demo, and later versions, are listed at the end of the development log (see [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) and [docs/ROADMAP.md](docs/ROADMAP.md)).
+What is left, and later versions, are listed at the end of [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) and in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## How it fits together
 
 ```mermaid
 flowchart LR
-    Phone["Phone<br/>Expo Go app<br/>(token in secure storage)"] -- "signup, login, profile<br/>POST /location every 15 s" --> Backend["FastAPI backend<br/>(Render)"]
-    Backend -- "users, login tokens,<br/>latest position per user" --> Database[("PostgreSQL<br/>(Render)")]
+    Phone["Phone<br/>Expo Go app"] -- "GPS every 15 s (discovery)<br/>GET /updates every 5 s<br/>city name every 10 min (travel, opt in)" --> Backend["FastAPI backend<br/>(Render)"]
+    Backend -- "accounts, matches, chats,<br/>friends, events, cities" --> Database[("PostgreSQL<br/>(Render)")]
+    Backend -- "every 30 s: delete old GPS,<br/>expire buzzes, end events" --> Database
     Developer["Developer"] -- "git push" --> GitHub["GitHub repo"]
     GitHub -- "auto deploy" --> Backend
     Developer -- "eas update" --> Expo["Expo update servers"]
@@ -54,36 +60,31 @@ flowchart LR
 ```
 backend/
   main.py                    starts the server (python main.py)
-  requirements.txt           Python packages
   app/
-    server.py                builds the FastAPI app, creates tables, plugs in routes
-    settings.py              reads PORT and DATABASE_URL in one place
-    database/                engine, table definitions, table creation
-    login/                   password hashing, login tokens, current user check
-    accounts/                creating accounts and checking logins
-    profile/                 reading and changing your own profile
-    interests/               the fixed interest tag list
-    locations/               saving a user's latest position, deleting old ones
-    proximity/               haversine distance, distance labels, nearby users
-    matching/                Jaccard similarity, 24 hour pair cooldown, creating and reading matches
-    consent/                 match states, answering yes or no, expiry, revealing connections
-    chat/                    who may chat, sending and reading messages
-    cleanup/                 background tidy-up every 30 s (old positions, old matches)
-    routes/                  thin HTTP routes (health, signup and login, profile, location)
-    request_and_response_shapes/   Pydantic models for request and response bodies
-  tests/                     pytest tests (use a throwaway SQLite file)
-  scripts/show_latest_locations.py   prints the latest_locations table
-  scripts/fake_nearby_user.py        a fake person beside you who says yes and replies in chat, for testing with one phone
-  scripts/check_live_server.py       runs the whole demo story against a server and prints PASS or FAIL per step
-  scripts/delete_test_accounts.py    removes @example.com test accounts and their data (lists first, --yes deletes)
+    server.py                builds the FastAPI app, creates tables and indexes, plugs in routes
+    settings.py              every number and environment variable in one place
+    database/                engine (with pooling), table definitions, table and index creation
+    login/ accounts/ profile/ interests/       accounts, tokens, profiles, the tag list
+    locations/ proximity/ matching/ consent/   positions, nearby search, matching, yes/yes consent
+    chat/                    who may chat, messages, last message, unread marks
+    friends/                 friend requests, accepting, friend status, friend lists
+    events/                  conference mode: create, join by code, current event
+    travel/                  travel switches, city reports, friends in my city
+    updates/                 the combined GET /updates answer
+    cleanup/                 background tidy-up every 30 s
+    routes/                  thin HTTP routes, one file per area
+    request_and_response_shapes/   Pydantic models
+  tests/                     pytest tests (throwaway SQLite file), including the full demo story
+  scripts/                   fake nearby user, live server check, test account cleanup, location viewer
 frontend/
-  App.tsx                    decides which screen to show
-  src/screens/               Starting, Signup, Login, Interest Picker, Nearby, Connected list, Chat
-  src/components/            InterestTagButton, BuzzPrompt (Yes / No), RevealPrompt ("You matched"), ChatBubble
-  src/saved_login/           keeps the login token in encrypted storage
-  src/settings/              server address
+  App.tsx                    safe area, login state, navigation
+  src/theme/                 the design system: colors, spacing, type, shadows, tag icons
+  src/components/ui/         Button, Card, TextField, Avatar, Chip, ToggleRow, Banner, ListRow, EmptyState, ...
+  src/components/            BuzzSheet, RevealSheet, TravelToast, ChatBubble, BottomSheet
+  src/context/               login, the 5 s updates check, discovery (15 s GPS), travel (city on the phone)
+  src/navigation/            splash, onboarding, the five tabs, chat and interest editor on top
+  src/screens/               onboarding/, discover/, events/, travel/, people/, profile/
   src/server_calls/          one shared request helper plus one file per backend area
-  src/repeating_tasks/       location every 15 s, matches and connections every 5 s, chat messages every 3 s
 render.yaml                  Render Blueprint (web service plus PostgreSQL)
 docs/                        spec, roadmap, deployment guide, development log
 ```
@@ -158,9 +159,9 @@ This is how the project is currently tested, because it works from a remote mach
 
 ## Test with one phone
 
-`backend/scripts/fake_nearby_user.py` pretends to be a second person about 30 m from you who always says yes and replies in chat. Every run is a brand-new fake person, so the 24 hour cooldown never gets in the way.
+`backend/scripts/fake_nearby_user.py` pretends to be a second person about 30 m from you who always says yes, replies in chat, and accepts friend requests. Every run is a brand-new fake person, so the 24 hour cooldown never gets in the way.
 
-1. Open the app on your phone, stay on the Nearby screen, and note the latitude and longitude it shows.
+1. Open the app on your phone on the Discover tab, then **press and hold the radar** to see your latitude and longitude.
 2. Run, with your numbers:
    ```bash
    cd backend
@@ -168,9 +169,11 @@ This is how the project is currently tested, because it works from a remote mach
        --server https://<your-service>.onrender.com
    ```
    The fake user "Sam" has the tags AI and machine learning and music (change them with `--tags "music,chess"`). You need at least one tag in common.
-3. Within about 20 seconds the script prints `Matched!` and the phone vibrates and shows the buzz popup. If haptics are off on the iPhone (Settings, Sounds and Haptics), only the popup appears.
-4. Tap **Yes**. The fake user has already said yes, so within about 5 seconds the phone shows "You matched with Sam!".
-5. Tap **Say hi in chat** and send a message. The fake user's reply arrives within about 15 seconds.
+3. Within about 20 seconds the script prints `Matched!` and the phone vibrates and shows the buzz sheet. If haptics are off on the iPhone (Settings, Sounds and Haptics), only the popup appears.
+4. Tap **Yes, say hi**. The fake user has already said yes, so within about 5 seconds the phone shows "You matched with Sam!".
+   To test friends: in the chat tap **Add friend**. The fake user accepts on its next round (about 15 seconds).
+   To test travel: start the script with `--city "Ann Arbor|Michigan|United States"` (the city your Travel tab shows), become friends, then turn on **I'm travelling**: Sam appears under "Friends in Ann Arbor".
+5. Tap **Say hi** and send a message. The fake user's reply arrives within about 15 seconds.
 6. Stop it with Ctrl+C. Run it again for a new fake person. Use `--email` only to reuse the same fake person (then the 24 hour cooldown applies).
 
 If the script says `Matched!` but the phone shows nothing, the phone is probably still on an older app version: fully close Expo Go and open the newest update through **Preview** on expo.dev.

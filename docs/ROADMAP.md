@@ -19,4 +19,4 @@ Each of these touches mostly its own folder, so it can merge independently.
 - Block and report (`backend/app/safety/`, one new screen)
 - Distance setting per user (campus 200 m, city 2 km)
 - Quiet hours (no buzz between chosen times)
-- Conference mode (event code, only people with the same code match)
+- Conference mode (event code, only people with the same code match): **done** in the version 2 upgrade, together with friends, travel mode and a redesigned app (see `docs/DEVELOPMENT_LOG.md`)
