@@ -9,10 +9,10 @@ from app.database.tables.match_table import matches_table  # where matches live
 def check_chat_access(connection: Connection, user_id: int, match_id: int) -> None:
     """Return quietly if this user may use this chat.
     Raises LookupError if the match does not exist or is not theirs,
-    and PermissionError if it exists but is not connected (both have not said yes)."""
+    and PermissionError if it is theirs but not connected (pending, declined or expired)."""
     match_query = select(matches_table.c.first_user_id, matches_table.c.second_user_id, matches_table.c.status)
     match_row = connection.execute(match_query.where(matches_table.c.id == match_id)).first()
     if match_row is None or user_id not in (match_row.first_user_id, match_row.second_user_id):
         raise LookupError("No such chat")  # same answer for both, so nobody can probe other people's chats
     if match_row.status != CONNECTED:
-        raise PermissionError("Chat opens only after you both said yes")
+        raise PermissionError(f"Chat opens only after you both say yes; this match is {match_row.status}")

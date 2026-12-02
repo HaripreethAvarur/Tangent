@@ -14,7 +14,7 @@ def chat_error(reason: Exception) -> HTTPException:
     """Turn a chat access problem into the right HTTP answer."""
     if isinstance(reason, LookupError):  # no such match, or not mine
         return HTTPException(status_code=404, detail="Chat not found")
-    return HTTPException(status_code=403, detail=str(reason))  # exists but is not connected
+    return HTTPException(status_code=409, detail=str(reason))  # mine but not connected: same code as the match routes
 
 
 @chat_router.get("/chat/{match_id}/messages")

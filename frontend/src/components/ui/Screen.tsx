@@ -1,6 +1,7 @@
 // The frame of every main screen: safe from the notch, the app background, a big title, and scrolling.
 
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native"; // building blocks
+import { RefreshControl, StyleSheet, Text, View } from "react-native"; // building blocks
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller"; // keeps typed fields above the keyboard
 import { SafeAreaView } from "react-native-safe-area-context"; // keeps content clear of the notch and home bar
 
 import { colors, spacing, typography } from "../../theme/theme"; // design system
@@ -19,7 +20,7 @@ export function Screen({ title, subtitle, right, children, onRefresh, isRefreshi
   const header = title ? (
     <View style={styles.header}>
       <View style={styles.headerText}>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.title} accessibilityRole="header">{title}</Text>
         {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
       </View>
       {right}
@@ -28,11 +29,11 @@ export function Screen({ title, subtitle, right, children, onRefresh, isRefreshi
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
+        <KeyboardAwareScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bottomOffset={24}
           refreshControl={onRefresh ? <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={colors.brand} /> : undefined}>
           {header}
           {children}
-        </ScrollView>
+        </KeyboardAwareScrollView>
       ) : (
         <View style={[styles.content, styles.fill]}>{header}{children}</View>
       )}

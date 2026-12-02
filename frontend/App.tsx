@@ -2,6 +2,7 @@
 
 import { DefaultTheme, NavigationContainer } from "@react-navigation/native"; // keeps track of screens
 import { StatusBar } from "expo-status-bar"; // dark status bar text on our light screens
+import { KeyboardProvider } from "react-native-keyboard-controller"; // lets screens follow the keyboard frame by frame
 import { SafeAreaProvider } from "react-native-safe-area-context"; // knows where the notch and home bar are
 
 import { AuthProvider } from "./src/context/AuthContext"; // who is logged in
@@ -14,12 +15,14 @@ const navigationTheme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, bac
 export default function App() {
   return (
     <SafeAreaProvider>
+      <KeyboardProvider>
       <AuthProvider>
         <NavigationContainer theme={navigationTheme} ref={navigationRef}>
           <StatusBar style="dark" />
           <RootNavigator />
         </NavigationContainer>
       </AuthProvider>
+      </KeyboardProvider>
     </SafeAreaProvider>
   );
 }

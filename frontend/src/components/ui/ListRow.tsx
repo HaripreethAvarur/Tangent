@@ -16,7 +16,8 @@ type Props = {
 
 export function ListRow({ name, subtitle, subtitleIsBold, right, onPress, onLongPress }: Props) {
   return (
-    <Pressable onPress={onPress} onLongPress={onLongPress} style={({ pressed }) => [styles.row, pressed && onPress && styles.pressed]}>
+    <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole={onPress ? "button" : undefined}
+      accessibilityLabel={subtitle ? `${name}, ${subtitle}` : name} style={({ pressed }) => [styles.row, pressed && onPress && styles.pressed]}>
       <Avatar name={name} />
       <View style={styles.text}>
         <Text style={styles.name} numberOfLines={1}>{name}</Text>

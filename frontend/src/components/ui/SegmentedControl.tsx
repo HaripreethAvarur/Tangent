@@ -15,7 +15,8 @@ export function SegmentedControl({ segments, selectedKey, onSelect }: Props) {
       {segments.map((segment) => {
         const isSelected = segment.key === selectedKey;
         return (
-          <Pressable key={segment.key} style={[styles.segment, isSelected && styles.selected]}
+          <Pressable key={segment.key} style={[styles.segment, isSelected && styles.selected]} accessibilityRole="tab"
+            accessibilityState={{ selected: isSelected }} accessibilityLabel={segment.count ? `${segment.label}, ${segment.count} new` : segment.label}
             onPress={() => { Haptics.selectionAsync(); onSelect(segment.key); }}>
             <Text style={[styles.label, isSelected && styles.selectedLabel]}>{segment.label}</Text>
             {!!segment.count && <View style={styles.count}><Text style={styles.countText}>{segment.count}</Text></View>}

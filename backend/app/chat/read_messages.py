@@ -8,8 +8,7 @@ from app.chat.chat_access import check_chat_access  # only the two connected peo
 from app.chat.read_marks import mark_read_up_to  # reading a message clears its unread badge
 from app.database.connection import database_engine  # the shared database engine
 from app.database.tables.chat_message_table import chat_messages_table  # where messages live
-
-MAX_MESSAGES_PER_READ = 200  # keeps one answer small even for a very long chat
+from app.settings import CHAT_MESSAGES_PER_READ  # 100
 
 
 def message_as_dictionary(message_id: int, text: str, sender_user_id: int, reader_user_id: int,
@@ -27,7 +26,7 @@ def read_messages(user_id: int, match_id: int, after_id: int) -> list[dict]:
         select(chat_messages_table)
         .where(chat_messages_table.c.match_id == match_id, chat_messages_table.c.id > after_id)
         .order_by(chat_messages_table.c.id)  # ids grow, so this is the order they were sent
-        .limit(MAX_MESSAGES_PER_READ)
+        .limit(CHAT_MESSAGES_PER_READ)  # keeps one answer small even for a very long chat
     )
     with database_engine.begin() as connection:  # reads, then records how far I have read
         check_chat_access(connection, user_id, match_id)  # raises if not allowed

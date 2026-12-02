@@ -1,7 +1,8 @@
 // Shared frame for the sign up and login forms: back arrow, title, the form, and a link at the bottom.
 
 import { Ionicons } from "@expo/vector-icons"; // back arrow
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text } from "react-native"; // building blocks
+import { Pressable, StyleSheet, Text } from "react-native"; // building blocks
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller"; // scrolls the focused field above the keyboard
 import { SafeAreaView } from "react-native-safe-area-context"; // clear of the notch
 
 import { colors, spacing, typography } from "../../theme/theme"; // design system
@@ -19,9 +20,8 @@ type Props = {
 export function AuthFormLayout({ title, subtitle, onBack, footerText, footerAction, onFooterPress, children }: Props) {
   return (
     <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.safe}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Pressable onPress={onBack} hitSlop={12} style={styles.back}>
+      <KeyboardAwareScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bottomOffset={24}>
+          <Pressable onPress={onBack} hitSlop={12} style={styles.back} accessibilityRole="button" accessibilityLabel="Back">
             <Ionicons name="chevron-back" size={28} color={colors.text} />
           </Pressable>
           <Text style={styles.title}>{title}</Text>
@@ -30,8 +30,7 @@ export function AuthFormLayout({ title, subtitle, onBack, footerText, footerActi
           <Pressable onPress={onFooterPress} style={styles.footer} hitSlop={8}>
             <Text style={styles.footerText}>{footerText} <Text style={styles.footerAction}>{footerAction}</Text></Text>
           </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }

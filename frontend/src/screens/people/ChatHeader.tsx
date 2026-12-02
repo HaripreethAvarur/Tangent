@@ -13,7 +13,7 @@ type Props = { firstName: string; details: ConnectedMatch | null; onBack: () => 
 export function ChatHeader({ firstName, details, onBack, onAskFriend }: Props) {
   return (
     <View style={styles.header}>
-      <Pressable onPress={onBack} hitSlop={12}><Ionicons name="chevron-back" size={28} color={colors.text} /></Pressable>
+      <Pressable onPress={onBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back"><Ionicons name="chevron-back" size={28} color={colors.text} /></Pressable>
       <Avatar name={firstName} size={38} />
       <View style={styles.text}>
         <Text style={styles.name}>{firstName}</Text>
