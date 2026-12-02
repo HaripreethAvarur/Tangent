@@ -34,7 +34,8 @@ export function Button({ title, onPress, variant = "primary", icon, loading, dis
     onPress();
   }
   return (
-    <Pressable onPress={press} disabled={isBlocked} style={({ pressed }) => [{ opacity: isBlocked ? 0.5 : pressed ? 0.85 : 1 }, style]}>
+    <Pressable onPress={press} disabled={isBlocked} accessibilityRole="button" accessibilityLabel={title}
+      accessibilityState={{ disabled: !!isBlocked, busy: !!loading }} style={({ pressed }) => [{ opacity: isBlocked ? 0.5 : pressed ? 0.85 : 1 }, style]}>
       {variant === "primary" ? (
         <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.base, compact && styles.compact]}>{content}</LinearGradient>
       ) : (

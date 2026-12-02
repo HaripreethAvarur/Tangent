@@ -20,7 +20,7 @@ export function ToggleRow({ icon, title, description, value, onChange, disabled 
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.description}>{description}</Text>
       </View>
-      <Switch value={value} disabled={disabled} trackColor={{ true: colors.brand, false: colors.border }}
+      <Switch value={value} disabled={disabled} accessibilityLabel={title} accessibilityHint={description} trackColor={{ true: colors.brand, false: colors.border }}
         onValueChange={(newValue) => { Haptics.selectionAsync(); onChange(newValue); }} />
     </View>
   );

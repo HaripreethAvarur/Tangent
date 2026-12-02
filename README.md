@@ -92,8 +92,8 @@ docs/                        spec, roadmap, deployment guide, development log
 ## Requirements
 
 - Python 3.11 or newer
-- Node.js 20 or newer
-- The **Expo Go** app on your phone
+- Node.js 22.13 or newer (Expo SDK 58 and React Native 0.88 refuse older versions and the dev server crashes with `URL.parse is not a function`; on a Mac, `brew install node@24`)
+- The **Expo Go** app on your phone. On an iPhone, sign in to Expo Go with the same Expo account you use on the computer (`npx expo login`), or the project will not open.
 - For hosting: free accounts on [Render](https://render.com) and [Expo](https://expo.dev)
 
 On the University of Michigan Great Lakes cluster, load the tools first:
@@ -113,7 +113,7 @@ pytest                                # all tests must pass
 python main.py                        # serves on http://0.0.0.0:8000
 ```
 
-Check it: open `http://localhost:8000/health`, which should show `{"status":"ok"}`. Interactive API docs are at `http://localhost:8000/docs`.
+Check it: open `http://localhost:8000/health`, which should show `{"status":"ok"}`. Interactive API docs are at `http://localhost:8000/docs`: sign up or log in there, copy the token, click **Authorize**, paste it, and every protected route can be tried in the browser.
 
 Environment variables (see `backend/.env.example`):
 
@@ -173,7 +173,7 @@ This is how the project is currently tested, because it works from a remote mach
 4. Tap **Yes, say hi**. The fake user has already said yes, so within about 5 seconds the phone shows "You matched with Sam!".
    To test friends: in the chat tap **Add friend**. The fake user accepts on its next round (about 15 seconds).
    To test travel: start the script with `--city "Ann Arbor|Michigan|United States"` (the city your Travel tab shows), become friends, then turn on **I'm travelling**: Sam appears under "Friends in Ann Arbor".
-5. Tap **Say hi** and send a message. The fake user's reply arrives within about 15 seconds.
+5. Tap **Say hi** and send a message. The fake user answers within about 3 seconds.
 6. Stop it with Ctrl+C. Run it again for a new fake person. Use `--email` only to reuse the same fake person (then the 24 hour cooldown applies).
 
 If the script says `Matched!` but the phone shows nothing, the phone is probably still on an older app version: fully close Expo Go and open the newest update through **Preview** on expo.dev.
@@ -233,7 +233,7 @@ Password hashes are deliberately left out; they are not readable anyway.
 - Keep files small (about 30 to 40 lines, never above 60), one job per file, descriptive names, type hints, and a comment on every meaningful line.
 - Run `cd backend && pytest` and `cd frontend && npx tsc --noEmit` before every commit.
 - Never commit secrets. `.env` files are ignored by git.
-- Example: chat was built on `feature/chat`, tested, then merged into `main` with `git merge --no-ff feature/chat`.
+- Example: chat was built on `feature/chat`, tested, then merged into `main` with `git merge --no-ff feature/chat`. A teammate's parallel `chat` branch was merged the same way, keeping its history, with its on-device improvements carried into the redesigned app (see the development log).
 
 ## Documents
 

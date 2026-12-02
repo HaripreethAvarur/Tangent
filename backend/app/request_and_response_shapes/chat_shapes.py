@@ -4,12 +4,14 @@ from datetime import datetime  # message timestamps
 
 from pydantic import BaseModel, ConfigDict, Field  # Pydantic checks JSON against these shapes
 
+from app.settings import MAX_CHAT_MESSAGE_CHARACTERS  # 500
+
 
 class SendMessageRequest(BaseModel):
     """What the phone sends: the text only. Who sent it comes from the login token."""
 
     model_config = ConfigDict(str_strip_whitespace=True)  # "  hi  " becomes "hi"; only spaces becomes empty
-    text: str = Field(min_length=1, max_length=500)  # no empty messages, at most 500 characters
+    text: str = Field(min_length=1, max_length=MAX_CHAT_MESSAGE_CHARACTERS)  # no empty messages, at most 500 characters
 
 
 class ChatMessage(BaseModel):

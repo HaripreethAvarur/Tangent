@@ -2,8 +2,10 @@
 
 import { NativeStackScreenProps } from "@react-navigation/native-stack"; // screen props type
 import { useCallback, useEffect, useRef, useState } from "react"; // React tools
-import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, Text } from "react-native"; // building blocks
-import { SafeAreaView } from "react-native-safe-area-context"; // clear of the notch
+import { FlatList, StyleSheet, Text } from "react-native"; // building blocks
+import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller"; // keyboard height, frame by frame
+import Animated, { useAnimatedStyle } from "react-native-reanimated"; // styles that change on the UI thread
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"; // clear of the notch and home bar
 
 import { ChatBubble } from "../../components/ChatBubble"; // one message
 import { useAuth } from "../../context/AuthContext"; // token
@@ -26,6 +28,10 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<MainSta
   const [draft, setDraft] = useState<string>("");
   const [isSending, setIsSending] = useState<boolean>(false);
   const messageList = useRef<FlatList<ChatMessage>>(null);
+  const safeArea = useSafeAreaInsets(); // differs per phone, so never hard-coded
+  const keyboard = useReanimatedKeyboardAnimation(); // keyboard.height goes from 0 to minus the keyboard height
+  // The input bar sits above whichever is taller, the keyboard or the home bar, and moves with the keyboard on every frame.
+  const barSpace = useAnimatedStyle(() => ({ paddingBottom: Math.max(-keyboard.height.value, safeArea.bottom) }));
 
   const loadDetails = useCallback(() => {
     getConnectedMatches(loginToken).then((all) => setDetails(all.find((connection) => connection.id === connectionId) ?? null)).catch(() => undefined);
@@ -44,12 +50,13 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<MainSta
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ChatHeader firstName={firstName} details={details} onBack={() => navigation.goBack()}
         onAskFriend={() => sendFriendRequest(loginToken, connectionId).then(loadDetails).then(checkNow).catch(() => undefined)} />
-      <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <FlatList ref={messageList} data={messages} keyExtractor={(message) => String(message.id)} contentContainerStyle={styles.list}
-          renderItem={({ item }) => <ChatBubble message={item} />} onContentSizeChange={() => messageList.current?.scrollToEnd()}
-          ListEmptyComponent={<Text style={styles.empty}>You matched with {firstName}. Say hi and find each other nearby!</Text>} />
+      <FlatList ref={messageList} style={styles.safe} data={messages} keyExtractor={(message) => String(message.id)} contentContainerStyle={styles.list}
+        renderItem={({ item }) => <ChatBubble message={item} />} onContentSizeChange={() => messageList.current?.scrollToEnd()}
+        onLayout={() => messageList.current?.scrollToEnd({ animated: false })} // the keyboard made the list shorter
+        ListEmptyComponent={<Text style={styles.empty}>You matched with {firstName}. Say hi and find each other nearby!</Text>} />
+      <Animated.View style={[styles.bar, barSpace]}>
         <ChatInputBar draft={draft} onChangeDraft={setDraft} onSend={send} isSending={isSending} />
-      </KeyboardAvoidingView>
+      </Animated.View>
     </SafeAreaView>
   );
 }
@@ -57,5 +64,6 @@ export function ChatScreen({ route, navigation }: NativeStackScreenProps<MainSta
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   list: { padding: spacing.md, flexGrow: 1 },
+  bar: { backgroundColor: colors.surface }, // white strip under the input bar, also behind the home bar
   empty: { ...typography.body, color: colors.textMuted, textAlign: "center", marginTop: spacing.xxl, paddingHorizontal: spacing.xl },
 });

@@ -16,7 +16,8 @@ export function Chip({ tag, isChosen = false, onPress, small = false }: Props) {
     onPress?.();
   }
   return (
-    <Pressable onPress={onPress ? press : undefined} disabled={!onPress}
+    <Pressable onPress={onPress ? press : undefined} disabled={!onPress} accessibilityLabel={tag}
+      accessibilityRole={onPress ? "checkbox" : "text"} accessibilityState={onPress ? { checked: isChosen } : undefined}
       style={[styles.chip, small && styles.small, isChosen && styles.chosen]}>
       <Ionicons name={iconForTag(tag)} size={small ? 13 : 16} color={foreground} />
       <Text style={[small ? typography.small : typography.bodyStrong, { color: foreground }]}>{tag}</Text>

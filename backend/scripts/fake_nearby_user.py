@@ -3,12 +3,12 @@ can be tested with one phone. It also replies in chat and accepts friend request
 Example: python scripts/fake_nearby_user.py --latitude 42.2948 --longitude -83.6990 --server https://...onrender.com"""
 
 import argparse  # reads the command line options
-import time  # to wait between sends
+import time  # clock time for the log lines
 
 import httpx  # makes HTTP requests, like the phone does
 
 from fake_user_account import log_in_or_sign_up, new_fake_email  # account setup, in the same folder
-from fake_user_chat import reply_to_new_messages  # chat replies, in the same folder
+from fake_chat_replies import wait_and_reply  # answers chat every 3 seconds while waiting, in the same folder
 from fake_user_friends import accept_friend_requests, be_visible_in_city  # friends and travel
 
 NORTH_OFFSET_DEGREES = 0.00027  # about 30 m north of the given point
@@ -57,11 +57,10 @@ def main() -> None:
             client.post("/location", headers=headers, json=position).raise_for_status()
             print(f"{time.strftime('%H:%M:%S')} sent position about 30 m north of you")
             answer_yes_to_new_matches(client, headers, answered_ids)
-            reply_to_new_messages(client, headers, newest_seen_ids)  # chat back once connected
             accept_friend_requests(client, headers)  # so friends and travel can be tested alone
             if round_number == 2 and not answered_ids:  # 30 seconds and still nothing
                 print(NO_MATCH_HINT)
-            time.sleep(SEND_EVERY_SECONDS)
+            wait_and_reply(client, headers, newest_seen_ids, SEND_EVERY_SECONDS)  # chat back while waiting
 
 
 if __name__ == "__main__":
