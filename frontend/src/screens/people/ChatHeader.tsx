@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native"; // building bl
 import { Avatar } from "../../components/ui/Avatar"; // their initial
 import { ConnectedMatch } from "../../server_calls/match_calls"; // shared tags and friend status
 import { colors, spacing, typography } from "../../theme/theme"; // design system
+import { ChatSafetyMenu } from "./ChatSafetyMenu"; // report or block
 import { FriendButton } from "./FriendButton"; // Add friend / Requested / Accept / Friends
 
 type Props = { firstName: string; details: ConnectedMatch | null; onBack: () => void; onAskFriend: () => void };
@@ -20,6 +21,7 @@ export function ChatHeader({ firstName, details, onBack, onAskFriend }: Props) {
         {details && <Text style={styles.tags} numberOfLines={1}>You both like {details.shared_tags.join(", ")}</Text>}
       </View>
       {details && <FriendButton status={details.friend_status} onAsk={onAskFriend} />}
+      {details && <ChatSafetyMenu connectionId={details.id} firstName={firstName} />}
     </View>
   );
 }

@@ -29,6 +29,7 @@ export function ProfileActionsCard() {
   return (
     <Card style={styles.card}>
       <ListRow name="Download my data" subtitle="Everything the server keeps about you, as a file" onPress={downloadMyData} />
+      <ListRow name="Blocked people" subtitle="See and unblock the people you blocked" onPress={() => navigation.navigate("BlockedPeople")} />
       <ListRow name="Source code" subtitle="Tangent is open source (AGPL-3.0). See exactly what it does." onPress={openSourceCode} />
       <ListRow name="Delete my account" subtitle="Removes your account, matches, chats and friends" onPress={() => navigation.navigate("DeleteAccount")} />
     </Card>

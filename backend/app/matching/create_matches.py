@@ -11,6 +11,7 @@ from app.events.current_event import current_event_ids  # campus mode or which e
 from app.interests.interest_tag_list import INTEREST_TAGS  # gives shared tags a fixed order
 from app.matching.pair_cooldown import ordered_pair, pair_was_matched_recently  # once per 24 hours
 from app.profile.read_profile import split_interest_tags  # "music,chess" to ["music", "chess"]
+from app.safety.blocks import blocked_user_ids  # blocked pairs never match
 from app.proximity.nearby_users import find_nearby_users  # fresh positions within the radius
 from app.settings import EVENT_RADIUS_METERS, MINIMUM_JACCARD_SIMILARITY, NEARBY_RADIUS_METERS  # 500 m, 0.1, 200 m
 from tangent_core.jaccard_similarity import jaccard_similarity  # tag overlap score
@@ -35,7 +36,8 @@ def create_matches(user_id: int, latitude: float, longitude: float) -> int:
     created_count = 0
     with database_engine.begin() as connection:  # one transaction for all checks and inserts
         event_of = current_event_ids(connection, [other_id for other_id, _ in nearby_users])
-        nearby_users = [(other_id, meters) for other_id, meters in nearby_users if event_of[other_id] == my_event_id]
+        blocked = blocked_user_ids(connection, user_id)  # either side blocked: never again
+        nearby_users = [(other_id, meters) for other_id, meters in nearby_users if event_of[other_id] == my_event_id and other_id not in blocked]
         tags_by_user = read_tags_of_users(connection, [user_id] + [other_id for other_id, _ in nearby_users])
         my_tags = tags_by_user.get(user_id, set())
         for other_user_id, meters_apart in nearby_users:

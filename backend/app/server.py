@@ -14,6 +14,7 @@ from app.routes.health_routes import health_router  # GET /health
 from app.routes.location_routes import location_router  # POST and DELETE /location
 from app.routes.match_routes import match_router  # pending, answer and connected matches
 from app.routes.profile_routes import profile_router  # GET /interest-tags, GET and PUT /profile
+from app.routes.safety_routes import safety_router  # block and report
 from app.routes.signup_and_login_routes import signup_and_login_router  # signup, login, logout
 from app.routes.travel_routes import travel_router  # the /travel endpoints (travel mode)
 from app.routes.updates_routes import updates_router  # GET /updates, the one frequent check
@@ -28,7 +29,7 @@ app = FastAPI(
 )
 
 ALL_ROUTERS = [health_router, about_router, signup_and_login_router, account_router, profile_router, location_router,
-               match_router, chat_router, friend_router, event_router, travel_router, updates_router]
+               match_router, chat_router, friend_router, event_router, travel_router, updates_router, safety_router]
 
 for router in ALL_ROUTERS:
     app.include_router(router, prefix="/v1")  # the stable, documented API: /v1/health, /v1/login, ...
