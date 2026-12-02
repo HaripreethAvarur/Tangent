@@ -8,6 +8,7 @@ export type MainStackParams = {
   Tabs: undefined; // the five tabs
   Chat: { connectionId: number; firstName: string }; // opens on top of the tabs
   EditInterests: undefined;
+  DeleteAccount: undefined; // asks for email and password again
 };
 
 export type TabParams = { Discover: undefined; Events: undefined; Travel: undefined; People: undefined; Profile: undefined };

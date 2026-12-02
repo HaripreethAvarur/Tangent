@@ -22,7 +22,8 @@ def main() -> None:
     should_start_phone_app = "--with-app" in sys.argv  # did the user ask for the phone app too?
     expo_process = start_expo_dev_server() if should_start_phone_app else None  # start Expo first
     try:
-        uvicorn.run("app.server:app", host=SERVER_HOST, port=SERVER_PORT, workers=SERVER_WORKERS)  # until Ctrl+C
+        uvicorn.run("app.server:app", host=SERVER_HOST, port=SERVER_PORT, workers=SERVER_WORKERS,
+                    proxy_headers=True, forwarded_allow_ips="*")  # real caller addresses behind Render's proxy; until Ctrl+C
     finally:
         if expo_process is not None:  # only clean up if we started Expo
             expo_process.terminate()  # ask Expo to stop when the backend stops

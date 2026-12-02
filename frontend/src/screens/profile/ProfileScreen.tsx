@@ -9,6 +9,7 @@ import { Chip } from "../../components/ui/Chip"; // interests
 import { Screen } from "../../components/ui/Screen"; // frame
 import { useAuth } from "../../context/AuthContext"; // profile and sign out
 import { colors, spacing, typography } from "../../theme/theme"; // design system
+import { ProfileActionsCard } from "./ProfileActionsCard"; // download data, source code, delete account
 import { ProfileHeader } from "./ProfileHeader"; // avatar, name, email
 
 const DATA_FACTS = [ // short, honest facts about what the server keeps
@@ -16,6 +17,7 @@ const DATA_FACTS = [ // short, honest facts about what the server keeps
   ["Name", "Only your first name, only after you both say yes"],
   ["Travel city", "Only with a travel switch on, only for friends, gone after 12 hours"],
   ["Password", "Stored as a salted hash, never readable"],
+  ["Your control", "Download everything or delete your account below, any time"],
 ];
 
 export function ProfileScreen() {
@@ -42,8 +44,9 @@ export function ProfileScreen() {
           </View>
         ))}
       </Card>
+      <ProfileActionsCard />
       <Button title="Log out" icon="log-out-outline" variant="danger" onPress={confirmLogOut} />
-      <Text style={styles.version}>Tangent · open source · made at the University of Michigan</Text>
+      <Text style={styles.version}>Tangent · free and open source (AGPL-3.0) · made at the University of Michigan</Text>
     </Screen>
   );
 }

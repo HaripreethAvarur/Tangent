@@ -15,6 +15,7 @@ import { SignupScreen } from "../screens/onboarding/SignupScreen";
 import { SplashScreen } from "../screens/onboarding/SplashScreen";
 import { WelcomeScreen } from "../screens/onboarding/WelcomeScreen";
 import { ChatScreen } from "../screens/people/ChatScreen";
+import { DeleteAccountScreen } from "../screens/profile/DeleteAccountScreen";
 import { MainTabs } from "./MainTabs"; // the five tabs
 import { AuthStackParams, MainStackParams } from "./navigation_types"; // screen names
 
@@ -42,6 +43,7 @@ export function RootNavigator() {
             <MainStack.Screen name="Tabs" component={MainTabs} />
             <MainStack.Screen name="Chat" component={ChatScreen} />
             <MainStack.Screen name="EditInterests" component={InterestPickerScreen} options={{ presentation: "modal" }} />
+            <MainStack.Screen name="DeleteAccount" component={DeleteAccountScreen} options={{ presentation: "modal" }} />
           </MainStack.Navigator>
           <BuzzSheet />
           <RevealSheet />

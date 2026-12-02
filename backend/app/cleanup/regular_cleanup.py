@@ -10,12 +10,14 @@ from fastapi import FastAPI  # the app type
 from app.consent.expire_old_matches import expire_old_matches  # pending matches older than 120 s
 from app.events.forget_ended_events import forget_ended_event_memberships  # events that are over
 from app.locations.delete_old_locations import delete_old_locations  # positions older than 120 s
+from app.safety.rate_limit import forget_quiet_keys  # rate limit memory
 from app.settings import CLEANUP_EVERY_SECONDS  # 30 seconds
 from app.travel.forget_old_cities import forget_old_cities  # cities older than 12 hours
 
 
 def run_cleanup_once() -> tuple[int, int, int, int]:
     """Delete old positions, expire old matches, end finished events, forget old cities. Returns how many of each."""
+    forget_quiet_keys()  # also trim the rate limit memory
     return delete_old_locations(), expire_old_matches(), forget_ended_event_memberships(), forget_old_cities()
 
 
