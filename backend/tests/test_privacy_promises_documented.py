@@ -7,7 +7,7 @@ from pathlib import Path  # file paths
 
 BACKEND_FOLDER = Path(__file__).resolve().parent.parent  # backend/
 PRIVACY_DOCUMENT = BACKEND_FOLDER.parent / "docs" / "PRIVACY.md"
-TEST_REFERENCE = re.compile(r"`(tests/[\w/]+\.py)::(test_\w+)`")  # for example `tests/test_chat.py::test_x`
+TEST_REFERENCE = re.compile(r"`([\w/]+/tests/[\w/]+\.py|tests/[\w/]+\.py)::(test_\w+)`")  # `tests/test_chat.py::test_x` or a package's tests
 
 
 def test_every_privacy_promise_points_to_a_real_test() -> None:

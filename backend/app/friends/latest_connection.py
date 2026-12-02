@@ -2,8 +2,8 @@
 
 from sqlalchemy import Connection, func, or_, select  # query building blocks
 
-from app.consent.match_status import CONNECTED  # state name
 from app.database.tables.match_table import matches_table  # connections
+from tangent_core.match_status import CONNECTED  # state name
 
 
 def latest_connection_ids(connection: Connection, user_id: int, other_user_ids: list[int]) -> dict[int, int]:

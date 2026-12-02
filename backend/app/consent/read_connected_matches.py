@@ -4,12 +4,12 @@ from sqlalchemy import and_, or_, select  # building blocks for the query
 
 from app.chat.last_messages import last_message_by_chat  # preview line for each chat
 from app.chat.read_marks import unread_counts  # unread badges
-from app.consent.match_status import CONNECTED  # state name
 from app.database.connection import database_engine  # the shared database engine
 from app.database.tables.match_table import matches_table  # where matches live
 from app.database.tables.user_table import users_table  # where first names live
 from app.friends.friend_status import friend_status_with  # which friend button to show
 from app.profile.read_profile import split_interest_tags  # "music,chess" to ["music", "chess"]
+from tangent_core.match_status import CONNECTED  # state name
 
 
 def read_connected_matches(user_id: int) -> list[dict]:

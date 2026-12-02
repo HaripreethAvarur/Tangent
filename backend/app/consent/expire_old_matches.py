@@ -4,10 +4,10 @@ from datetime import datetime, timedelta, timezone  # to work out the cutoff tim
 
 from sqlalchemy import update  # the SQL command we need
 
-from app.consent.match_status import EXPIRED, PENDING  # state names
 from app.database.connection import database_engine  # the shared database engine
 from app.database.tables.match_table import matches_table  # where matches live
 from app.settings import PENDING_MATCH_EXPIRES_SECONDS  # 120 seconds
+from tangent_core.match_status import EXPIRED, PENDING  # state names
 
 
 def expire_old_matches() -> int:

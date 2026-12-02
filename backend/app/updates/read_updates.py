@@ -3,13 +3,13 @@
 from sqlalchemy import func, or_, select  # query building blocks
 
 from app.chat.read_marks import unread_counts  # unread badges
-from app.consent.match_status import CONNECTED  # state name
 from app.database.connection import database_engine  # the shared database engine
 from app.database.tables.friendship_table import friendships_table  # friend requests
 from app.database.tables.match_table import matches_table  # matches
 from app.events.current_event import current_event_ids, describe_event  # my event
 from app.friends.friendship_lookup import REQUESTED  # state name
 from app.matching.read_pending_matches import read_pending_matches  # anonymous buzzes
+from tangent_core.match_status import CONNECTED  # state name
 
 
 def read_updates(user_id: int) -> dict:

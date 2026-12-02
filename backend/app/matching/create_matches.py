@@ -9,12 +9,12 @@ from app.database.tables.match_table import matches_table  # where matches are s
 from app.database.tables.user_table import users_table  # where interest tags live
 from app.events.current_event import current_event_ids  # campus mode or which event
 from app.interests.interest_tag_list import INTEREST_TAGS  # gives shared tags a fixed order
-from app.matching.jaccard_similarity import jaccard_similarity  # tag overlap score
 from app.matching.pair_cooldown import ordered_pair, pair_was_matched_recently  # once per 24 hours
 from app.profile.read_profile import split_interest_tags  # "music,chess" to ["music", "chess"]
-from app.proximity.distance_bucket import distance_bucket  # exact meters to a rough label
 from app.proximity.nearby_users import find_nearby_users  # fresh positions within the radius
 from app.settings import EVENT_RADIUS_METERS, MINIMUM_JACCARD_SIMILARITY, NEARBY_RADIUS_METERS  # 500 m, 0.1, 200 m
+from tangent_core.jaccard_similarity import jaccard_similarity  # tag overlap score
+from tangent_core.distance_bucket import distance_bucket  # exact meters to a rough label
 
 
 def read_tags_of_users(connection: Connection, user_ids: list[int]) -> dict[int, set[str]]:
