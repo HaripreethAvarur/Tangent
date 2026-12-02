@@ -237,15 +237,18 @@ Password hashes are deliberately left out; they are not readable anyway.
 
 ## Contributing
 
-- `main` must always run. Build each feature on its own branch (for example `feature/blocking`) and merge it when its tests pass.
-- Keep files small (about 30 to 40 lines, never above 60), one job per file, descriptive names, type hints, and a comment on every meaningful line.
-- Run `cd backend && ruff check . && pytest` and `cd frontend && npm run check` before every commit (or install the pre-commit hooks). CI runs the same checks, plus the backend tests on PostgreSQL and a Docker build.
-- Never commit secrets. `.env` files are ignored by git.
-- Example: chat was built on `feature/chat`, tested, then merged into `main` with `git merge --no-ff feature/chat`. A teammate's parallel `chat` branch was merged the same way, keeping its history, with its on-device improvements carried into the redesigned app (see the development log).
+Contributions of every size are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) (setup in about 10 minutes, how the code is written, privacy rules) and pick something from [docs/GOOD_FIRST_ISSUES.md](docs/GOOD_FIRST_ISSUES.md).
+
+- CI checks every pull request: backend lint and tests on SQLite **and PostgreSQL**, the app's typecheck, lint and tests, a Docker build, CodeQL and OpenSSF Scorecard.
+- Privacy is part of review: new data needs a row and a linked test in [docs/PRIVACY.md](docs/PRIVACY.md).
+- Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md). Security or privacy problems go through [SECURITY.md](SECURITY.md), never a public issue.
+- How decisions are made: [GOVERNANCE.md](GOVERNANCE.md). What changed in each release: [CHANGELOG.md](CHANGELOG.md).
+- The reusable core, [`tangent-core`](backend/tangent_core/README.md), can be installed on its own by other projects.
 
 ## Documents
 
 - [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): running the live demo and what to check at each step
+- [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md): what works with screen readers and large text, known gaps, how to test
 - [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): how a request travels from the phone to the database, with diagrams
 - [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md): everything done so far, problems hit and decisions taken
 - [docs/MVP_SPEC.md](docs/MVP_SPEC.md): the full first version specification

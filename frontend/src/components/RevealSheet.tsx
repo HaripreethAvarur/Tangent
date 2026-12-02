@@ -3,6 +3,7 @@
 import { StyleSheet, Text, View } from "react-native"; // building blocks
 
 import { useUpdates } from "../context/UpdatesContext"; // the new connection
+import { t } from "../i18n/t"; // translations
 import { navigationRef } from "../navigation/navigation_ref"; // open the chat from above all screens
 import { colors, spacing, typography } from "../theme/theme"; // design system
 import { BottomSheet } from "./BottomSheet"; // slide-up card
@@ -20,13 +21,13 @@ export function RevealSheet() {
   return (
     <BottomSheet isVisible onDismiss={closeReveal}>
       <View style={styles.avatarRing}><Avatar name={newConnection.other_first_name} size={80} /></View>
-      <Text style={styles.kicker}>{"IT'S A MATCH"}</Text>
-      <Text style={styles.title}>You matched with {newConnection.other_first_name}!</Text>
-      <Text style={styles.body}>You both like</Text>
+      <Text style={styles.kicker}>{t("reveal.kicker")}</Text>
+      <Text style={styles.title}>{t("reveal.title", { name: newConnection.other_first_name })}</Text>
+      <Text style={styles.body}>{t("reveal.bothLike")}</Text>
       <View style={styles.tags}>{newConnection.shared_tags.map((tag) => <Chip key={tag} tag={tag} small />)}</View>
-      <Text style={styles.body}>They are close by. Say hi in the chat and find each other.</Text>
-      <Button title="Say hi" icon="chatbubble-ellipses-outline" onPress={openChat} />
-      <Button title="Later" variant="ghost" onPress={closeReveal} />
+      <Text style={styles.body}>{t("reveal.closeBy")}</Text>
+      <Button title={t("reveal.sayHi")} icon="chatbubble-ellipses-outline" onPress={openChat} />
+      <Button title={t("reveal.later")} variant="ghost" onPress={closeReveal} />
     </BottomSheet>
   );
 }

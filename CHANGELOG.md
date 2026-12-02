@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes to Tangent. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [semantic versioning](https://semver.org). The full story, with every problem met and decision taken, is in [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md).
+
+## [Unreleased]
+
+## [2.1.0] - 2026-12-01: open-source release
+
+### Added
+- **People control their data:** delete your account (asks for email and password again) and download everything kept about you, from the Profile tab.
+- **Abuse protection:** rate limits on log in (per email and per address), sign up and chat messages.
+- **AGPL source link:** `GET /v1/source` and a Profile row link to the exact source code and commit the server runs.
+- **Stable API under `/v1`.** Old paths keep working for apps released before.
+- **`docs/PRIVACY.md`:** every piece of data, how long it is kept and who sees it, with each promise linked to the test that proves it. CI fails if a linked test disappears.
+- **`tangent-core`:** a dependency-free Python package for distance labels, search boxes, interest overlap and the consent state machine, reusable by other projects.
+- **Run it anywhere:** every matching rule and the interest list are configurable through the environment; Docker and `docker compose`; a fork-friendly `app.config.ts`; `scripts/seed_demo_data.py`; [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md); a Deploy to Render button.
+- **Quality:** ruff and ESLint, app tests with Jest and React Native Testing Library, backend tests on PostgreSQL in CI, CodeQL, OpenSSF Scorecard, Dependabot, pre-commit hooks.
+- **Community:** contributing guide, code of conduct, security policy, governance, issue and pull request templates, good first issues, accessibility statement.
+- **Translations:** the app follows the phone's language; English and a first Spanish translation.
+- **Accessibility:** buttons, rows, chips, tabs and switches describe themselves to screen readers; the chat keyboard handling from a teammate's device testing.
+
+### Fixed
+- Chat times were in the database's time zone on PostgreSQL servers outside UTC; they are now always UTC.
+- React hook issues found by the new linter (the radar animation and travel reporting touched refs while rendering).
+- The API docs page could not send the login token; it now has an Authorize button.
+
+## [2.0.0] - 2026-11-30: version 2
+
+### Added
+- A redesigned app: design system, five tabs (Discover, Events, Travel, People, Profile), onboarding, animated radar, buzz and reveal sheets, chat list with previews and unread badges.
+- **Conference mode:** create an event, share a 6 character code, match only with attendees within the venue.
+- **Friends,** separate from connections: request, accept or quietly decline, remove.
+- **Travel mode:** opt in, city level only, friends only.
+- **Scale:** indexes, a database-narrowed nearby search, connection pooling, one combined `GET /updates` check, polling paused in the background, login tokens that expire, log out on the server, pause discovery.
+
+## [1.0.0] - 2026-11-30: the MVP
+
+### Added
+- Sign up, log in and interest tags; GPS every 15 seconds while the app is open.
+- Matching within 200 m on shared interests (Jaccard), a 24 hour pair cooldown, the buzz.
+- Mutual consent: names revealed only after both say yes within 2 minutes.
+- Chat between connected people.
+- Hosting on Render with PostgreSQL; the phone app through Expo Go; a background tidy-up that deletes positions after 2 minutes.
+
+[Unreleased]: https://github.com/HaripreethAvarur/Tangent/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/HaripreethAvarur/Tangent/compare/v2.0.0...v2.1.0
+[2.0.0]: https://github.com/HaripreethAvarur/Tangent/compare/v1.0.0...v2.0.0
+[1.0.0]: https://github.com/HaripreethAvarur/Tangent/releases/tag/v1.0.0

@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons"; // tab icons
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"; // the tab bar
 
 import { useUpdates } from "../context/UpdatesContext"; // badge counts
+import { t } from "../i18n/t"; // translations
 import { DiscoverScreen } from "../screens/discover/DiscoverScreen";
 import { EventsScreen } from "../screens/events/EventsScreen";
 import { PeopleScreen } from "../screens/people/PeopleScreen";
@@ -29,11 +30,11 @@ export function MainTabs() {
       tabBarStyle: { borderTopColor: colors.border, backgroundColor: colors.surface },
       tabBarIcon: ({ color, size }) => <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} />,
     })}>
-      <Tabs.Screen name="Discover" component={DiscoverScreen} />
-      <Tabs.Screen name="Events" component={EventsScreen} options={{ tabBarBadge: updates?.event_name ? "on" : undefined }} />
-      <Tabs.Screen name="Travel" component={TravelScreen} />
-      <Tabs.Screen name="People" component={PeopleScreen} options={{ tabBarBadge: peopleBadge || undefined }} />
-      <Tabs.Screen name="Profile" component={ProfileScreen} />
+      <Tabs.Screen name="Discover" component={DiscoverScreen} options={{ title: t("tabs.discover") }} />
+      <Tabs.Screen name="Events" component={EventsScreen} options={{ title: t("tabs.events"), tabBarBadge: updates?.event_name ? "on" : undefined }} />
+      <Tabs.Screen name="Travel" component={TravelScreen} options={{ title: t("tabs.travel") }} />
+      <Tabs.Screen name="People" component={PeopleScreen} options={{ title: t("tabs.people"), tabBarBadge: peopleBadge || undefined }} />
+      <Tabs.Screen name="Profile" component={ProfileScreen} options={{ title: t("tabs.profile") }} />
     </Tabs.Navigator>
   );
 }

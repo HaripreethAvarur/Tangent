@@ -519,7 +519,59 @@ The branch was merged with a real merge commit, so both of the teammate's commit
 
 ---
 
+## Version 2.1: making Tangent a real open-source project
+
+### Goal
+Turn the project from "a class project on GitHub" into something the open-source community can trust, run, reuse and contribute to: safe for real users, easy to run anywhere, checked automatically, and welcoming to newcomers. Built in five phases, each on its own branch, tested, merged and pushed.
+
+### Phase 1: privacy and safety (`feature/privacy-and-safety`)
+- **Account deletion** (`POST /v1/account/delete`, asks for email and password again) removes the account and everything it owned in one transaction: matches, both sides of its chats, read marks, friendships, tokens, position, travel data, event memberships and events it created.
+- **Data export** (`GET /v1/account/export`): profile, logins (times only, never tokens), last position, connections (first names as the app shows them), messages I sent, friends, event, travel. Other people's emails and messages are never included.
+- **Rate limits** (`app/safety/rate_limit.py`, a sliding window per key): log in 10 per email and address and 50 per address per 15 minutes, sign up 20 per address per 15 minutes, chat 30 messages per minute per person. Answers 429. `main.py` trusts Render's proxy headers so the real address is counted. Limits are per server process (v4: Redis).
+- **AGPL source link:** `GET /v1/source` gives the source code address and licence; the Profile tab links to it, so a fork's app shows the fork's code.
+- **Versioned API:** every route under `/v1` (documented); old paths still work but are hidden from the docs. The app now calls `/v1`.
+- **`docs/PRIVACY.md`:** a data inventory, 23 promises each linked to the test that proves it, and a threat model (what is protected, what is not yet). `tests/test_privacy_promises_documented.py` fails if any linked test is renamed or removed; it was checked by breaking a link on purpose.
+- App: Profile has Download my data (share sheet), Source code, and Delete my account (its own screen).
+- 9 new tests (deletion leaves no rows and the other person's view stays consistent, export privacy, password guessing, mass sign up, message flooding, `/v1` and old paths, documented paths are all `/v1`, the source link).
+
+### Phase 2: a reusable core (`feature/tangent-core`)
+- `backend/tangent_core/` is an installable package with no dependencies: `distance_in_meters`, `distance_bucket`, `search_box`, `jaccard_similarity`, and the consent state machine. Files were moved with `git mv` so their history is kept. The backend installs it (`./tangent_core` in `requirements.txt`) and imports from it, so there is one copy of the logic.
+- Its own README, `pyproject.toml` (SPDX licence `AGPL-3.0-only`) and 12 tests. Other projects install it with `pip install "git+https://github.com/HaripreethAvarur/Tangent#subdirectory=backend/tangent_core"` (once the repository is public).
+- **Problem:** the privacy contract test caught that a linked test had moved into the package; the link and the contract's pattern were updated. **Problem:** setuptools deprecated the licence table format; switched to an SPDX string.
+
+### Phase 3: run it anywhere (`feature/deploy-anywhere`)
+- `settings.py` rewritten and grouped; every community-relevant number (radii, Jaccard, cooldown, expiry, freshness, event length, travel city lifetime, token lifetime, sign up limit) can be set from the environment. `INTEREST_TAGS_FILE` loads a community's own tags (one per line, `#` comments, commas refused loudly).
+- `GET /v1/source` also reports the exact commit running (`RENDER_GIT_COMMIT`), which made it possible to **confirm Render runs exactly the pushed commit** (it did, about 70 s after the push, which also proved the core package installs on Render).
+- `backend/Dockerfile`, `.dockerignore` and `docker-compose.yml` (PostgreSQL 16 plus the backend). The Great Lakes cluster cannot build images (`lsetxattr ... operation not supported`), so the Dockerfile's steps were simulated in a clean folder (installed and answered `/v1/source`), and CI builds and starts the real image.
+- `frontend/app.config.ts` reads `EXPO_OWNER` and `EAS_PROJECT_ID`, so a fork publishes to its own Expo project without editing files (checked with `npx expo config`).
+- `scripts/seed_demo_data.py` creates Ava, Ben, Chen and Dana, a chat, a friendship and an event through the public API (checked twice against a local server; the second run reuses the people and the 24 hour cooldown prevents a duplicate match).
+- `docs/SELF_HOSTING.md` and a Deploy to Render button.
+- 4 new tests (built-in tags, a community tags file, a broken file fails loudly, the version in `/source`).
+
+### Phase 4: quality (`feature/quality`)
+- **ruff** (`backend/pyproject.toml`: style, bugs, bug-prone patterns, modern syntax, security) with `requirements-dev.txt`. Fixed 47 findings: 28 old timezone spellings (`datetime.UTC`), 11 HTTP errors raised inside `except` now use `from None` (internal details never leak), long lines, and an explained exception for the fixed `npx` command in `main.py`.
+- **Backend tests on PostgreSQL:** `tests/conftest.py` uses `TEST_DATABASE_URL` when set and empties the database first. Run locally with a temporary PostgreSQL from the `pgserver` package, this found a **real bug: chat times came back in the database server's time zone** (`-05:00`), breaking the "times are UTC" promise for any self-hoster outside UTC. Fixed by converting to UTC; all 73 tests pass on SQLite and on PostgreSQL.
+- **ESLint** (Expo's configuration) found real React problems, fixed rather than silenced: the radar read a ref while rendering (now `useState`), travel reporting wrote a ref while rendering (now in an effect), the buzz sheet reset its note through an extra render (the note now remembers which buzz it belongs to), two effects missed dependencies. One false alarm (the polling check only sets state after its network call) has an explained exemption.
+- **App tests** with Jest (`jest-expo`) and React Native Testing Library: Button, Chip, ChatsList, FriendButton, the server call helper, and translations (15 tests). Problems: Testing Library 14 made `render` asynchronous; TypeScript 6 no longer includes installed type packages automatically (`tsconfig.json` now lists `jest` and `node`); `expo-asset` had to be installed directly so the icon fonts load in tests.
+- **CI** (`.github/workflows/ci.yml`): backend on SQLite with ruff and tangent-core tests; backend on PostgreSQL 16; the app's typecheck, lint, tests and Expo version check after `npm ci`; a Docker build that must answer `/v1/health`. Plus **CodeQL**, **OpenSSF Scorecard**, **Dependabot** (Python and Actions weekly; app packages security alerts only, because Expo chooses compatible versions) and **pre-commit** hooks. Badges in the README.
+
+### Phase 5: community (`feature/community`)
+- `CONTRIBUTING.md` (10 minute setup, the coding rules that used to be private, privacy rules for contributors, the pull request flow, inbound equals outbound licensing), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, adapted), `SECURITY.md` (private reporting, response times, safe harbour), `GOVERNANCE.md` (maintainers, lazy consensus, privacy changes need the lead), issue templates (bug, feature with a privacy checkbox), a pull request checklist, `CHANGELOG.md`, `docs/ACCESSIBILITY.md`, and `docs/GOOD_FIRST_ISSUES.md` with 12 ready issues.
+- **Translations:** `expo-localization` picks the phone's language; `src/i18n/t.ts` with English and a first Spanish translation; the tab bar, Welcome, the buzz and the reveal use it. A test checks every translation keeps the same placeholders. Translating the other screens is good first issue number 1.
+- Release tags: `v1.0.0` (the MVP), `v2.0.0` (version 2), `v2.1.0` (this release).
+
+### Found along the way
+- **The GitHub repository is private.** For an open-source project it has to be public: otherwise nobody can see, fork or contribute, the Deploy to Render button and `pip install` from GitHub do not work for others, CodeQL needs a paid plan, and Scorecard cannot publish. Making it public is the owner's decision and was left to them.
+
+### Result
+- Backend: 73 tests on SQLite and on PostgreSQL, plus 12 tangent-core tests; ruff clean. App: typecheck, ESLint and 15 tests pass after a clean `npm ci`; `npx expo install --check` up to date.
+- Render runs the exact pushed commit (checked through `/v1/source`).
+
+---
+
 ## What is left
+
+0. **Make the GitHub repository public** (Settings, General, Danger Zone, Change visibility), then turn on private vulnerability reporting, Dependabot alerts and secret scanning (Settings, Code security), add the labels good first issue and help wanted, and paste issues from `docs/GOOD_FIRST_ISSUES.md`.
 
 1. **Test the new app on the phone:** onboarding, Discover, the buzz and reveal with the fake user, chat and unread badges, Add friend (the fake user accepts), Events (create, share the code, join from a second account), Travel (with `--city`).
 2. **Renew the database** before **2026-12-24** (`docs/DEPLOYMENT.md`), and delete test accounts with `scripts/delete_test_accounts.py`.

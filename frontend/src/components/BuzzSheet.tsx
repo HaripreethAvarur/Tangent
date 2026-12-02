@@ -7,6 +7,7 @@ import { StyleSheet, Text } from "react-native"; // building blocks
 
 import { useAuth } from "../context/AuthContext"; // token
 import { useUpdates } from "../context/UpdatesContext"; // the current buzz
+import { t } from "../i18n/t"; // translations
 import { answerMatch } from "../server_calls/match_calls"; // yes or no
 import { problemMessage } from "../server_calls/problem_message"; // readable errors
 import { colors, gradients, spacing, typography } from "../theme/theme"; // design system
@@ -27,7 +28,7 @@ export function BuzzSheet() {
     setIsSending(true);
     try {
       const status = await answerMatch(loginToken, currentBuzz!.id, yesOrNo);
-      if (status === "pending") setNote("You said yes! Waiting for them (up to 2 minutes). We will let you know.");
+      if (status === "pending") setNote(t("buzz.waiting"));
       else close(); // declined, or connected: the reveal appears by itself
       checkNow();
     } catch (error) { setNote(problemMessage(error)); }
@@ -38,13 +39,13 @@ export function BuzzSheet() {
   return (
     <BottomSheet isVisible onDismiss={close}>
       <LinearGradient colors={gradients.buzz} style={styles.icon}><Ionicons name="sparkles" size={30} color={colors.white} /></LinearGradient>
-      <Text style={styles.distance}>Someone {currentBuzz.distance_bucket}</Text>
-      <Text style={styles.title}>shares {count} of your interest{count === 1 ? "" : "s"}</Text>
-      <Text style={styles.body}>{note ?? "Want to say hi? Your name is shared only if you both tap yes."}</Text>
-      {note ? <Button title="Got it" variant="secondary" onPress={close} /> : (
+      <Text style={styles.distance}>{t("buzz.someone", { distance: currentBuzz.distance_bucket })}</Text>
+      <Text style={styles.title}>{count === 1 ? t("buzz.sharesOne") : t("buzz.sharesMany", { count })}</Text>
+      <Text style={styles.body}>{note ?? t("buzz.question")}</Text>
+      {note ? <Button title={t("buzz.gotIt")} variant="secondary" onPress={close} /> : (
         <>
-          <Button title="Yes, say hi" icon="hand-left-outline" onPress={() => answer("yes")} loading={isSending} />
-          <Button title="Not now" variant="ghost" onPress={() => answer("no")} disabled={isSending} />
+          <Button title={t("buzz.yes")} icon="hand-left-outline" onPress={() => answer("yes")} loading={isSending} />
+          <Button title={t("buzz.notNow")} variant="ghost" onPress={() => answer("no")} disabled={isSending} />
         </>
       )}
     </BottomSheet>
