@@ -1,0 +1,30 @@
+name: Feature or change
+description: Suggest an idea or propose a change before building it
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      description: Tangent's promises are in docs/PRIVACY.md.
+      options:
+        - label: This keeps every promise in docs/PRIVACY.md, or the proposal explains which one changes and why
+          required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you like to build it?
+      options:
+        - label: Yes, I would like to work on this

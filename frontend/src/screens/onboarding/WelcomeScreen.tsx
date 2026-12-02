@@ -7,13 +7,14 @@ import { Pressable, StyleSheet, Text, View } from "react-native"; // building bl
 import { SafeAreaView } from "react-native-safe-area-context"; // clear of the notch
 
 import { Button } from "../../components/ui/Button"; // the two ways in
+import { t } from "../../i18n/t"; // translations
 import { AuthStackParams } from "../../navigation/navigation_types"; // screen names
 import { colors, gradients, radius, spacing, typography } from "../../theme/theme"; // design system
 
 const PROMISES = [ // the three things that make Tangent different
-  { icon: "people-outline" as const, text: "Get a gentle buzz when someone nearby shares your interests" },
-  { icon: "lock-closed-outline" as const, text: "Names are revealed only if you both say yes" },
-  { icon: "eye-off-outline" as const, text: "Nobody ever sees your location, only a rough distance" },
+  { icon: "people-outline" as const, text: t("welcome.promiseBuzz") },
+  { icon: "lock-closed-outline" as const, text: t("welcome.promiseConsent") },
+  { icon: "eye-off-outline" as const, text: t("welcome.promiseLocation") },
 ];
 
 export function WelcomeScreen({ navigation }: NativeStackScreenProps<AuthStackParams, "Welcome">) {
@@ -23,7 +24,7 @@ export function WelcomeScreen({ navigation }: NativeStackScreenProps<AuthStackPa
         <View style={styles.top}>
           <View style={styles.logo}><Ionicons name="radio" size={36} color={colors.brand} /></View>
           <Text style={styles.name}>Tangent</Text>
-          <Text style={styles.tagline}>Meet the people around you who love what you love.</Text>
+          <Text style={styles.tagline}>{t("welcome.tagline")}</Text>
         </View>
         <View style={styles.promises}>
           {PROMISES.map((promise) => (
@@ -34,9 +35,9 @@ export function WelcomeScreen({ navigation }: NativeStackScreenProps<AuthStackPa
           ))}
         </View>
         <View style={styles.actions}>
-          <Button title="Create an account" variant="onBrand" onPress={() => navigation.navigate("Signup")} />
+          <Button title={t("welcome.createAccount")} variant="onBrand" onPress={() => navigation.navigate("Signup")} />
           <Pressable onPress={() => navigation.navigate("Login")} style={styles.loginLink} hitSlop={8}>
-            <Text style={styles.loginText}>I already have an account</Text>
+            <Text style={styles.loginText}>{t("welcome.haveAccount")}</Text>
           </Pressable>
         </View>
       </SafeAreaView>

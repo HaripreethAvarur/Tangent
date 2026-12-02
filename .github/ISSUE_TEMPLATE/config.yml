@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security or privacy problem
+    url: https://github.com/HaripreethAvarur/Tangent/security/advisories/new
+    about: Please report privately so people stay safe while it is fixed.
+  - name: Run Tangent for your own community
+    url: https://github.com/HaripreethAvarur/Tangent/blob/main/docs/SELF_HOSTING.md
+    about: The self-hosting guide answers most setup questions.
