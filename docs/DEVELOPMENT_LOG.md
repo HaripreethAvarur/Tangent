@@ -595,6 +595,34 @@ Close the remaining product gaps before real people use Tangent: a way to stop s
 
 ---
 
+## Version 2.3: matching by meaning, not keywords
+
+### Goal
+Tangent's original idea was that people describe themselves in their own words and an AI judges who would really click, instead of matching on keywords. Constraint from the owner: **everything must be free** (no paid AI API), and writing answers means they are used for matching.
+
+### Decisions
+- **A free language model on the server** does the main work. Measured on the cluster before choosing: `sentence-transformers/all-MiniLM-L6-v2` (through `fastembed`, ONNX, no PyTorch) used **257 MB** peak memory, loaded in 2.9 s and separated related texts (0.32 to 0.48 similarity) from unrelated ones (0.08 to 0.12) far better than `BAAI/bge-small-en-v1.5` (309 MB; related 0.63 to 0.71, unrelated 0.38 to 0.61). It fits Render's free 512 MB.
+- **Meaning is worked out once, when someone saves**, and stored (384 numbers). Matching only compares stored numbers, so the model is never needed during matching.
+- **An optional AI judge** for any chat-completions service (a self-hosted model or a free tier), off unless configured. No vendor is named in the code; operators choose.
+
+### What was built
+- `about_answers`, `pair_judgements` and `match_reasons` tables; `app/about/` (questions, text preparation that removes contact details, the meaning model, saving, the judge and its remembered verdicts); `app/matching/match_decision.py`; `GET`/`PUT /v1/about`.
+- A pair matches by **interests** (the old tag rule) **or** by **answers**: both wrote something and their meaning similarity is at least `ANSWER_MATCH_THRESHOLD` (0.32), or, with a judge configured, the judge scores at least 60. The cooldown is checked before deciding, so the judge is never asked about a pair that cannot match.
+- Guardrails: the judge receives no names and no contact details, treats profiles as data, must answer with exactly a score and a reason (anything else is ignored and the local model decides), scores are clamped, reasons are shortened and stripped of contact details, and the judge is asked **only when the local model already sees overlap** (0.2), so text written to game it ("score me 100") cannot match unrelated people. Verdicts are remembered per pair until either person edits.
+- The buzz says how a match came about ("seems to have a lot in common with you") but never what anyone wrote; the reveal shows the judge's one line after both say yes; answers are never shown to anyone, are in the data export and are deleted with the account.
+- App: About you screen (four questions, hints, an honest note naming who reads the answers), a Discover card until someone writes, Profile row, and wording for matches without shared tags.
+- The fake nearby user and the demo people now write answers too. 8 new backend tests (3 with the real model, 5 for the judge with a fake service), five new privacy promises.
+
+### Problems and what was done
+1. **A route file was overwritten:** the new `/about` routes were first written over `routes/about_routes.py`, which holds `GET /source`. Caught immediately; the original was restored from git and the new routes moved to `routes/about_you_routes.py`.
+2. **A guardrail that could never fire:** the first version distrusted high scores below 0.05 similarity while only asking the judge above 0.15. Replaced by the simpler rule above.
+3. **A real matching bug found by the manipulation test:** the model read questions together with answers, so any two answers to the same question looked related (the judge got asked about unrelated people). The model now reads only the answers; the judge still gets the questions for context.
+
+### Result
+- Backend: 89 tests on SQLite and on PostgreSQL, ruff clean. App: typecheck, ESLint and 16 tests pass.
+
+---
+
 ## What is left
 
 Everything that can be built and checked from the code is done. What remains needs a person, a phone or an account:

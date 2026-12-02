@@ -20,6 +20,7 @@ It is a nudge to talk to a stranger on campus, not a dating app.
 
 - **Onboarding:** a welcome screen, sign up or log in, then pick interests from 20 tags with icons. You stay logged in after closing the app; logging out also invalidates the token on the server.
 - **Discover:** an animated radar while you are discoverable. A switch pauses discovery, which deletes your position on the server at once. Friendly location permission help, your current mode (campus or an event), your interests, and a short privacy explanation.
+- **About you, matched by meaning:** besides tags, people can answer a few questions in their own words ("What could you talk about for hours?"). A small language model running on the server, for free, compares what people *mean*, so "I build robots" matches "electronics tinkerer" with no shared keywords. An optional AI judge (any free or self-hosted chat-completions service) can refine matches and write one line on why two people might click, shown only after both say yes. Answers are never shown to anyone.
 - **The buzz:** when someone within 200 m with the app open shares at least one interest (Jaccard similarity at least 0.1), both phones vibrate and a sheet asks "Someone within 50 m shares 1 of your interests. Want to say hi?". Nothing identifying is shown. The same pair is buzzed at most once every 24 hours.
 - **Consent and reveal:** only if both say yes within 2 minutes does a celebration sheet show "You matched with Sam! You both like music" with a button straight to the chat. Any no, or no answer in time, reveals nothing.
 - **Conference mode (Events tab):** anyone can create an event (1 to 7 days) and gets a 6 character join code to share. While you are in an event you only match with fellow attendees, anywhere within about 500 m. Leaving, or the event ending, returns you to campus mode.
@@ -47,6 +48,7 @@ It is a nudge to talk to a stranger on campus, not a dating app.
   | `POST /events`, `POST /events/join`, `GET /events/current`, `POST /events/leave` | conference mode |
   | `GET /safety`, `POST /safety/block`, `POST /safety/report`, `DELETE /safety/blocks/{id}` | block, report, unblock |
   | `GET /preferences`, `PUT /preferences` | discovery distance and quiet hours |
+  | `GET /about`, `PUT /about` | questions answered in your own words, matched by meaning |
   | `POST /account/delete`, `GET /account/export`, `GET /source` | delete my account, download my data, source code |
   | `GET /travel/settings`, `PUT /travel/settings`, `POST /travel/city`, `GET /travel/friends-here` | travel mode |
 

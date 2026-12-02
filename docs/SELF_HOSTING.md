@@ -40,8 +40,19 @@ Set these on your host (Render: service, Environment). All are optional; the def
 | `CITY_PRESENCE_FRESH_HOURS` | 12 | How long a travel city is kept |
 | `LOGIN_TOKEN_LIFETIME_DAYS` | 60 | How long people stay logged in |
 | `SIGNUPS_PER_ADDRESS` | 20 per 15 min | Raise it for a conference where everyone shares one Wi-Fi address |
+| `ANSWER_MATCH_THRESHOLD` | 0.32 | How similar two people's writing must be (0 to 1) to match without an AI judge |
+| `LANGUAGE_MODEL_NAME` | sentence-transformers/all-MiniLM-L6-v2 | The free local model that reads answers (about 90 MB, downloaded on first use, about 250 MB of memory) |
+| `AI_JUDGE_BASE_URL`, `AI_JUDGE_API_KEY`, `AI_JUDGE_MODEL` | empty (off) | Optional AI judge: any service that speaks the chat-completions format, including free tiers and self-hosted models (for example Ollama). All three must be set |
+| `AI_JUDGE_NAME` | "an AI service" | The name people see on the About you screen, so they know who else reads their answers |
+| `AI_JUDGE_MATCH_SCORE` | 60 | The judge's score (0 to 100) needed for a match |
 | `SOURCE_CODE_URL` | this repository | **Required for forks under the AGPL:** the link to *your* source code, shown in the app's Profile tab and at `/v1/source` |
 | `WEB_CONCURRENCY` | 1 | More server processes on a bigger plan |
+
+## Matching by what people write
+
+Works out of the box and costs nothing: a small language model runs inside the server, turns each person's answers into numbers that capture their meaning, and matching compares those numbers. Answers never leave your server.
+
+Optionally, add an **AI judge** for sharper matches and a "why you might click" line. Set the three `AI_JUDGE_*` variables to any service that speaks the common chat-completions format: a model you host yourself (for example Ollama, fully private) or a provider's free tier. The judge only receives the answers of two nearby people, without names or contact details, and only when the local model already sees some overlap. **Before using a free tier, read the provider's terms:** some use what they receive to train their models. Tell your community, and set `AI_JUDGE_NAME` so the app names the provider honestly.
 
 ## 3. Publish the phone app under your own Expo account
 

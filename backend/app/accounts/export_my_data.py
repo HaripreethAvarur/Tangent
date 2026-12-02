@@ -2,6 +2,7 @@
 
 from sqlalchemy import select  # the SQL command we need
 
+from app.about.save_answers import read_answers  # what I wrote
 from app.consent.read_connected_matches import read_connected_matches  # my connections, as I already see them
 from app.database.connection import database_engine  # the shared database engine
 from app.database.tables.chat_message_table import chat_messages_table  # my messages
@@ -41,6 +42,7 @@ def export_my_data(user_id: int) -> dict:
         "event": {"name": event["name"], "join_code": event["join_code"]} if event else None,
         "travel": {**read_travel_settings(user_id), "reported_city": city},
         "matching_preferences": read_preferences(user_id),
+        "about_me_answers": read_answers(user_id),  # the meaning numbers are left out: they are only derived from these
         "people_i_blocked": [blocked["first_name"] for blocked in read_my_blocks(user_id)],
         "reports_i_made": my_reports,  # never who reported me
     }

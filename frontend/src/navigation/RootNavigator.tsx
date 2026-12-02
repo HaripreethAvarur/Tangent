@@ -16,6 +16,7 @@ import { SplashScreen } from "../screens/onboarding/SplashScreen";
 import { WelcomeScreen } from "../screens/onboarding/WelcomeScreen";
 import { ChatScreen } from "../screens/people/ChatScreen";
 import { ReportScreen } from "../screens/people/ReportScreen";
+import { AboutYouScreen } from "../screens/profile/AboutYouScreen";
 import { BlockedPeopleScreen } from "../screens/profile/BlockedPeopleScreen";
 import { MatchingPreferencesScreen } from "../screens/profile/MatchingPreferencesScreen";
 import { DeleteAccountScreen } from "../screens/profile/DeleteAccountScreen";
@@ -50,6 +51,7 @@ export function RootNavigator() {
             <MainStack.Screen name="Report" component={ReportScreen} options={{ presentation: "modal" }} />
             <MainStack.Screen name="BlockedPeople" component={BlockedPeopleScreen} options={{ presentation: "modal" }} />
             <MainStack.Screen name="MatchingPreferences" component={MatchingPreferencesScreen} options={{ presentation: "modal" }} />
+            <MainStack.Screen name="AboutYou" component={AboutYouScreen} options={{ presentation: "modal" }} />
           </MainStack.Navigator>
           <BuzzSheet />
           <RevealSheet />

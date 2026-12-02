@@ -26,8 +26,9 @@ export function RevealSheet() {
       <View style={styles.avatarRing}><Avatar name={newConnection.other_first_name} size={80} /></View>
       <Text style={styles.kicker}>{t("reveal.kicker")}</Text>
       <Text style={styles.title}>{t("reveal.title", { name: newConnection.other_first_name })}</Text>
-      <Text style={styles.body}>{t("reveal.bothLike")}</Text>
+      {newConnection.shared_tags.length > 0 && <Text style={styles.body}>{t("reveal.bothLike")}</Text>}
       <View style={styles.tags}>{newConnection.shared_tags.map((tag) => <Chip key={tag} tag={tag} small />)}</View>
+      {newConnection.why_you_might_click && <Text style={styles.why}>{t("reveal.why")}: {newConnection.why_you_might_click}</Text>}
       <Text style={styles.body}>{t("reveal.closeBy")}</Text>
       <Button title={t("reveal.sayHi")} icon="chatbubble-ellipses-outline" onPress={openChat} />
       <Button title={t("reveal.later")} variant="ghost" onPress={closeReveal} />
@@ -40,5 +41,6 @@ const styles = StyleSheet.create({
   kicker: { ...typography.tiny, color: colors.accent, textAlign: "center", letterSpacing: 2 },
   title: { ...typography.title, fontSize: 26, color: colors.text, textAlign: "center" },
   body: { ...typography.body, color: colors.textMuted, textAlign: "center" },
+  why: { ...typography.bodyStrong, color: colors.brandDeep, textAlign: "center" }, // the AI judge's line
   tags: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: spacing.sm },
 });

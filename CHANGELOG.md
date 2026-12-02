@@ -4,6 +4,17 @@ All notable changes to Tangent. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-01: matching by meaning
+
+### Added
+- **About you:** four questions answered in your own words (Profile, and a card on Discover until you write). Answers are never shown to anyone.
+- **Matching by meaning:** a free language model running on the server (all-MiniLM-L6-v2 through fastembed) compares what people mean, so a pair can match by their writing even with no interest tags in common. The buzz says "seems to have a lot in common with you".
+- **Optional AI judge:** any chat-completions service (free tier or self-hosted) refines matches and writes one line on why two people might click, revealed only after both say yes. Asked once per pair until someone edits, only when the local model already sees overlap, never with names or contact details; malformed replies are ignored and matching falls back to the local model.
+- Five new privacy promises with tests: nothing written is ever shown, contact details are removed first, the judge gets no names, manipulative text cannot force a match, answers are exportable and clearable.
+
+### Fixed
+- Found while testing: the language model first read the questions along with the answers, which made any two answers to the same question look similar. It now reads only the answers.
+
 ## [2.2.0] - 2026-12-01: safety and preferences
 
 ### Added
@@ -53,7 +64,8 @@ All notable changes to Tangent. The format follows [Keep a Changelog](https://ke
 - Chat between connected people.
 - Hosting on Render with PostgreSQL; the phone app through Expo Go; a background tidy-up that deletes positions after 2 minutes.
 
-[Unreleased]: https://github.com/HaripreethAvarur/Tangent/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/HaripreethAvarur/Tangent/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/HaripreethAvarur/Tangent/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/HaripreethAvarur/Tangent/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/HaripreethAvarur/Tangent/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/HaripreethAvarur/Tangent/compare/v1.0.0...v2.0.0

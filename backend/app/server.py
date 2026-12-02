@@ -6,6 +6,7 @@ from fastapi import FastAPI  # the web framework
 from app.cleanup.regular_cleanup import run_cleanup_in_background  # deletes old positions every 30 s
 from app.database.create_tables import create_all_tables  # makes missing tables
 from app.routes.about_routes import about_router  # GET /source
+from app.routes.about_you_routes import about_you_router  # GET and PUT /about
 from app.routes.account_routes import account_router  # delete my account, export my data
 from app.routes.chat_routes import chat_router  # GET and POST /chat/{match_id}/messages
 from app.routes.event_routes import event_router  # the /events endpoints (conference mode)
@@ -30,7 +31,8 @@ app = FastAPI(
 )
 
 ALL_ROUTERS = [health_router, about_router, signup_and_login_router, account_router, profile_router, location_router,
-               match_router, chat_router, friend_router, event_router, travel_router, updates_router, safety_router, preference_router]
+               match_router, chat_router, friend_router, event_router, travel_router, updates_router, safety_router,
+               preference_router, about_you_router]
 
 for router in ALL_ROUTERS:
     app.include_router(router, prefix="/v1")  # the stable, documented API: /v1/health, /v1/login, ...

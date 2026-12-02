@@ -18,7 +18,7 @@ export function ChatHeader({ firstName, details, onBack, onAskFriend }: Props) {
       <Avatar name={firstName} size={38} />
       <View style={styles.text}>
         <Text style={styles.name}>{firstName}</Text>
-        {details && <Text style={styles.tags} numberOfLines={1}>You both like {details.shared_tags.join(", ")}</Text>}
+        {details && <Text style={styles.tags} numberOfLines={1}>{details.why_you_might_click ?? (details.shared_tags.length ? `You both like ${details.shared_tags.join(", ")}` : "Matched by what you both wrote")}</Text>}
       </View>
       {details && <FriendButton status={details.friend_status} onAsk={onAskFriend} />}
       {details && <ChatSafetyMenu connectionId={details.id} firstName={firstName} />}

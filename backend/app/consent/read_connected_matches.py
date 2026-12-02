@@ -5,6 +5,7 @@ from sqlalchemy import and_, or_, select  # building blocks for the query
 from app.chat.last_messages import last_message_by_chat  # preview line for each chat
 from app.chat.read_marks import unread_counts  # unread badges
 from app.database.connection import database_engine  # the shared database engine
+from app.database.tables.match_reason_table import match_reasons_table  # the AI judge's line
 from app.database.tables.match_table import matches_table  # where matches live
 from app.database.tables.user_table import users_table  # where first names live
 from app.friends.friend_status import friend_status_with  # which friend button to show
@@ -21,8 +22,9 @@ def read_connected_matches(user_id: int) -> list[dict]:
         and_(matches_table.c.second_user_id == user_id, other_user.c.id == matches_table.c.first_user_id),
     )
     connected_query = (
-        select(matches_table.c.id, matches_table.c.shared_tags, other_user.c.first_name, other_user.c.id.label("other_id"))
-        .join(other_user, other_person_in_my_match)
+        select(matches_table.c.id, matches_table.c.shared_tags, other_user.c.first_name, other_user.c.id.label("other_id"),
+               match_reasons_table.c.reason)
+        .join(other_user, other_person_in_my_match).outerjoin(match_reasons_table, match_reasons_table.c.match_id == matches_table.c.id)
         .where(matches_table.c.status == CONNECTED)  # never reveal anything for pending, declined or expired
         .order_by(matches_table.c.id.desc())
     )
@@ -36,6 +38,6 @@ def read_connected_matches(user_id: int) -> list[dict]:
         {"id": match_row.id, "other_first_name": match_row.first_name,
          "shared_tags": split_interest_tags(match_row.shared_tags),
          "friend_status": friend_statuses[match_row.other_id], "last_message": last_messages.get(match_row.id),
-         "unread_count": unread[match_row.id]}
+         "unread_count": unread[match_row.id], "why_you_might_click": match_row.reason or None}
         for match_row in match_rows
     ]  # the other user's id is used above but never sent: first name and tags only

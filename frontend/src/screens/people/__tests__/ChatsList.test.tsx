@@ -6,7 +6,7 @@ import { ConnectedMatch } from "../../../server_calls/match_calls"; // the data 
 import { ChatsList } from "../ChatsList"; // the component under test
 
 function connection(id: number, name: string, lastMessage: ConnectedMatch["last_message"], unread = 0): ConnectedMatch {
-  return { id, other_first_name: name, shared_tags: ["music"], friend_status: "none", last_message: lastMessage, unread_count: unread };
+  return { id, other_first_name: name, shared_tags: ["music"], friend_status: "none", last_message: lastMessage, unread_count: unread, why_you_might_click: null };
 }
 
 const message = (id: number, text: string, mine: boolean) => ({ id, text, sent_by_me: mine, created_at: "2026-12-01T18:04:05Z" });

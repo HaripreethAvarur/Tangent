@@ -13,6 +13,7 @@ class PendingMatch(BaseModel):
     id: int  # needed to answer yes or no
     distance_bucket: str  # "within 50 m", "within 100 m" or "within 200 m"
     number_of_shared_tags: int  # how many, never which
+    matched_by: str  # "interests" (shared tags) or "answers" (what both wrote); never the content
 
 
 class PendingMatchListResponse(BaseModel):
@@ -36,6 +37,7 @@ class ConnectedMatch(BaseModel):
     friend_status: str  # none, request_sent, request_received or friends: decides the friend button
     last_message: ChatMessage | None  # newest chat message, for the preview line; None before anyone writes
     unread_count: int  # messages from them I have not opened yet, for the badge
+    why_you_might_click: str | None  # one line from the AI judge, when one was used; None otherwise
 
 
 class ConnectedMatchListResponse(BaseModel):
