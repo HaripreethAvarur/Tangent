@@ -11,6 +11,7 @@ export type MainStackParams = {
   DeleteAccount: undefined; // asks for email and password again
   Report: { connectionId: number; firstName: string }; // report and block
   BlockedPeople: undefined; // unblock
+  MatchingPreferences: undefined; // distance and quiet hours
 };
 
 export type TabParams = { Discover: undefined; Events: undefined; Travel: undefined; People: undefined; Profile: undefined };

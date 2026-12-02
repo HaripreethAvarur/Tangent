@@ -13,6 +13,7 @@ from app.database.tables import friendship_table  # noqa: F401
 from app.database.tables import latest_location_table  # noqa: F401
 from app.database.tables import login_token_table  # noqa: F401
 from app.database.tables import match_table  # noqa: F401
+from app.database.tables import matching_preference_table  # noqa: F401
 from app.database.tables import report_table  # noqa: F401
 from app.database.tables import travel_setting_table  # noqa: F401
 from app.database.tables import user_table  # noqa: F401

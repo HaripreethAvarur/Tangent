@@ -21,6 +21,7 @@ export const english = {
   "buzz.yes": "Yes, say hi",
   "buzz.notNow": "Not now",
   "buzz.gotIt": "Got it",
+  "buzz.announce": "Someone nearby shares your interests. Want to say hi?",
   "reveal.kicker": "IT'S A MATCH",
   "reveal.title": "You matched with {name}!",
   "reveal.bothLike": "You both like",

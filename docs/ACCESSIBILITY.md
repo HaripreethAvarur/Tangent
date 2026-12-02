@@ -6,7 +6,8 @@ Tangent is about meeting people in person, so it should work for everyone, inclu
 
 - **Screen readers (VoiceOver, TalkBack):** every button, list row, interest chip, tab, switch, back arrow and the send button announces what it is and its state ("Save, button, dimmed", "music, checkbox, checked", "Chats, tab, selected, 2 new"). Tappable people rows read the name and the last message.
 - **Screen titles** are marked as headings, so people can jump between them.
-- **The buzz is not only a vibration:** it always shows a sheet with text and two large buttons; haptics can be off.
+- **The buzz is not only a vibration:** it always shows a sheet with text and two large buttons, and screen readers announce it (and a new match) out loud; haptics can be off.
+- **Reduce motion is respected:** the Discover radar stays still when the phone's reduce motion setting is on.
 - **Touch targets** are at least 44 by 44 points; small icons have extra tap area.
 - **The keyboard never covers what you type:** forms scroll the focused field into view, and the chat bar moves with the keyboard.
 - **Colour is never the only signal:** errors also have an icon and text, and the friend state is written out.
@@ -16,8 +17,6 @@ Tangent is about meeting people in person, so it should work for everyone, inclu
 
 - Large text (Dynamic Type) is not tested at the largest sizes; some rows may need to wrap.
 - Contrast of the faint grey hint text has not been measured against WCAG AA.
-- The radar animation does not yet respect the "reduce motion" setting.
-- Screen reader announcements for a new buzz and a new reveal (an accessibility announcement, not just the sheet).
 
 ## How to test
 

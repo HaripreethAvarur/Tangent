@@ -10,12 +10,13 @@ Tangent's whole point is meeting people nearby, so it handles sensitive data: wh
 | First name | Shown after a mutual yes | Until you delete your account | You, and people who both said yes with you |
 | Password | Logging in | Stored only as a salted PBKDF2 hash (200,000 rounds) | Nobody, not even the server operator, can read it |
 | Interest tags | Matching | Until you change them | You. Others see only shared tags, and only after a mutual yes |
-| Latest GPS position | Finding people within 200 m | At most 2 minutes; deleted at once when you pause discovery | Nobody. Others only ever see "within 50 m", "within 100 m", "within 200 m" or "within 500 m" |
+| Latest GPS position | Finding people within 200 m | At most 2 minutes; deleted at once when you pause discovery | Nobody. Others only ever see "within 50 m", "within 100 m", "within 200 m", "within 500 m" or "within 1 km" |
 | Matches | Consent | Until you delete your account | The two people in it; before a mutual yes, only a distance label and a count of shared tags |
 | Chat messages | Talking after a mutual yes | Until you delete your account | Only the two people in the chat |
 | Friendships | Travel mode | Until either person removes it or deletes their account | The two friends |
 | Travel city | Travel mode | Only while a travel switch is on; at most 12 hours without an update | Friends who are travelling to the same city |
 | Event membership | Conference mode | Until you leave or the event ends | Nobody sees who is in an event, only how many |
+| Matching preferences | Your distance and quiet hours | Until you change them or delete your account | Only you |
 | Login tokens | Staying logged in | 60 days, or until you log out | Nobody; the phone keeps its own in encrypted storage |
 | Blocks | Keeping someone away from you | Until you unblock or either account is deleted | Only you see who you blocked; the blocked person is never told |
 | Reports | Safety review by the maintainers | Kept for safety; when an account is deleted, its id is removed from the report | The maintainers only |

@@ -1,6 +1,6 @@
 """POST /location reports the phone's GPS position and runs matching; DELETE /location pauses discovery."""
 
-from fastapi import APIRouter, Depends  # route group and dependencies
+from fastapi import APIRouter, BackgroundTasks, Depends  # route group, work after the answer, dependencies
 
 from app.locations.delete_old_locations import delete_old_locations  # forget positions older than 2 minutes
 from app.locations.forget_my_location import forget_my_location  # forget my position right now
@@ -17,7 +17,7 @@ location_router = APIRouter()  # holds the location route
 
 @location_router.post("/location")
 def receive_location(
-    location_request: LocationRequest, user_id: int = Depends(current_user_id)
+    location_request: LocationRequest, background_tasks: BackgroundTasks, user_id: int = Depends(current_user_id)
 ) -> LocationSavedResponse:
     """Store the position, clean up old ones, then look for matches. Invalid bodies were already rejected."""
     save_latest_location(  # hand the checked values to the feature function
@@ -26,9 +26,8 @@ def receive_location(
         longitude=location_request.longitude,
     )
     delete_old_locations()  # the server keeps GPS data for at most 2 minutes
-    create_matches(user_id, location_request.latitude, location_request.longitude)  # may create matches
+    background_tasks.add_task(create_matches, user_id, location_request.latitude, location_request.longitude)  # runs after the answer
     return LocationSavedResponse(saved=True)  # tells the phone the send worked
-    # v2: run matching in the background so the phone gets its answer sooner.
 
 
 @location_router.delete("/location")

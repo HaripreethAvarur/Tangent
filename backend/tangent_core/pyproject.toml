@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tangent-core"
-version = "0.1.0"
+version = "0.2.0"
 description = "Dependency-free building blocks for privacy-respecting proximity apps: distance labels, prefilter boxes, interest overlap and a mutual-consent state machine."
 readme = "README.md"
 requires-python = ">=3.10"
