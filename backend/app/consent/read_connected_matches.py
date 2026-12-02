@@ -8,6 +8,7 @@ from app.database.connection import database_engine  # the shared database engin
 from app.database.tables.match_table import matches_table  # where matches live
 from app.database.tables.user_table import users_table  # where first names live
 from app.friends.friend_status import friend_status_with  # which friend button to show
+from app.safety.blocks import blocked_user_ids  # blocked connections are hidden
 from app.profile.read_profile import split_interest_tags  # "music,chess" to ["music", "chess"]
 from tangent_core.match_status import CONNECTED  # state name
 
@@ -26,7 +27,8 @@ def read_connected_matches(user_id: int) -> list[dict]:
         .order_by(matches_table.c.id.desc())
     )
     with database_engine.connect() as connection:  # read only
-        match_rows = list(connection.execute(connected_query))
+        blocked = blocked_user_ids(connection, user_id)
+        match_rows = [row for row in connection.execute(connected_query) if row.other_id not in blocked]  # hidden after a block
         friend_statuses = friend_status_with(connection, user_id, [row.other_id for row in match_rows])
         last_messages = last_message_by_chat(connection, user_id, [row.id for row in match_rows])
         unread = unread_counts(connection, user_id, [row.id for row in match_rows])

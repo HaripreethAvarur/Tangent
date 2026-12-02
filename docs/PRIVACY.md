@@ -17,6 +17,8 @@ Tangent's whole point is meeting people nearby, so it handles sensitive data: wh
 | Travel city | Travel mode | Only while a travel switch is on; at most 12 hours without an update | Friends who are travelling to the same city |
 | Event membership | Conference mode | Until you leave or the event ends | Nobody sees who is in an event, only how many |
 | Login tokens | Staying logged in | 60 days, or until you log out | Nobody; the phone keeps its own in encrypted storage |
+| Blocks | Keeping someone away from you | Until you unblock or either account is deleted | Only you see who you blocked; the blocked person is never told |
+| Reports | Safety review by the maintainers | Kept for safety; when an account is deleted, its id is removed from the report | The maintainers only |
 
 ## Promises and the tests that enforce them
 
@@ -44,6 +46,12 @@ Tangent's whole point is meeting people nearby, so it handles sensitive data: wh
 - Switching off, or 12 hours, forgets the city: `tests/test_travel.py::test_turning_off_and_time_forget_the_city`
 - A declined friend request is never announced: `tests/test_friends.py::test_asking_back_accepts_and_decline_stays_quiet`
 
+**Blocking and reporting keep people away from you**
+- A block hides the connection, chat and friendship for both, and the pair never matches again: `tests/test_block_and_report.py::test_a_block_hides_everything_for_both_and_stops_future_matches`
+- Nobody is told who blocked them, and only the blocker can undo it: `tests/test_block_and_report.py::test_unblocking_brings_the_connection_back`
+- A report is saved for review and blocks at once: `tests/test_block_and_report.py::test_a_report_is_saved_and_blocks`
+- Reports survive account deletion without the deleted person's id: `tests/test_block_and_report.py::test_reports_survive_account_deletion_without_the_deleted_person`
+
 **Accounts are protected and under your control**
 - Passwords are never stored: `tests/test_password_hashing.py::test_hash_never_contains_the_password`
 - Every private endpoint needs a login: `tests/test_missing_token.py::test_missing_token_is_rejected`
@@ -66,8 +74,8 @@ Tangent's whole point is meeting people nearby, so it handles sensitive data: wh
 **What it does not protect against yet** (each is on the roadmap)
 - *The server operator* can see raw GPS for up to 2 minutes. Version 2 of the roadmap sends H3 hexagon cells instead, so the server never sees exact positions.
 - *Two people comparing notes* ("did you get a buzz at 3:05 at the library?") can sometimes work out who was nearby. This is inherent to proximity apps; keeping the app closed in sensitive places is the only full protection.
-- *Fake accounts:* any email can sign up. A U-M email check (roadmap version 3) and block and report are planned.
-- *Harassment inside a chat:* block and report are planned; today you can leave a chat unanswered and delete your account.
+- *Fake accounts:* any email can sign up. Rate limits slow mass sign ups and reports reach the maintainers; a U-M email check is on the roadmap (version 3).
+- *Harassment inside a chat* is handled after the fact: block and report end all contact at once, but a first unpleasant message cannot be prevented.
 - *A compromised server:* data is not end-to-end encrypted. Chats are short-lived conversations between people who just met; end-to-end encryption is a possible future contribution.
 
 ## Reporting a privacy problem

@@ -8,9 +8,11 @@ from app.database.tables.chat_message_table import chat_messages_table  # my mes
 from app.database.tables.city_presence_table import city_presences_table  # my travel city
 from app.database.tables.latest_location_table import latest_locations_table  # my last position
 from app.database.tables.login_token_table import login_tokens_table  # my logins
+from app.database.tables.report_table import reports_table  # reports I made
 from app.events.create_and_join_event import read_my_event  # my event
 from app.friends.read_friends import read_friends  # my friends
 from app.profile.read_profile import read_profile  # name, email, interests
+from app.safety.blocks import read_my_blocks  # people I blocked
 from app.travel.travel_settings import read_travel_settings  # my travel switches
 
 
@@ -21,6 +23,8 @@ def export_my_data(user_id: int) -> dict:
         my_logins = select(login_tokens_table.c.created_at).where(login_tokens_table.c.user_id == user_id)
         login_times = [row.created_at.isoformat() for row in connection.execute(my_logins)]
         position = connection.execute(select(latest_locations_table).where(latest_locations_table.c.user_id == user_id)).first()
+        my_reports = [{"reason": row.reason, "details": row.details, "made_at": row.created_at.isoformat()} for row in connection.execute(
+            select(reports_table).where(reports_table.c.reporter_user_id == user_id))]
         city = connection.execute(select(city_presences_table.c.city_label).where(city_presences_table.c.user_id == user_id)).scalar()
         my_messages = [{"chat": row.match_id, "text": row.text, "sent_at": row.created_at.isoformat()} for row in connection.execute(
             select(chat_messages_table).where(chat_messages_table.c.sender_user_id == user_id).order_by(chat_messages_table.c.id))]
@@ -35,4 +39,6 @@ def export_my_data(user_id: int) -> dict:
         "friends": [friend["first_name"] for friend in read_friends(user_id)],
         "event": {"name": event["name"], "join_code": event["join_code"]} if event else None,
         "travel": {**read_travel_settings(user_id), "reported_city": city},
+        "people_i_blocked": [blocked["first_name"] for blocked in read_my_blocks(user_id)],
+        "reports_i_made": my_reports,  # never who reported me
     }
