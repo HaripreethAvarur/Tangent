@@ -1,6 +1,6 @@
 // The one place that talks to the backend. Every other server_calls file goes through callServer.
 
-import { SERVER_ADDRESS } from "../settings/server_address"; // base URL of the backend
+import { API_PREFIX, SERVER_ADDRESS } from "../settings/server_address"; // base URL of the backend and API version
 
 // What gets thrown when a call fails. status 0 means the server could not be reached at all.
 export type ServerProblem = { status: number; message: string };
@@ -24,7 +24,7 @@ export async function callServer<ResponseBody>(
   if (loginToken) headers.Authorization = `Bearer ${loginToken}`; // proves who we are
   let response: Response;
   try {
-    response = await fetch(`${SERVER_ADDRESS}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    response = await fetch(`${SERVER_ADDRESS}${API_PREFIX}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
   } catch {
     const problem: ServerProblem = { status: 0, message: `Cannot reach the server at ${SERVER_ADDRESS}` };
     throw problem; // no internet, wrong address, or the server is down

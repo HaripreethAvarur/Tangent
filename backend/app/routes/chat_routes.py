@@ -5,6 +5,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query  # route group, dep
 from app.chat.read_messages import read_messages  # newer than after_id
 from app.chat.send_message import send_message  # store one message
 from app.login.current_user import current_user_id  # refuses requests without a valid token
+from app.safety.rate_limit import require_allowance  # stops message flooding
+from app.settings import CHAT_MESSAGES_PER_MINUTE  # 30
 from app.request_and_response_shapes.chat_shapes import ChatMessage, ChatMessageListResponse, SendMessageRequest
 
 chat_router = APIRouter()  # holds the chat routes
@@ -31,7 +33,8 @@ def get_messages(match_id: int, after_id: int = Query(default=0, ge=0),
 @chat_router.post("/chat/{match_id}/messages")
 def post_message(match_id: int, message_request: SendMessageRequest,
                  user_id: int = Depends(current_user_id)) -> ChatMessage:
-    """Send one message and get it back with its id and time."""
+    """Send one message and get it back with its id and time. At most 30 per minute per person."""
+    require_allowance(f"chat:{user_id}", CHAT_MESSAGES_PER_MINUTE, 60)
     try:
         return ChatMessage(**send_message(user_id, match_id, message_request.text))
     except (LookupError, PermissionError) as reason:
