@@ -1,5 +1,6 @@
-"""Reads every environment variable the backend uses, in one place.
-Other files import these names instead of reading os.environ themselves."""
+"""Reads every environment variable the backend uses, in one place. Other files import these names.
+Every number a community might want to change (a campus, a conference, a city) can be set without touching code;
+see docs/SELF_HOSTING.md. The defaults are the ones the project is tested with."""
 
 import os  # gives access to environment variables
 
@@ -12,19 +13,31 @@ def fix_postgres_address(database_address: str) -> str:
     return database_address  # SQLite and already-correct addresses are left alone
 
 
+def number_setting(name: str, default: float) -> float:
+    """A number from the environment, or the default when it is not set."""
+    return float(os.environ.get(name, default))
+
+
+# Server and database.
 SERVER_HOST: str = "0.0.0.0"  # listen on every network card so a phone on the same Wi-Fi can reach us
 SERVER_PORT: int = int(os.environ.get("PORT", "8000"))  # hosts like Render set PORT; locally we use 8000
 SERVER_WORKERS: int = int(os.environ.get("WEB_CONCURRENCY", "1"))  # parallel server processes; raise on bigger plans
+DATABASE_URL: str = fix_postgres_address(os.environ.get("DATABASE_URL", "sqlite:///./tangent.db"))  # SQLite unless set
+INTEREST_TAGS_FILE: str | None = os.environ.get("INTEREST_TAGS_FILE")  # one tag per line; unset means the built-in list
 
-# SQLite file unless the host gives us a PostgreSQL address.
-DATABASE_URL: str = fix_postgres_address(os.environ.get("DATABASE_URL", "sqlite:///./tangent.db"))
-# v2: load backend/.env automatically (python-dotenv); for now export variables in the shell.
+# Matching rules.
+NEARBY_RADIUS_METERS: float = number_setting("NEARBY_RADIUS_METERS", 200)  # campus mode: further apart never match
+EVENT_RADIUS_METERS: float = number_setting("EVENT_RADIUS_METERS", 500)  # inside an event, anyone at the venue
+MINIMUM_JACCARD_SIMILARITY: float = number_setting("MINIMUM_JACCARD_SIMILARITY", 0.1)  # shared tags / all tags
+LOCATION_FRESH_SECONDS: int = int(number_setting("LOCATION_FRESH_SECONDS", 120))  # older positions are ignored and deleted
+PAIR_COOLDOWN_HOURS: int = int(number_setting("PAIR_COOLDOWN_HOURS", 24))  # the same two people at most once in this time
+PENDING_MATCH_EXPIRES_SECONDS: int = int(number_setting("PENDING_MATCH_EXPIRES_SECONDS", 120))  # unanswered buzz disappears
+EVENT_MAX_DAYS: int = int(number_setting("EVENT_MAX_DAYS", 7))  # longest an event can run
+CITY_PRESENCE_FRESH_HOURS: int = int(number_setting("CITY_PRESENCE_FRESH_HOURS", 12))  # travel city forgotten after this
 
-# Matching rules. Every number the matching uses lives here so it is easy to find and change.
-NEARBY_RADIUS_METERS: float = 200  # people further apart than this never match (campus mode)
-EVENT_RADIUS_METERS: float = 500  # inside an event, anyone at the venue can match
-EVENT_MAX_DAYS: int = 7  # longest an event can run
-CITY_PRESENCE_FRESH_HOURS: int = 12  # a reported city is forgotten after this without an update
+# Housekeeping and sessions.
+CLEANUP_EVERY_SECONDS: int = 30  # background tidy-up: old positions, old matches, ended events, old cities
+LOGIN_TOKEN_LIFETIME_DAYS: int = int(number_setting("LOGIN_TOKEN_LIFETIME_DAYS", 60))  # then log in again
 
 # Chat rules.
 MAX_CHAT_MESSAGE_CHARACTERS: int = 500  # longer messages are rejected
@@ -35,14 +48,9 @@ RATE_LIMITS_ENABLED: bool = os.environ.get("RATE_LIMITS_ENABLED", "true") == "tr
 RATE_LIMIT_WINDOW_SECONDS: int = 15 * 60  # attempts are counted over the last 15 minutes
 LOGIN_ATTEMPTS_PER_EMAIL: int = 10  # wrong or right, per email and internet address, per window
 LOGIN_ATTEMPTS_PER_ADDRESS: int = 50  # from one internet address across all emails, per window
-SIGNUPS_PER_ADDRESS: int = 20  # new accounts from one internet address per window
+SIGNUPS_PER_ADDRESS: int = int(number_setting("SIGNUPS_PER_ADDRESS", 20))  # raise for a conference on shared Wi-Fi
 CHAT_MESSAGES_PER_MINUTE: int = 30  # per person, stops message flooding
 
-# Open source: the AGPL asks that people using a hosted copy can get its source code.
+# Open source: the AGPL asks that people using a hosted copy can get its exact source code.
 SOURCE_CODE_URL: str = os.environ.get("SOURCE_CODE_URL", "https://github.com/HaripreethAvarur/Tangent")  # forks point to their own
-LOCATION_FRESH_SECONDS: int = 120  # a position older than this is ignored and then deleted
-MINIMUM_JACCARD_SIMILARITY: float = 0.1  # shared tags divided by all tags of both people
-PAIR_COOLDOWN_HOURS: int = 24  # the same two people are matched at most once in this time
-PENDING_MATCH_EXPIRES_SECONDS: int = 120  # a buzz nobody answered stops showing after this
-CLEANUP_EVERY_SECONDS: int = 30  # background tidy-up: delete old positions, expire old matches
-LOGIN_TOKEN_LIFETIME_DAYS: int = 60  # after this a phone has to log in again
+RUNNING_VERSION: str = os.environ.get("RENDER_GIT_COMMIT") or os.environ.get("SOURCE_CODE_VERSION", "unknown")  # the exact commit

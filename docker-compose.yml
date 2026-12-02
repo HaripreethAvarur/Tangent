@@ -1,0 +1,30 @@
+# One command for a full local backend on PostgreSQL, the same database as production:
+#   docker compose up --build
+# Then open http://localhost:8000/docs. Data is kept in the "database" volume between runs.
+services:
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: tangent
+      POSTGRES_PASSWORD: tangent-local-only  # local development only; never use this password anywhere else
+      POSTGRES_DB: tangent
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tangent"]
+      interval: 2s
+      retries: 30
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://tangent:tangent-local-only@database:5432/tangent
+      SOURCE_CODE_VERSION: local
+    ports:
+      - "8000:8000"
+    depends_on:
+      database:
+        condition: service_healthy
+
+volumes:
+  database:
