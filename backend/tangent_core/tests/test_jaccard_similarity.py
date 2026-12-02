@@ -1,6 +1,6 @@
 """Checks the Jaccard similarity of two tag sets."""
 
-from app.matching.jaccard_similarity import jaccard_similarity  # the function under test
+from tangent_core.jaccard_similarity import jaccard_similarity  # the function under test
 
 
 def test_identical_tags_score_one() -> None:

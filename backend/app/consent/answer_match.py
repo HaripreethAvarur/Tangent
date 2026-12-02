@@ -3,9 +3,9 @@
 from sqlalchemy import select, update  # the SQL commands we need
 
 from app.consent.expire_old_matches import expire_old_matches  # too-late answers must not count
-from app.consent.match_status import PENDING, WAITING, status_after_answers  # the state machine
 from app.database.connection import database_engine  # the shared database engine
 from app.database.tables.match_table import matches_table  # where matches live
+from tangent_core.match_status import PENDING, WAITING, status_after_answers  # the state machine
 
 
 def answer_match(user_id: int, match_id: int, answer: str) -> str:

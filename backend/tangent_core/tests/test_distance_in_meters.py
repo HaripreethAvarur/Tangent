@@ -1,7 +1,7 @@
 """Checks the haversine distance and the rough distance labels."""
 
-from app.proximity.distance_bucket import distance_bucket  # meters to a label
-from app.proximity.distance_in_meters import distance_in_meters  # the function under test
+from tangent_core.distance_bucket import distance_bucket  # meters to a label
+from tangent_core.distance_in_meters import distance_in_meters  # the function under test
 
 
 def test_same_point_is_zero_meters() -> None:

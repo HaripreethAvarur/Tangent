@@ -31,7 +31,7 @@ Tangent's whole point is meeting people nearby, so it handles sensitive data: wh
 - Positions are deleted after 2 minutes, even when no phone is sending: `tests/test_regular_cleanup.py::test_cleanup_removes_old_positions_and_expires_old_matches`
 - An old position is never matched: `tests/test_old_location_cleanup.py::test_stale_location_is_ignored_and_deleted`
 - Pausing discovery deletes the position at once: `tests/test_scalability_and_sessions.py::test_paused_discovery_means_no_match`
-- Only rough distance labels exist: `tests/test_distance_in_meters.py::test_distance_buckets`
+- Only rough distance labels exist: `tangent_core/tests/test_distance_in_meters.py::test_distance_buckets`
 - Event attendees and campus users never mix: `tests/test_events.py::test_attendees_match_across_the_venue_but_not_with_outsiders`
 
 **Chats are private to the two people**

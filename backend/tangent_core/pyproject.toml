@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tangent-core"
+version = "0.1.0"
+description = "Dependency-free building blocks for privacy-respecting proximity apps: distance labels, prefilter boxes, interest overlap and a mutual-consent state machine."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "AGPL-3.0-only"
+authors = [{ name = "Tangent contributors" }]
+keywords = ["proximity", "privacy", "consent", "matching", "haversine", "jaccard"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+Homepage = "https://github.com/HaripreethAvarur/Tangent"
+Source = "https://github.com/HaripreethAvarur/Tangent/tree/main/backend/tangent_core"
+
+[tool.setuptools.packages.find]
+where = ["src"]

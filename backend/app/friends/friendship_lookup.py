@@ -2,9 +2,9 @@
 
 from sqlalchemy import Connection, Row, and_, or_, select  # an open connection, a result row, query building blocks
 
-from app.consent.match_status import CONNECTED  # state name
 from app.database.tables.friendship_table import friendships_table  # friend requests
 from app.database.tables.match_table import matches_table  # connections
+from tangent_core.match_status import CONNECTED  # state name
 
 REQUESTED, ACCEPTED, DECLINED = "requested", "accepted", "declined"  # friendship states
 

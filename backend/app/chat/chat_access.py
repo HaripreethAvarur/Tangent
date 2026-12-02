@@ -2,8 +2,8 @@
 
 from sqlalchemy import Connection, select  # an open connection and the SELECT command
 
-from app.consent.match_status import CONNECTED  # state name
 from app.database.tables.match_table import matches_table  # where matches live
+from tangent_core.match_status import CONNECTED  # state name
 
 
 def check_chat_access(connection: Connection, user_id: int, match_id: int) -> None:

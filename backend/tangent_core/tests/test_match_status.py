@@ -1,6 +1,6 @@
 """Checks the match state machine: which answers lead to which state, and which moves are allowed."""
 
-from app.consent.match_status import (  # the state machine under test
+from tangent_core.match_status import (  # the state machine under test
     CONNECTED, DECLINED, EXPIRED, NO, PENDING, WAITING, YES, can_move, status_after_answers,
 )
 
