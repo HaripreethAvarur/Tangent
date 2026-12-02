@@ -38,8 +38,8 @@ def main() -> int:
         client.post("/location", headers=hari, json={"latitude": OCEAN_LATITUDE, "longitude": OCEAN_LONGITUDE})
         client.post("/location", headers=sam, json={"latitude": OCEAN_LATITUDE + THIRTY_METERS_NORTH, "longitude": OCEAN_LONGITUDE})
         buzz = client.get("/matches/pending", headers=sam).json()["pending_matches"]
-        results.append(check("buzz within 50 m, nothing identifying", len(buzz) == 1
-                             and buzz[0] == {"id": buzz[0]["id"], "distance_bucket": "within 50 m", "number_of_shared_tags": 1}, buzz))
+        expected_buzz = {"distance_bucket": "within 50 m", "number_of_shared_tags": 1, "matched_by": "interests"}
+        results.append(check("buzz within 50 m, nothing identifying", len(buzz) == 1 and buzz[0] == {"id": buzz[0]["id"], **expected_buzz}, buzz))
         if not buzz:
             return 1  # nothing else can be checked without a match
         match_id = buzz[0]["id"]

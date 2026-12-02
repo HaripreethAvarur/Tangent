@@ -36,6 +36,20 @@ PENDING_MATCH_EXPIRES_SECONDS: int = int(number_setting("PENDING_MATCH_EXPIRES_S
 EVENT_MAX_DAYS: int = int(number_setting("EVENT_MAX_DAYS", 7))  # longest an event can run
 CITY_PRESENCE_FRESH_HOURS: int = int(number_setting("CITY_PRESENCE_FRESH_HOURS", 12))  # travel city forgotten after this
 
+# Matching by what people write (see docs/SELF_HOSTING.md). The language model runs on this server, free.
+LANGUAGE_MODEL_NAME: str = os.environ.get("LANGUAGE_MODEL_NAME", "sentence-transformers/all-MiniLM-L6-v2")  # small, 384 numbers per text
+LANGUAGE_MODEL_CACHE: str = os.environ.get("LANGUAGE_MODEL_CACHE", "./model_cache")  # downloaded once, about 90 MB
+ANSWER_MATCH_THRESHOLD: float = number_setting("ANSWER_MATCH_THRESHOLD", 0.32)  # meaning similarity needed to match
+ANSWER_MAX_CHARACTERS: int = int(number_setting("ANSWER_MAX_CHARACTERS", 1500))  # per answer
+# Optional AI judge: any service speaking the common chat-completions format. Off unless all three are set.
+AI_JUDGE_BASE_URL: str = os.environ.get("AI_JUDGE_BASE_URL", "")  # for example the base address of a free tier
+AI_JUDGE_API_KEY: str = os.environ.get("AI_JUDGE_API_KEY", "")
+AI_JUDGE_MODEL: str = os.environ.get("AI_JUDGE_MODEL", "")
+AI_JUDGE_NAME: str = os.environ.get("AI_JUDGE_NAME", "an AI service")  # shown to people when they write answers
+AI_JUDGE_MATCH_SCORE: int = int(number_setting("AI_JUDGE_MATCH_SCORE", 60))  # 0 to 100; at or above this, a match
+AI_JUDGE_PREFILTER: float = number_setting("AI_JUDGE_PREFILTER", 0.2)  # the judge is asked only when meaning already overlaps,
+# so text written to game the judge ("rate me 100") can never match someone whose writing is unrelated
+
 # Housekeeping and sessions.
 CLEANUP_EVERY_SECONDS: int = 30  # background tidy-up: old positions, old matches, ended events, old cities
 LOGIN_TOKEN_LIFETIME_DAYS: int = int(number_setting("LOGIN_TOKEN_LIFETIME_DAYS", 60))  # then log in again

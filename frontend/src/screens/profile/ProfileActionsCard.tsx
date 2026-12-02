@@ -28,6 +28,7 @@ export function ProfileActionsCard() {
 
   return (
     <Card style={styles.card}>
+      <ListRow name="About you" subtitle="Answer in your own words for better matches" onPress={() => navigation.navigate("AboutYou")} />
       <ListRow name="Matching preferences" subtitle="Discovery distance and quiet hours" onPress={() => navigation.navigate("MatchingPreferences")} />
       <ListRow name="Download my data" subtitle="Everything the server keeps about you, as a file" onPress={downloadMyData} />
       <ListRow name="Blocked people" subtitle="See and unblock the people you blocked" onPress={() => navigation.navigate("BlockedPeople")} />

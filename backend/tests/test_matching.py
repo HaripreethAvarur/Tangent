@@ -22,7 +22,7 @@ def test_pending_match_never_reveals_who_it_is() -> None:
     send_location(alex, 31.0, 31.0)
     send_location(blake, 31.0001, 31.0)
     match = pending_matches(blake)[0]
-    assert set(match.keys()) == {"id", "distance_bucket", "number_of_shared_tags"}  # nothing else
+    assert set(match.keys()) == {"id", "distance_bucket", "number_of_shared_tags", "matched_by"}  # nothing else
     assert "Alexandra" not in str(match) and "music" not in str(match) and "@" not in str(match)
 
 

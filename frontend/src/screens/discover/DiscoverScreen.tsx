@@ -11,6 +11,7 @@ import { Screen } from "../../components/ui/Screen"; // frame
 import { useAuth } from "../../context/AuthContext"; // my name and interests
 import { useUpdates } from "../../context/UpdatesContext"; // event name
 import { colors, radius, spacing, typography } from "../../theme/theme"; // design system
+import { AboutYouPrompt } from "./AboutYouPrompt"; // invite to write, until they do
 import { DiscoveryCard } from "./DiscoveryCard"; // the radar card
 
 const PRIVACY_POINTS = [ // what is and is not shared, in plain words
@@ -27,6 +28,7 @@ export function DiscoverScreen() {
   return (
     <Screen title={`Hi ${profile?.first_name ?? "there"}`} subtitle={eventName ? `At ${eventName}` : "Campus mode"}>
       <DiscoveryCard />
+      <AboutYouPrompt />
       <Pressable onPress={() => navigation.navigate("Events")}>
         <Card style={styles.modeCard}>
           <View style={styles.modeIcon}><Ionicons name={eventName ? "ticket" : "school-outline"} size={22} color={colors.brand} /></View>

@@ -20,7 +20,7 @@ def test_two_people_meet_and_chat() -> None:
     test_client.post("/location", headers=sam, json={"latitude": 60.00027, "longitude": 60.0})
 
     hari_buzz = test_client.get("/matches/pending", headers=hari).json()["pending_matches"]
-    assert hari_buzz == [{"id": hari_buzz[0]["id"], "distance_bucket": "within 50 m", "number_of_shared_tags": 1}]
+    assert hari_buzz == [{"id": hari_buzz[0]["id"], "distance_bucket": "within 50 m", "number_of_shared_tags": 1, "matched_by": "interests"}]
     match_id = hari_buzz[0]["id"]  # both phones buzz for the same match
 
     for person in (hari, sam):  # step 4: both tap yes

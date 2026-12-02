@@ -23,3 +23,6 @@ web-build/
 # Editors and OS
 .vscode/
 .DS_Store
+
+# Downloaded language model (about 90 MB), fetched on first use
+model_cache/

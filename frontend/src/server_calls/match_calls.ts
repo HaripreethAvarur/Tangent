@@ -4,7 +4,7 @@ import { callServer } from "./call_server"; // shared request helper
 import { ChatMessage } from "./chat_calls"; // the preview message shape
 
 // Everything the server reveals before both people said yes. No name, no email, no tags.
-export type PendingMatch = { id: number; distance_bucket: string; number_of_shared_tags: number };
+export type PendingMatch = { id: number; distance_bucket: string; number_of_shared_tags: number; matched_by: "interests" | "answers" };
 
 // Revealed only after both people said yes.
 export type ConnectedMatch = {
@@ -14,6 +14,7 @@ export type ConnectedMatch = {
   friend_status: "none" | "request_sent" | "request_received" | "friends"; // decides the friend button
   last_message: ChatMessage | null; // preview line in the chats list
   unread_count: number; // badge
+  why_you_might_click: string | null; // one line from the AI judge, when one was used
 };
 
 export async function getPendingMatches(loginToken: string): Promise<PendingMatch[]> {

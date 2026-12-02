@@ -16,6 +16,9 @@ Tangent's whole point is meeting people nearby, so it handles sensitive data: wh
 | Friendships | Travel mode | Until either person removes it or deletes their account | The two friends |
 | Travel city | Travel mode | Only while a travel switch is on; at most 12 hours without an update | Friends who are travelling to the same city |
 | Event membership | Conference mode | Until you leave or the event ends | Nobody sees who is in an event, only how many |
+| "About you" answers | Matching by meaning instead of keywords | Until you change or clear them, or delete your account | Nobody. Never shown to anyone, not even after a match. Read by the language model on the server, and by the optional AI judge if the operator configured one (the app names it on the About you screen). Contact details are removed first |
+| Meaning fingerprint | Comparing answers quickly | Replaced whenever you edit your answers | Nobody; 384 numbers worked out from your answers on the server |
+| AI judge verdicts | Asking the judge once per pair | Replaced when either person edits; deleted with either account | The one-line reason is shown to the two people only after both said yes |
 | Matching preferences | Your distance and quiet hours | Until you change them or delete your account | Only you |
 | Login tokens | Staying logged in | 60 days, or until you log out | Nobody; the phone keeps its own in encrypted storage |
 | Blocks | Keeping someone away from you | Until you unblock or either account is deleted | Only you see who you blocked; the blocked person is never told |
@@ -29,6 +32,13 @@ Tangent's whole point is meeting people nearby, so it handles sensitive data: wh
 - Any no reveals nothing: `tests/test_consent.py::test_any_no_declines_and_reveals_nothing`
 - A late yes cannot reveal an expired match: `tests/test_match_expiry.py::test_match_expires_after_120_seconds`
 - Nobody outside a match can answer it or see it: `tests/test_consent.py::test_cannot_answer_or_see_someone_elses_match`
+
+**What you write stays private**
+- A buzz never carries anything you wrote, and nor does a match after both say yes: `tests/test_about_you_matching.py::test_people_who_write_about_similar_things_match_without_shared_tags`
+- Contact details are removed before your writing reaches the language model or a judge: `tests/test_ai_judge.py::test_contact_details_never_reach_the_language_model_or_judge`
+- The judge gets no names, and its reason is revealed only after both say yes: `tests/test_ai_judge.py::test_the_judge_decides_and_its_reason_is_revealed_only_after_both_say_yes`
+- Writing designed to game the judge cannot create a match with someone unrelated: `tests/test_ai_judge.py::test_manipulative_text_cannot_create_a_match_with_unrelated_people`
+- Your answers are in your data export and can be cleared any time: `tests/test_about_you_matching.py::test_answers_are_checked_kept_private_and_in_my_export`
 
 **Location is short-lived and never shown**
 - Positions are deleted after 2 minutes, even when no phone is sending: `tests/test_regular_cleanup.py::test_cleanup_removes_old_positions_and_expires_old_matches`
@@ -73,6 +83,7 @@ Tangent's whole point is meeting people nearby, so it handles sensitive data: wh
 - *Unwanted attention after a decline:* nothing is revealed, and a declined friend request is never announced.
 
 **What it does not protect against yet** (each is on the roadmap)
+- *An outside AI judge* (optional, off by default) receives the answers of two nearby people, without names or contact details. Free tiers of some providers may use what they receive to train their models; operators should read their provider's terms and say so to their community.
 - *The server operator* can see raw GPS for up to 2 minutes. Version 2 of the roadmap sends H3 hexagon cells instead, so the server never sees exact positions.
 - *Two people comparing notes* ("did you get a buzz at 3:05 at the library?") can sometimes work out who was nearby. This is inherent to proximity apps; keeping the app closed in sensitive places is the only full protection.
 - *Fake accounts:* any email can sign up. Rate limits slow mass sign ups and reports reach the maintainers; a U-M email check is on the roadmap (version 3).

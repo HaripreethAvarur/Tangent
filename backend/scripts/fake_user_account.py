@@ -5,6 +5,7 @@ import secrets  # random part for a brand-new fake email
 import httpx  # makes HTTP requests, like the phone does
 
 FAKE_USER_PASSWORD = "fake-user-password"  # same for every fake user; these are throwaway test accounts
+FAKE_ABOUT = "I love building side projects with machine learning, and I play guitar in a small band on weekends."
 
 
 def new_fake_email() -> str:
@@ -21,4 +22,5 @@ def log_in_or_sign_up(client: httpx.Client, email: str, first_name: str, tags: l
         login_response.raise_for_status()  # stop with a clear error if signup failed
     headers = {"Authorization": f"Bearer {login_response.json()['token']}"}
     client.put("/profile", headers=headers, json={"first_name": first_name, "interest_tags": tags}).raise_for_status()
+    client.put("/about", headers=headers, json={"answers": {"talk_for_hours": FAKE_ABOUT}})  # so matching by writing can be tried too
     return headers

@@ -11,7 +11,7 @@ type Props = { connections: ConnectedMatch[]; onOpen: (connection: ConnectedMatc
 
 function preview(connection: ConnectedMatch): string {
   const message = connection.last_message;
-  if (!message) return `You both like ${connection.shared_tags.join(", ")}. Say hi!`; // nobody wrote yet
+  if (!message) return connection.shared_tags.length ? `You both like ${connection.shared_tags.join(", ")}. Say hi!` : "You have a lot in common. Say hi!"; // nobody wrote yet
   return message.sent_by_me ? `You: ${message.text}` : message.text;
 }
 

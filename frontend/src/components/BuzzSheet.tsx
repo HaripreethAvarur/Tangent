@@ -42,7 +42,7 @@ export function BuzzSheet() {
     <BottomSheet isVisible onDismiss={close}>
       <LinearGradient colors={gradients.buzz} style={styles.icon}><Ionicons name="sparkles" size={30} color={colors.white} /></LinearGradient>
       <Text style={styles.distance}>{t("buzz.someone", { distance: currentBuzz.distance_bucket })}</Text>
-      <Text style={styles.title}>{count === 1 ? t("buzz.sharesOne") : t("buzz.sharesMany", { count })}</Text>
+      <Text style={styles.title}>{currentBuzz.matched_by === "answers" ? t("buzz.byAnswers") : count === 1 ? t("buzz.sharesOne") : t("buzz.sharesMany", { count })}</Text>
       <Text style={styles.body}>{note ?? t("buzz.question")}</Text>
       {note ? <Button title={t("buzz.gotIt")} variant="secondary" onPress={close} /> : (
         <>

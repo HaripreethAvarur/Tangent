@@ -8,8 +8,8 @@ Do not build anything here until I ask. Each version must keep `python main.py` 
 | 2 Privacy | Phone converts GPS to an H3 hexagon cell (resolution 10) before sending, so the server never sees raw GPS. Random session ID that changes every 15 minutes. Nearby search becomes "my cell plus its 6 neighbours". | Location sampler, H3 cell index, candidate filter |
 | 3 Safety | Block and report buttons, blocked users never enter each other's candidates, U-M email check (code sent to an @umich.edu address) | Safety store, identity check |
 | 4 Real time | Push notifications so the app works in the background, WebSocket chat, short-lived data moved to Redis with automatic expiry | Notifier, APNs / FCM, chat relay, presence cache, consent store |
-| 5 Smarter matching | Free-text bio, MiniLM sentence embeddings with cosine similarity, top 5 prefilter | Embedding model, cheap prefilter |
-| 6 Local LLM | Local LLM scorer with input and output guardrails, validator against Jaccard and cosine, Jaccard-only fallback | Guardrails, LLM scorer, validator, fallback, audit log |
+| 5 Smarter matching (done in 2.3.0: answers in your own words, matched by meaning with a free local model) | Free-text bio, MiniLM sentence embeddings with cosine similarity, top 5 prefilter | Embedding model, cheap prefilter |
+| 6 LLM judge (done in 2.3.0 as an optional judge for any chat-completions service, with guardrails and a fallback) | Local LLM scorer with input and output guardrails, validator against Jaccard and cosine, Jaccard-only fallback | Guardrails, LLM scorer, validator, fallback, audit log |
 | 7 Scale and login | API gateway with rate limiting, U-M single sign-on, encrypted tag columns | API gateway, SSO, profile encryption |
 
 ## Features a teammate can take on a branch after version 1

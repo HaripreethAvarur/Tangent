@@ -10,6 +10,8 @@ import httpx  # makes HTTP requests, like the phone does
 DEMO_PASSWORD = "demo-password"
 DEMO_PEOPLE = {"Ava": ["music", "AI and machine learning", "coffee"], "Ben": ["music", "chess"],
                "Chen": ["hiking", "photography"], "Dana": ["startups", "open source"]}
+DEMO_ABOUT = {"Ava": "I build small robots and love jazz piano.", "Ben": "Chess openings and vinyl records keep me up at night.",
+              "Chen": "Landscape photography on long hikes.", "Dana": "Running an open source startup for climate data."}
 
 
 def log_in_or_sign_up(client: httpx.Client, first_name: str, tags: list[str]) -> dict[str, str]:
@@ -21,6 +23,7 @@ def log_in_or_sign_up(client: httpx.Client, first_name: str, tags: list[str]) ->
         answer.raise_for_status()
     headers = {"Authorization": f"Bearer {answer.json()['token']}"}
     client.put("/v1/profile", headers=headers, json={"first_name": first_name, "interest_tags": tags}).raise_for_status()
+    client.put("/v1/about", headers=headers, json={"answers": {"about_me": DEMO_ABOUT[first_name]}})  # matched by meaning too
     return headers
 
 

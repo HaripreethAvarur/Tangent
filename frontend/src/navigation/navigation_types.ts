@@ -12,6 +12,7 @@ export type MainStackParams = {
   Report: { connectionId: number; firstName: string }; // report and block
   BlockedPeople: undefined; // unblock
   MatchingPreferences: undefined; // distance and quiet hours
+  AboutYou: undefined; // questions answered in your own words
 };
 
 export type TabParams = { Discover: undefined; Events: undefined; Travel: undefined; People: undefined; Profile: undefined };
