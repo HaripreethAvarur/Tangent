@@ -10,36 +10,32 @@ Move the English text of one screen (for example the Events tab) into `frontend/
 Copy `es.ts` to a new file (French, Hindi, Mandarin, ...), translate, and add it to `LANGUAGES` in `frontend/src/i18n/t.ts`.
 **Done when:** the translation test passes.
 
-### 3. Respect "reduce motion"
-The Discover radar should stay still when the phone's reduce motion setting is on (`AccessibilityInfo.isReduceMotionEnabled`).
-**Files:** `frontend/src/screens/discover/RadarPulse.tsx`.
+### 3. Dark mode
+Add dark colours to `frontend/src/theme/theme.ts` and switch with `useColorScheme()`.
+**Done when:** every screen is readable in dark mode and the colours pass WCAG AA.
 
-### 4. Quiet hours
-No buzz between two times the user chooses (for example 22:00 to 08:00).
-**Files:** a new `backend/app/quiet_hours/` folder, a settings table, a check in `matching/create_matches.py`, a Profile row. **Done when:** a test shows no match is created during quiet hours.
+### 4. Show when an event ends
+Show "ends in 3 hours" on the Events tab instead of only the end time.
+**Files:** `frontend/src/screens/events/CurrentEventCard.tsx`.
 
-### 5. Distance setting per user
-Let each person choose campus (200 m) or city (2 km) radius; a match needs both radii to allow the distance.
-**Files:** `backend/app/matching/create_matches.py`, profile endpoints, the Profile tab.
+### 5. Quiet hours on the Discover tab
+When quiet hours are on, show "Quiet hours until 08:00" under the radar.
+**Files:** `frontend/src/screens/discover/DiscoveryCard.tsx`, `server_calls/preference_calls.ts`.
 
-### 6. Block a person
-From a chat, block the other person: they never match with you again and the chat closes for both.
-**Files:** a new `backend/app/safety/blocks.py`, `matching/create_matches.py`, `chat/chat_access.py`, the chat header. Add the promise and its test to `docs/PRIVACY.md`.
+### 6. Save the data export as a file
+Profile, Download my data shares JSON as text; save it as a `.json` file instead (for example with `expo-file-system` and `expo-sharing`).
 
-### 7. Report a person
-A Report button in the chat that records a reason for maintainers to review.
-**Files:** a new table and endpoint in `backend/app/safety/`, the chat header.
+### 7. A moderation script for reports
+`backend/scripts/list_reports.py` that prints recent reports (reason, date, details) for maintainers, using `DATABASE_URL`, never printing emails.
 
-### 8. Show event attendee count live
-The Events tab refreshes its count only when opened; refresh it every 30 seconds while visible.
-**Files:** `frontend/src/screens/events/EventsScreen.tsx`.
+### 8. More tangent-core helpers
+Add a function that turns a list of nearby people into a "how many people around" count without revealing anyone, with tests in `backend/tangent_core/tests/`.
 
-### 9. Screen reader announcement for a buzz
-Announce "Someone nearby shares your interests" when the buzz sheet opens (`AccessibilityInfo.announceForAccessibility`).
-**Files:** `frontend/src/components/BuzzSheet.tsx`.
+### 9. Unread count on the app icon
+Show the unread message count as the app icon badge while the app is open.
 
 ### 10. More app tests
-Add tests for `EmptyState`, `ToggleRow`, `SegmentedControl` or `ChatBubble` in a `__tests__` folder next to them.
+Add tests for `EmptyState`, `ToggleRow`, `SegmentedControl`, `ChatBubble` or `MatchingPreferencesScreen` in a `__tests__` folder next to them.
 
 ### 11. Typed API client
 Generate TypeScript types for the app from `GET /openapi.json` (for example with `openapi-typescript`) and use them in `frontend/src/server_calls/`.

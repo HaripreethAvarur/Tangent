@@ -26,11 +26,13 @@ It is a nudge to talk to a stranger on campus, not a dating app.
 - **Friends (People tab):** connections and friends are separate. From a chat you can tap **Add friend**; the other person accepts or declines (a decline is never announced). Friends can be removed; the chat stays.
 - **Travel mode (Travel tab):** two opt-in switches, "I'm travelling" and "Let visiting friends see I'm here". The phone works out its city on the device and sends only the city name, never GPS. A travelling user sees friends in the same city who chose to be visible, and gets a notice like "Sam is in Chicago too!". Turning both switches off deletes the city at once; it also expires after 12 hours.
 - **Chats:** a chat list with last message previews, times and unread badges; bubbles, a growing text box, and messages arriving within 3 seconds.
-- **Profile:** your details, interests, a plain summary of what data is kept and for how long, and log out.
+- **Safety:** block or report anyone from a chat; a block hides everything for both people and they never match again. Unblock from Profile.
+- **Matching preferences:** choose how far away people can be (200 m or 1 km; both people's choices must allow it) and quiet hours with no buzzes.
+- **Profile:** your details, interests, matching preferences, blocked people, download your data, the source code, delete your account, and log out.
 
 **Behind it:**
 
-- A **FastAPI backend** on Render with PostgreSQL. Everything except health, signup and login needs `Authorization: Bearer <token>`.
+- A **FastAPI backend** on Render with PostgreSQL. All paths are also available under `/v1` (the documented, stable API). Everything except health, source, signup and login needs `Authorization: Bearer <token>`.
 
   | Endpoint | What it does |
   |---|---|
@@ -43,6 +45,9 @@ It is a nudge to talk to a stranger on campus, not a dating app.
   | `GET /chat/{match_id}/messages?after_id=0`, `POST /chat/{match_id}/messages` | chat |
   | `GET /friends`, `POST /friends/requests`, `POST /friends/requests/{id}/answer`, `DELETE /friends/{id}` | friends |
   | `POST /events`, `POST /events/join`, `GET /events/current`, `POST /events/leave` | conference mode |
+  | `GET /safety`, `POST /safety/block`, `POST /safety/report`, `DELETE /safety/blocks/{id}` | block, report, unblock |
+  | `GET /preferences`, `PUT /preferences` | discovery distance and quiet hours |
+  | `POST /account/delete`, `GET /account/export`, `GET /source` | delete my account, download my data, source code |
   | `GET /travel/settings`, `PUT /travel/settings`, `POST /travel/city`, `GET /travel/friends-here` | travel mode |
 
 - **Built to scale to hundreds of users:** database indexes on every frequent lookup, a nearby search the database narrows to a small box before measuring exact distances, all tags read in one query, connection pooling, one combined status check per phone instead of four, and all polling paused while the app is in the background. A background tidy-up every 30 seconds deletes positions older than 2 minutes, expires unanswered buzzes, ends finished events and forgets old travel cities. Login tokens expire after 60 days.

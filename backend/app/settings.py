@@ -27,6 +27,7 @@ INTEREST_TAGS_FILE: str | None = os.environ.get("INTEREST_TAGS_FILE")  # one tag
 
 # Matching rules.
 NEARBY_RADIUS_METERS: float = number_setting("NEARBY_RADIUS_METERS", 200)  # campus mode: further apart never match
+WIDE_RADIUS_METERS: float = number_setting("WIDE_RADIUS_METERS", 1000)  # the "neighbourhood" choice in matching preferences
 EVENT_RADIUS_METERS: float = number_setting("EVENT_RADIUS_METERS", 500)  # inside an event, anyone at the venue
 MINIMUM_JACCARD_SIMILARITY: float = number_setting("MINIMUM_JACCARD_SIMILARITY", 0.1)  # shared tags / all tags
 LOCATION_FRESH_SECONDS: int = int(number_setting("LOCATION_FRESH_SECONDS", 120))  # older positions are ignored and deleted

@@ -20,7 +20,11 @@ export function EventsScreen() {
   const [problem, setProblem] = useState<string | null>(null);
 
   const load = useCallback(() => { getCurrentEvent(loginToken).then(setEvent).catch((error) => setProblem(problemMessage(error))); }, [loginToken]);
-  useFocusEffect(load); // fresh attendee count each time the tab opens
+  useFocusEffect(useCallback(() => { // fresh attendee count now, and every 30 seconds while the tab is open
+    load();
+    const timerId = setInterval(load, 30_000);
+    return () => clearInterval(timerId);
+  }, [load]));
 
   async function change(work: () => Promise<TangentEvent | null>): Promise<void> {
     try {

@@ -11,6 +11,7 @@ from app.database.tables.login_token_table import login_tokens_table  # my login
 from app.database.tables.report_table import reports_table  # reports I made
 from app.events.create_and_join_event import read_my_event  # my event
 from app.friends.read_friends import read_friends  # my friends
+from app.preferences.matching_preferences import read_preferences  # distance and quiet hours
 from app.profile.read_profile import read_profile  # name, email, interests
 from app.safety.blocks import read_my_blocks  # people I blocked
 from app.travel.travel_settings import read_travel_settings  # my travel switches
@@ -39,6 +40,7 @@ def export_my_data(user_id: int) -> dict:
         "friends": [friend["first_name"] for friend in read_friends(user_id)],
         "event": {"name": event["name"], "join_code": event["join_code"]} if event else None,
         "travel": {**read_travel_settings(user_id), "reported_city": city},
+        "matching_preferences": read_preferences(user_id),
         "people_i_blocked": [blocked["first_name"] for blocked in read_my_blocks(user_id)],
         "reports_i_made": my_reports,  # never who reported me
     }

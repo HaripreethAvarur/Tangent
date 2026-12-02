@@ -14,4 +14,4 @@ from tangent_core.search_box import search_box  # quick box for database prefilt
 
 __all__ = ["distance_in_meters", "distance_bucket", "search_box", "jaccard_similarity", "status_after_answers", "can_move",
            "ALLOWED_MOVES", "WAITING", "YES", "NO", "PENDING", "CONNECTED", "DECLINED", "EXPIRED"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

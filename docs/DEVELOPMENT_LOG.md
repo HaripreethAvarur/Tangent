@@ -569,11 +569,38 @@ Turn the project from "a class project on GitHub" into something the open-source
 
 ---
 
+## Version 2.2: safety and preferences (finishing the product)
+
+### Goal
+Close the remaining product gaps before real people use Tangent: a way to stop someone from contacting you, control over when and how far you are discoverable, and the accessibility and responsiveness items that were still open.
+
+### Block and report (`feature/block-and-report`)
+- `blocks` and `reports` tables; `app/safety/blocks.py` and `app/safety/reports.py`; `GET /v1/safety`, `POST /v1/safety/block`, `POST /v1/safety/report`, `DELETE /v1/safety/blocks/{id}`.
+- A block works both ways and everywhere: matching skips blocked pairs (even after the 24 hour cooldown), the chat answers 404 as if it never existed, the connection disappears from both lists and from `/updates`, any friendship or request is removed, and new friend requests are refused. Only the blocker sees the block and can undo it; the blocked person is never told.
+- A report stores a reason from a fixed list and optional details (at most 500 characters) for the maintainers, and blocks at once. When an account is deleted, its blocks are deleted and its id is removed from reports, but reports are kept for safety.
+- Account export includes the people I blocked and the reports I made (never who reported me). Four promises added to `docs/PRIVACY.md` with their tests.
+- App: a "..." menu in the chat header (Report, Block with confirmation), a Report screen with reason chips, and Profile, Blocked people with Unblock.
+
+### Matching preferences and polish (`feature/preferences-and-polish`)
+- `matching_preferences` table and `GET`/`PUT /v1/preferences`: discovery distance (200 m or 1 km, `WIDE_RADIUS_METERS`) and quiet hours in the phone's own time zone (the app sends its UTC offset). Quiet hours work across midnight.
+- `app/matching/eligible_partners.py` now decides who may be matched right now (same event or both on campus, nobody blocked, nobody in quiet hours, within **both** people's distances). `create_matches.py` became shorter.
+- **Problem found:** with a 1 km distance, a match 900 m away would have been labelled "within 500 m", which is wrong. `tangent-core` 0.2.0 adds a "within 1 km" label.
+- Matching runs as a FastAPI background task, after the location answer is sent, so phones get their answer sooner.
+- App: Matching preferences screen (distance choice, quiet hours switch, half-hour time steppers that wrap around midnight); the radar respects reduce motion; screen readers announce a new buzz and a new match; the event attendee count refreshes every 30 seconds while the Events tab is open.
+- Built items were removed from `docs/GOOD_FIRST_ISSUES.md` and replaced with new starter tasks (dark mode, event countdown, quiet hours on Discover, saving the export as a file, a moderation script, more tests, an icon badge).
+
+### Result
+- Backend: 81 tests on SQLite and on PostgreSQL (checked with a temporary local PostgreSQL), 12 tangent-core tests, ruff clean.
+- App: typecheck, ESLint and 16 tests pass; every file within 60 lines.
+
+---
+
 ## What is left
 
-0. **Make the GitHub repository public** (Settings, General, Danger Zone, Change visibility), then turn on private vulnerability reporting, Dependabot alerts and secret scanning (Settings, Code security), add the labels good first issue and help wanted, and paste issues from `docs/GOOD_FIRST_ISSUES.md`.
+Everything that can be built and checked from the code is done. What remains needs a person, a phone or an account:
 
-1. **Test the new app on the phone:** onboarding, Discover, the buzz and reveal with the fake user, chat and unread badges, Add friend (the fake user accepts), Events (create, share the code, join from a second account), Travel (with `--city`).
-2. **Renew the database** before **2026-12-24** (`docs/DEPLOYMENT.md`), and delete test accounts with `scripts/delete_test_accounts.py`.
-3. **For real launches:** move to a paid Render plan, add push notifications so people do not need the app open, add block and report, and add a U-M email check.
-4. **Later versions** (roadmap): H3 cells instead of raw GPS, rotating session ids, WebSocket chat, smarter matching with bios and embeddings, local LLM scoring with guardrails, single sign-on.
+1. **Make the GitHub repository public** (Settings, General, Danger Zone, Change visibility). Then turn on private vulnerability reporting, Dependabot alerts and secret scanning (Settings, Code security), add the labels good first issue and help wanted, and paste issues from `docs/GOOD_FIRST_ISSUES.md`. CI, CodeQL and Scorecard results become visible once it is public.
+2. **Test on real phones:** the full flow in `docs/DEMO_SCRIPT.md`, plus block, report, matching preferences and the chat keyboard.
+3. **Renew the free database** before 2026-12-24 (`docs/DEPLOYMENT.md`) and remove test accounts with `scripts/delete_test_accounts.py` from a Mac.
+4. **Optional, for a large launch:** a paid Render plan; push notifications and background location (these need an App Store or Play Store build through EAS Build, because Expo Go cannot deliver them); a U-M email check.
+5. **Left on purpose for new contributors:** the starter tasks in `docs/GOOD_FIRST_ISSUES.md` (more translations and languages, more app tests, a typed API client, dark mode, a colour contrast check, ...).

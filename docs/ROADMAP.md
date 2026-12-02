@@ -16,7 +16,7 @@ Do not build anything here until I ask. Each version must keep `python main.py` 
 
 Each of these touches mostly its own folder, so it can merge independently.
 
-- Block and report (`backend/app/safety/`, one new screen)
-- Distance setting per user (campus 200 m, city 2 km)
-- Quiet hours (no buzz between chosen times)
+- Block and report (`backend/app/safety/`, one new screen): **done** in 2.2.0
+- Distance setting per user (campus 200 m, area 1 km): **done** in 2.2.0
+- Quiet hours (no buzz between chosen times): **done** in 2.2.0
 - Conference mode (event code, only people with the same code match): **done** in the version 2 upgrade, together with friends, travel mode and a redesigned app (see `docs/DEVELOPMENT_LOG.md`)

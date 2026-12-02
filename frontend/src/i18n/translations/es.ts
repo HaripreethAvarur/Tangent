@@ -22,6 +22,7 @@ export const spanish: Partial<Record<TranslationKey, string>> = {
   "buzz.yes": "Sí, saludar",
   "buzz.notNow": "Ahora no",
   "buzz.gotIt": "Entendido",
+  "buzz.announce": "Alguien cerca comparte tus intereses. ¿Quieres saludar?",
   "reveal.kicker": "¡HAY CONEXIÓN!",
   "reveal.title": "¡Conectaste con {name}!",
   "reveal.bothLike": "A los dos les gusta",

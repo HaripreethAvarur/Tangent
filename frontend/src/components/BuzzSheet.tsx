@@ -2,8 +2,8 @@
 
 import { Ionicons } from "@expo/vector-icons"; // icon
 import { LinearGradient } from "expo-linear-gradient"; // glowing icon
-import { useState } from "react"; // React tool for storing values
-import { StyleSheet, Text } from "react-native"; // building blocks
+import { useEffect, useState } from "react"; // React tools
+import { AccessibilityInfo, StyleSheet, Text } from "react-native"; // building blocks, screen reader
 
 import { useAuth } from "../context/AuthContext"; // token
 import { useUpdates } from "../context/UpdatesContext"; // the current buzz
@@ -19,6 +19,8 @@ export function BuzzSheet() {
   const { currentBuzz, closeBuzz, checkNow } = useUpdates();
   const [noteFor, setNoteFor] = useState<{ buzzId: number; text: string } | null>(null); // after yes: waiting, or an error
   const [isSending, setIsSending] = useState<boolean>(false);
+  const buzzId = currentBuzz?.id;
+  useEffect(() => { if (buzzId) AccessibilityInfo.announceForAccessibility(t("buzz.announce")); }, [buzzId]); // screen readers hear it
   if (!currentBuzz) return null;
   const note = noteFor?.buzzId === currentBuzz.id ? noteFor.text : null; // a note from an earlier buzz is never shown
   const setNote = (text: string | null) => setNoteFor(text === null ? null : { buzzId: currentBuzz.id, text });

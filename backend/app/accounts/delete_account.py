@@ -14,6 +14,7 @@ from app.database.tables.friendship_table import friendships_table
 from app.database.tables.latest_location_table import latest_locations_table
 from app.database.tables.login_token_table import login_tokens_table
 from app.database.tables.match_table import matches_table
+from app.database.tables.matching_preference_table import matching_preferences_table
 from app.database.tables.report_table import reports_table
 from app.database.tables.travel_setting_table import travel_settings_table
 from app.database.tables.user_table import users_table
@@ -38,6 +39,6 @@ def delete_account(user_id: int, email: str, password: str) -> None:
         connection.execute(delete(blocks_table).where(or_(blocks_table.c.blocker_user_id == user_id, blocks_table.c.blocked_user_id == user_id)))
         connection.execute(update(reports_table).where(reports_table.c.reporter_user_id == user_id).values(reporter_user_id=None))  # reports stay
         connection.execute(update(reports_table).where(reports_table.c.reported_user_id == user_id).values(reported_user_id=None))  # for safety
-        for table in (login_tokens_table, latest_locations_table, travel_settings_table, city_presences_table):
+        for table in (login_tokens_table, latest_locations_table, travel_settings_table, city_presences_table, matching_preferences_table):
             connection.execute(delete(table).where(table.c.user_id == user_id))
         connection.execute(delete(users_table).where(users_table.c.id == user_id))  # the account itself, last

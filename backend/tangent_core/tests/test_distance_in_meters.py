@@ -20,9 +20,10 @@ def test_short_campus_distance() -> None:
 
 
 def test_distance_buckets() -> None:
-    """Exact meters become one of four labels, rounding up."""
+    """Exact meters become one of five labels, rounding up."""
     assert distance_bucket(12) == "within 50 m"
     assert distance_bucket(50) == "within 50 m"  # the edge belongs to the smaller bucket
     assert distance_bucket(51) == "within 100 m"
     assert distance_bucket(137) == "within 200 m"
-    assert distance_bucket(430) == "within 500 m"  # only possible inside an event
+    assert distance_bucket(430) == "within 500 m"  # inside an event
+    assert distance_bucket(900) == "within 1 km"  # with the neighbourhood distance chosen

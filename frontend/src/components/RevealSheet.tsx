@@ -1,6 +1,7 @@
 // The reveal after a mutual yes: "You matched with Sam! You both like music." with a button straight to the chat.
 
-import { StyleSheet, Text, View } from "react-native"; // building blocks
+import { useEffect } from "react"; // React tool
+import { AccessibilityInfo, StyleSheet, Text, View } from "react-native"; // building blocks, screen reader
 
 import { useUpdates } from "../context/UpdatesContext"; // the new connection
 import { t } from "../i18n/t"; // translations
@@ -13,6 +14,8 @@ import { Chip } from "./ui/Chip"; // shared interests
 
 export function RevealSheet() {
   const { newConnection, closeReveal } = useUpdates();
+  const matchedName = newConnection?.other_first_name;
+  useEffect(() => { if (matchedName) AccessibilityInfo.announceForAccessibility(t("reveal.title", { name: matchedName })); }, [matchedName]);
   if (!newConnection) return null;
   function openChat(): void {
     closeReveal();

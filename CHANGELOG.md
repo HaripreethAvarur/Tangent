@@ -4,6 +4,17 @@ All notable changes to Tangent. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-01: safety and preferences
+
+### Added
+- **Block and report** from the "..." menu in a chat. A block hides the connection, chat and friendship for both people and they never match again; nobody is told who blocked them. A report goes to the maintainers with a reason and blocks at once. Profile, Blocked people lists blocks with Unblock.
+- **Matching preferences** in Profile: discovery distance (campus 200 m or area 1 km; both people's choices must allow a match) and quiet hours in the phone's own time zone.
+- A "within 1 km" distance label (`tangent-core` 0.2.0).
+- Screen readers announce a new buzz and a new match; the radar respects reduce motion; the event attendee count refreshes every 30 seconds.
+
+### Changed
+- Matching now runs right after the location answer is sent, so phones get their answer sooner.
+
 ## [2.1.0] - 2026-12-01: open-source release
 
 ### Added
@@ -42,7 +53,8 @@ All notable changes to Tangent. The format follows [Keep a Changelog](https://ke
 - Chat between connected people.
 - Hosting on Render with PostgreSQL; the phone app through Expo Go; a background tidy-up that deletes positions after 2 minutes.
 
-[Unreleased]: https://github.com/HaripreethAvarur/Tangent/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/HaripreethAvarur/Tangent/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/HaripreethAvarur/Tangent/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/HaripreethAvarur/Tangent/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/HaripreethAvarur/Tangent/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/HaripreethAvarur/Tangent/releases/tag/v1.0.0

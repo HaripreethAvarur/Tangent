@@ -30,6 +30,7 @@ Set these on your host (Render: service, Environment). All are optional; the def
 |---|---|---|
 | `INTEREST_TAGS_FILE` | built-in 20 tags | Your own interests: a text file with one tag per line (lines starting with `#` are comments, no commas). For example a robotics conference could list "Computer vision", "Motion planning", "Hardware". |
 | `NEARBY_RADIUS_METERS` | 200 | A dense campus might use 100; a city meetup 1000 |
+| `WIDE_RADIUS_METERS` | 1000 | The wider distance people can choose in Matching preferences (the other choice is `NEARBY_RADIUS_METERS`) |
 | `EVENT_RADIUS_METERS` | 500 | The size of your venue |
 | `MINIMUM_JACCARD_SIMILARITY` | 0.1 | Raise it for stricter matches |
 | `PAIR_COOLDOWN_HOURS` | 24 | How often the same two people can be buzzed |
