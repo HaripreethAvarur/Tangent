@@ -16,7 +16,7 @@ def delete_my_account(body: DeleteAccountRequest, user_id: int = Depends(current
     try:
         delete_account(user_id, body.email, body.password)
     except PermissionError as reason:
-        raise HTTPException(status_code=403, detail=str(reason))
+        raise HTTPException(status_code=403, detail=str(reason)) from None  # hide internal error details
     return {"deleted": True}
 
 

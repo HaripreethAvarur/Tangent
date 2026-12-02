@@ -25,7 +25,8 @@ def test_deleting_an_account_removes_everything_it_owned() -> None:
     with database_engine.connect() as connection:
         assert connection.execute(select(func.count()).select_from(users_table).where(users_table.c.email == hari_email)).scalar() == 0
         assert connection.execute(select(func.count()).select_from(matches_table).where(matches_table.c.id == match_id)).scalar() == 0
-        assert connection.execute(select(func.count()).select_from(chat_messages_table).where(chat_messages_table.c.match_id == match_id)).scalar() == 0
+        messages_left = select(func.count()).select_from(chat_messages_table).where(chat_messages_table.c.match_id == match_id)
+        assert connection.execute(messages_left).scalar() == 0
     assert test_client.get("/profile", headers=hari).status_code == 401  # the old token is dead
     assert test_client.get("/matches/connected", headers=sam).json()["connected_matches"] == []  # Sam's view stays consistent
 

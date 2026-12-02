@@ -1,6 +1,6 @@
 """Checks that positions older than 2 minutes are never matched and are deleted on the next update."""
 
-from datetime import datetime, timedelta, timezone  # to make a position look old
+from datetime import datetime, timedelta, UTC  # to make a position look old
 
 from sqlalchemy import update  # to age a position directly in the database
 
@@ -16,7 +16,7 @@ def test_stale_location_is_ignored_and_deleted() -> None:
     walker = sign_up_with_tags("Walker", ["coffee"])
     send_location(sleeper, 34.0, 34.0)
     sleeper_id = find_user_id_for_token(sleeper["Authorization"].removeprefix("Bearer "))
-    three_minutes_ago = datetime.now(timezone.utc) - timedelta(minutes=3)
+    three_minutes_ago = datetime.now(UTC) - timedelta(minutes=3)
     with database_engine.begin() as connection:  # pretend the sleeper closed the app 3 minutes ago
         connection.execute(update(latest_locations_table)
                            .where(latest_locations_table.c.user_id == sleeper_id).values(updated_at=three_minutes_ago))

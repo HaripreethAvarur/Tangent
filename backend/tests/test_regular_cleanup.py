@@ -1,7 +1,7 @@
 """Checks the background tidy-up: old positions disappear and old matches expire with no phone sending anything.
 This is demo step 7: the latest_locations table empties after everyone closes the app."""
 
-from datetime import datetime, timedelta, timezone  # to make rows look old
+from datetime import datetime, timedelta, UTC  # to make rows look old
 
 from fastapi.testclient import TestClient  # used as a context manager, it also runs start and stop code
 from sqlalchemy import select, update  # to age rows and read them back
@@ -16,7 +16,7 @@ from signup_helper import matched_pair  # two users with a pending match
 
 def test_cleanup_removes_old_positions_and_expires_old_matches() -> None:
     hari, sam, match_id = matched_pair(70.0)  # both have fresh positions and a pending match
-    three_minutes_ago = datetime.now(timezone.utc) - timedelta(minutes=3)
+    three_minutes_ago = datetime.now(UTC) - timedelta(minutes=3)
     with database_engine.begin() as connection:  # pretend both phones closed 3 minutes ago
         connection.execute(update(latest_locations_table)
                            .where(latest_locations_table.c.latitude.between(70.0, 70.001))

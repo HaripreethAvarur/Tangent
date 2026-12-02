@@ -31,9 +31,9 @@ def answer_a_match(
     try:
         new_status = answer_match(user_id, match_id, answer_request.answer)
     except LookupError:  # not found, or someone else's match
-        raise HTTPException(status_code=404, detail="Match not found")
+        raise HTTPException(status_code=404, detail="Match not found") from None  # hide internal error details
     except ValueError as reason:  # already answered, connected, declined or expired
-        raise HTTPException(status_code=409, detail=str(reason))
+        raise HTTPException(status_code=409, detail=str(reason)) from None  # hide internal error details
     return MatchStatusResponse(status=new_status)
 
 

@@ -1,6 +1,6 @@
 """Was this pair of users already matched in the last 24 hours? Then they must not be buzzed again."""
 
-from datetime import datetime, timedelta, timezone  # to work out the cooldown cutoff
+from datetime import datetime, timedelta, UTC  # to work out the cooldown cutoff
 
 from sqlalchemy import Connection, select  # an open connection and the SELECT command
 
@@ -16,7 +16,7 @@ def ordered_pair(first_user_id: int, second_user_id: int) -> tuple[int, int]:
 def pair_was_matched_recently(connection: Connection, first_user_id: int, second_user_id: int) -> bool:
     """True if any match for this pair, in any status, was created within the cooldown window."""
     smaller_user_id, larger_user_id = ordered_pair(first_user_id, second_user_id)
-    cooldown_cutoff = datetime.now(timezone.utc) - timedelta(hours=PAIR_COOLDOWN_HOURS)
+    cooldown_cutoff = datetime.now(UTC) - timedelta(hours=PAIR_COOLDOWN_HOURS)
     recent_match_query = select(matches_table.c.id).where(
         matches_table.c.first_user_id == smaller_user_id,
         matches_table.c.second_user_id == larger_user_id,

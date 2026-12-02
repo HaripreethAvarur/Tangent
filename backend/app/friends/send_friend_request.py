@@ -1,6 +1,6 @@
 """Sends a friend request to someone I am connected with."""
 
-from datetime import datetime, timezone  # to stamp the request
+from datetime import datetime, UTC  # to stamp the request
 
 from sqlalchemy import insert, update  # the SQL commands we need
 
@@ -29,5 +29,5 @@ def send_friend_request(user_id: int, connection_id: int) -> str:
             raise ValueError("Friend request already sent")
         connection.execute(insert(friendships_table).values(
             requester_user_id=user_id, receiver_user_id=other_user_id, status=REQUESTED,
-            created_at=datetime.now(timezone.utc)))
+            created_at=datetime.now(UTC)))
     return "request_sent"

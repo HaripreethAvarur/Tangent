@@ -21,7 +21,7 @@ def join_with_code(body: JoinEventRequest, user_id: int = Depends(current_user_i
     try:
         return Event(**join_event(user_id, body.join_code))
     except LookupError:
-        raise HTTPException(status_code=404, detail="No running event with that code")
+        raise HTTPException(status_code=404, detail="No running event with that code") from None  # hide internal error details
 
 
 @event_router.get("/events/current")

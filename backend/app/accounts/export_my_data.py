@@ -18,7 +18,8 @@ def export_my_data(user_id: int) -> dict:
     """Profile, logins, last position, connections, my own messages, friends, event and travel data.
     Other people appear only by first name, exactly as the app already shows them."""
     with database_engine.connect() as connection:
-        login_times = [row.created_at.isoformat() for row in connection.execute(select(login_tokens_table.c.created_at).where(login_tokens_table.c.user_id == user_id))]
+        my_logins = select(login_tokens_table.c.created_at).where(login_tokens_table.c.user_id == user_id)
+        login_times = [row.created_at.isoformat() for row in connection.execute(my_logins)]
         position = connection.execute(select(latest_locations_table).where(latest_locations_table.c.user_id == user_id)).first()
         city = connection.execute(select(city_presences_table.c.city_label).where(city_presences_table.c.user_id == user_id)).scalar()
         my_messages = [{"chat": row.match_id, "text": row.text, "sent_at": row.created_at.isoformat()} for row in connection.execute(

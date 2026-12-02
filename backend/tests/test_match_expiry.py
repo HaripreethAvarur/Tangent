@@ -1,6 +1,6 @@
 """Checks that a pending match nobody finished answering expires after 120 seconds."""
 
-from datetime import datetime, timedelta, timezone  # to make a match look old
+from datetime import datetime, timedelta, UTC  # to make a match look old
 
 from sqlalchemy import select, update  # to age the match and read its status
 
@@ -11,7 +11,7 @@ from signup_helper import answer, connected_matches, matched_pair, pending_match
 
 def make_match_older(match_id: int, seconds: int) -> None:
     """Pretend the match was created this many seconds ago."""
-    created_long_ago = datetime.now(timezone.utc) - timedelta(seconds=seconds)
+    created_long_ago = datetime.now(UTC) - timedelta(seconds=seconds)
     with database_engine.begin() as connection:
         connection.execute(update(matches_table).where(matches_table.c.id == match_id).values(created_at=created_long_ago))
 

@@ -32,13 +32,14 @@ export function TravelProvider({ children }: { children: React.ReactNode }) {
   const [notice, setNotice] = useState<string | null>(null);
   const announcedFriendIds = useRef<Set<number>>(new Set()); // each friend is announced once per city
   const latestCoordinates = useRef(coordinates); // always the newest GPS reading, even inside the timer
-  latestCoordinates.current = coordinates;
+  useEffect(() => { latestCoordinates.current = coordinates; }, [coordinates]);
+  const hasCoordinates = coordinates !== null; // reporting starts once there is a first GPS reading
   const anySwitchOn = settings.travelling || settings.visible_to_visiting_friends;
 
   useEffect(() => { if (loginToken) getTravelSettings(loginToken).then(setSettings).catch(() => undefined); }, [loginToken]);
 
   useEffect(() => {
-    if (!loginToken || !isActive || !anySwitchOn || !coordinates) return; // nothing to report
+    if (!loginToken || !isActive || !anySwitchOn || !hasCoordinates) return; // nothing to report
     async function reportOnce(): Promise<void> {
       try {
         const [address] = await Location.reverseGeocodeAsync(latestCoordinates.current!); // on the phone: GPS never leaves it here
@@ -55,7 +56,7 @@ export function TravelProvider({ children }: { children: React.ReactNode }) {
     reportOnce();
     const timerId = setInterval(reportOnce, REPORT_EVERY_MILLISECONDS);
     return () => clearInterval(timerId);
-  }, [loginToken, isActive, anySwitchOn, coordinates !== null, settings.travelling]); // start once there is a GPS reading
+  }, [loginToken, isActive, anySwitchOn, hasCoordinates, settings.travelling]);
 
   const changeSettings = async (newSettings: TravelSettings): Promise<void> => {
     setSettings(await saveTravelSettings(loginToken, newSettings)); // turning both off deletes my city on the server

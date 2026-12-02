@@ -1,6 +1,6 @@
 """Checks log out, login token expiry, pausing discovery, and that the speed-up indexes exist."""
 
-from datetime import datetime, timedelta, timezone  # to make a token look old
+from datetime import datetime, timedelta, UTC  # to make a token look old
 
 from sqlalchemy import inspect, update  # inspect lists indexes; update ages a token
 
@@ -18,7 +18,7 @@ def test_log_out_makes_the_token_useless() -> None:
 def test_token_older_than_60_days_is_refused() -> None:
     headers = sign_up_and_get_headers()
     token = headers["Authorization"].removeprefix("Bearer ")
-    sixty_one_days_ago = datetime.now(timezone.utc) - timedelta(days=61)
+    sixty_one_days_ago = datetime.now(UTC) - timedelta(days=61)
     with database_engine.begin() as connection:
         connection.execute(update(login_tokens_table).where(login_tokens_table.c.token == token).values(created_at=sixty_one_days_ago))
     assert test_client.get("/profile", headers=headers).status_code == 401

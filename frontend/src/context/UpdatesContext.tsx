@@ -55,7 +55,8 @@ export function UpdatesProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!loginToken || !isActive) return; // nothing to check, or app in the background
-    checkNow();
+    // checkNow only sets state after its network call returns, never synchronously, so this is safe.
+    checkNow(); // eslint-disable-line react-hooks/set-state-in-effect
     const timerId = setInterval(checkNow, CHECK_EVERY_MILLISECONDS);
     return () => clearInterval(timerId);
   }, [loginToken, isActive, checkNow]);

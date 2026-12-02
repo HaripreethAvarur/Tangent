@@ -1,6 +1,6 @@
 """Saves one chat message from a user into a connected match."""
 
-from datetime import datetime, timezone  # to stamp when the message was sent
+from datetime import datetime, UTC  # to stamp when the message was sent
 
 from sqlalchemy import insert  # the SQL command we need
 
@@ -13,7 +13,7 @@ from app.database.tables.chat_message_table import chat_messages_table  # where 
 def send_message(user_id: int, match_id: int, text: str) -> dict:
     """Store the message and return it as {id, text, sent_by_me, created_at}.
     The length (1 to 500 characters) is already checked by the request shape."""
-    sent_time = datetime.now(timezone.utc)  # one timestamp for both the database and the answer
+    sent_time = datetime.now(UTC)  # one timestamp for both the database and the answer
     with database_engine.begin() as connection:  # check and insert in one transaction
         check_chat_access(connection, user_id, match_id)  # raises if not allowed
         insert_result = connection.execute(insert(chat_messages_table).values(

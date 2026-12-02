@@ -1,6 +1,6 @@
 """Checks travel mode: city level only, opt in on both sides, friends only, and forgetting cities."""
 
-from datetime import datetime, timedelta, timezone  # to make a city report old
+from datetime import datetime, timedelta, UTC  # to make a city report old
 
 from sqlalchemy import update  # to age a city report
 
@@ -62,7 +62,7 @@ def test_turning_off_and_time_forget_the_city() -> None:
     assert len(report(hari, CHICAGO)["friends"]) == 1
     settings(sam, travelling=False, visible=False)  # Sam turns everything off: his city is deleted at once
     assert test_client.get("/travel/friends-here", headers=hari).json()["friends"] == []
-    thirteen_hours_ago = datetime.now(timezone.utc) - timedelta(hours=13)
+    thirteen_hours_ago = datetime.now(UTC) - timedelta(hours=13)
     with database_engine.begin() as connection:  # Hari's own report goes stale
         connection.execute(update(city_presences_table).values(updated_at=thirteen_hours_ago))
     assert run_cleanup_once()[3] >= 1  # old cities are deleted by the background tidy-up

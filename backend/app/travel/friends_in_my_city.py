@@ -1,6 +1,6 @@
 """For a travelling user: which friends are in the same city right now (and chose to be visible)."""
 
-from datetime import datetime, timedelta, timezone  # freshness of reported cities
+from datetime import datetime, timedelta, UTC  # freshness of reported cities
 
 from sqlalchemy import select  # the SQL command we need
 
@@ -15,7 +15,7 @@ from app.settings import CITY_PRESENCE_FRESH_HOURS  # 12 hours
 
 def friends_in_my_city(user_id: int) -> dict:
     """{city_label, friends: [{friendship_id, first_name}]}. Empty unless I am travelling and reported a city."""
-    fresh_after = datetime.now(timezone.utc) - timedelta(hours=CITY_PRESENCE_FRESH_HOURS)
+    fresh_after = datetime.now(UTC) - timedelta(hours=CITY_PRESENCE_FRESH_HOURS)
     with database_engine.connect() as connection:
         me = connection.execute(select(city_presences_table, travel_settings_table.c.travelling)
                                 .join(travel_settings_table, travel_settings_table.c.user_id == city_presences_table.c.user_id)

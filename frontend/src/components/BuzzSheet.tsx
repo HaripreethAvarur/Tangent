@@ -2,7 +2,7 @@
 
 import { Ionicons } from "@expo/vector-icons"; // icon
 import { LinearGradient } from "expo-linear-gradient"; // glowing icon
-import { useEffect, useState } from "react"; // React tools
+import { useState } from "react"; // React tool for storing values
 import { StyleSheet, Text } from "react-native"; // building blocks
 
 import { useAuth } from "../context/AuthContext"; // token
@@ -16,10 +16,11 @@ import { Button } from "./ui/Button"; // answers
 export function BuzzSheet() {
   const { loginToken } = useAuth();
   const { currentBuzz, closeBuzz, checkNow } = useUpdates();
-  const [note, setNote] = useState<string | null>(null); // after yes: waiting, or an error
+  const [noteFor, setNoteFor] = useState<{ buzzId: number; text: string } | null>(null); // after yes: waiting, or an error
   const [isSending, setIsSending] = useState<boolean>(false);
-  useEffect(() => setNote(null), [currentBuzz?.id]); // every new buzz starts with a fresh question
   if (!currentBuzz) return null;
+  const note = noteFor?.buzzId === currentBuzz.id ? noteFor.text : null; // a note from an earlier buzz is never shown
+  const setNote = (text: string | null) => setNoteFor(text === null ? null : { buzzId: currentBuzz.id, text });
   const count = currentBuzz.number_of_shared_tags;
 
   async function answer(yesOrNo: "yes" | "no"): Promise<void> {

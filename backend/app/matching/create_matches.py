@@ -1,6 +1,6 @@
 """Runs after every location update: pairs this user with nearby people who share interests."""
 
-from datetime import datetime, timezone  # to stamp when the match was made
+from datetime import datetime, UTC  # to stamp when the match was made
 
 from sqlalchemy import Connection, insert, select  # an open connection and the SQL commands we need
 
@@ -50,7 +50,7 @@ def create_matches(user_id: int, latitude: float, longitude: float) -> int:
                 first_user_id=smaller_user_id, second_user_id=larger_user_id,
                 shared_tags=",".join(shared_tags), distance_bucket=distance_bucket(meters_apart),
                 first_user_answer="waiting", second_user_answer="waiting", status="pending",
-                created_at=datetime.now(timezone.utc),
+                created_at=datetime.now(UTC),
             ))
             created_count += 1
     return created_count

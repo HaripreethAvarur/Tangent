@@ -1,6 +1,6 @@
 """Marks pending matches older than 120 seconds as expired. Runs whenever matches are read or answered."""
 
-from datetime import datetime, timedelta, timezone  # to work out the cutoff time
+from datetime import datetime, timedelta, UTC  # to work out the cutoff time
 
 from sqlalchemy import update  # the SQL command we need
 
@@ -12,7 +12,7 @@ from tangent_core.match_status import EXPIRED, PENDING  # state names
 
 def expire_old_matches() -> int:
     """Move every pending match older than the time limit to expired, and return how many moved."""
-    cutoff_time = datetime.now(timezone.utc) - timedelta(seconds=PENDING_MATCH_EXPIRES_SECONDS)
+    cutoff_time = datetime.now(UTC) - timedelta(seconds=PENDING_MATCH_EXPIRES_SECONDS)
     with database_engine.begin() as connection:  # commits at the end
         update_result = connection.execute(
             update(matches_table)

@@ -14,7 +14,8 @@ FRONTEND_FOLDER = Path(__file__).resolve().parent.parent / "frontend"  # tangent
 
 def start_expo_dev_server() -> subprocess.Popen:
     """Start `npx expo start` inside the frontend folder and return the running process."""
-    return subprocess.Popen(["npx", "expo", "start"], cwd=FRONTEND_FOLDER)  # runs alongside the backend
+    # A fixed command, no user input: safe. npx is found on PATH like in a terminal.
+    return subprocess.Popen(["npx", "expo", "start"], cwd=FRONTEND_FOLDER)  # noqa: S603, S607
 
 
 def main() -> None:

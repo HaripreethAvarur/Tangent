@@ -1,6 +1,6 @@
 """Finds other users whose fresh position is within a given radius."""
 
-from datetime import datetime, timedelta, timezone  # to work out the freshness cutoff
+from datetime import datetime, timedelta, UTC  # to work out the freshness cutoff
 
 from sqlalchemy import select  # to read positions
 
@@ -13,7 +13,7 @@ from tangent_core.search_box import search_box  # quick box around a point
 
 def find_nearby_users(user_id: int, latitude: float, longitude: float, radius_meters: float) -> list[tuple[int, float]]:
     """Return (other_user_id, distance_meters) for everyone fresh and within the radius, closest first."""
-    freshness_cutoff = datetime.now(timezone.utc) - timedelta(seconds=LOCATION_FRESH_SECONDS)
+    freshness_cutoff = datetime.now(UTC) - timedelta(seconds=LOCATION_FRESH_SECONDS)
     lowest_latitude, highest_latitude, lowest_longitude, highest_longitude = search_box(latitude, longitude, radius_meters)
     box_query = select(latest_locations_table).where(
         latest_locations_table.c.user_id != user_id,  # never match someone with themselves

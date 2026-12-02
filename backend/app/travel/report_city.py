@@ -1,6 +1,6 @@
 """Stores the city a phone reports, only if the user has turned on a travel switch."""
 
-from datetime import datetime, timezone  # to stamp the report
+from datetime import datetime, UTC  # to stamp the report
 
 from sqlalchemy import delete, insert  # the SQL commands we need
 
@@ -26,5 +26,5 @@ def report_city(user_id: int, city: str, region: str, country: str) -> str:
     with database_engine.begin() as connection:
         connection.execute(delete(city_presences_table).where(city_presences_table.c.user_id == user_id))
         connection.execute(insert(city_presences_table).values(
-            user_id=user_id, city_key=city_key, city_label=city_label, updated_at=datetime.now(timezone.utc)))
+            user_id=user_id, city_key=city_key, city_label=city_label, updated_at=datetime.now(UTC)))
     return city_label
