@@ -1,0 +1,6 @@
+# Files that never belong in the container.
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+.env

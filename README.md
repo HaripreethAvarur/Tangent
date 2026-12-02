@@ -1,5 +1,7 @@
 # Tangent
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/HaripreethAvarur/Tangent)
+
 Tangent is an open-source app that nudges two nearby people who share interests to say hi.
 
 When someone with shared interests is physically near you, both phones buzz with one question: "Someone near you shares your interests, want to say hi?". Names are revealed only if both people tap yes, and then they can chat. Nobody ever sees anyone's location, only a rough distance like "within 100 m".
@@ -242,6 +244,8 @@ Password hashes are deliberately left out; they are not readable anyway.
 - [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md): everything done so far, problems hit and decisions taken
 - [docs/MVP_SPEC.md](docs/MVP_SPEC.md): the full first version specification
 - [docs/ROADMAP.md](docs/ROADMAP.md): later versions (privacy, safety, real time, smarter matching)
+- [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md): run Tangent for your own campus, conference or city, with your own interests and rules
+- [docs/PRIVACY.md](docs/PRIVACY.md): every piece of data, how long it is kept, who sees it, and the test that proves each promise
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Render, publishing the app, renewing the free database, cleaning test accounts
 - [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md): the course and the idea
 
