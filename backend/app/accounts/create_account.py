@@ -1,6 +1,6 @@
 """Creates a new account, refusing an email address that is already taken."""
 
-from datetime import datetime, timezone  # to stamp when the account was made
+from datetime import datetime, UTC  # to stamp when the account was made
 
 from sqlalchemy import insert, select  # the SQL commands we need
 
@@ -22,7 +22,7 @@ def create_account(email: str, password: str, first_name: str) -> int | None:
                 first_name=first_name.strip(),  # no stray spaces around the name
                 password_hash=hash_password(password),  # slow hash, see password_hashing.py
                 interest_tags="",  # picked on the next screen
-                created_at=datetime.now(timezone.utc),
+                created_at=datetime.now(UTC),
             )
         )
         return insert_result.inserted_primary_key[0]  # the id the database just gave this user

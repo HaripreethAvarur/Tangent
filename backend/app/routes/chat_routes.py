@@ -26,7 +26,7 @@ def get_messages(match_id: int, after_id: int = Query(default=0, ge=0),
     try:
         messages = read_messages(user_id, match_id, after_id)
     except (LookupError, PermissionError) as reason:
-        raise chat_error(reason)
+        raise chat_error(reason) from None  # hide internal error details
     return ChatMessageListResponse(messages=[ChatMessage(**message) for message in messages])
 
 
@@ -38,4 +38,4 @@ def post_message(match_id: int, message_request: SendMessageRequest,
     try:
         return ChatMessage(**send_message(user_id, match_id, message_request.text))
     except (LookupError, PermissionError) as reason:
-        raise chat_error(reason)
+        raise chat_error(reason) from None  # hide internal error details

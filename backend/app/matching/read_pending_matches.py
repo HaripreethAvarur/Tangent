@@ -1,6 +1,6 @@
 """Reads a user's pending matches, keeping only what may be shown before both people say yes."""
 
-from datetime import datetime, timedelta, timezone  # to hide matches nobody answered in time
+from datetime import datetime, timedelta, UTC  # to hide matches nobody answered in time
 
 from sqlalchemy import and_, or_, select  # building blocks for the query
 
@@ -13,7 +13,7 @@ from app.settings import PENDING_MATCH_EXPIRES_SECONDS  # 120 seconds
 def read_pending_matches(user_id: int) -> list[dict]:
     """Return [{id, distance_bucket, number_of_shared_tags}] for matches still waiting for my answer.
     Deliberately no name, email, user id or tags: those are only revealed after both say yes."""
-    expiry_cutoff = datetime.now(timezone.utc) - timedelta(seconds=PENDING_MATCH_EXPIRES_SECONDS)
+    expiry_cutoff = datetime.now(UTC) - timedelta(seconds=PENDING_MATCH_EXPIRES_SECONDS)
     my_waiting_match = or_(  # I am in the pair and have not answered yet
         and_(matches_table.c.first_user_id == user_id, matches_table.c.first_user_answer == "waiting"),
         and_(matches_table.c.second_user_id == user_id, matches_table.c.second_user_answer == "waiting"),

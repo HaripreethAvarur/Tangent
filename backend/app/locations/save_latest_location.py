@@ -1,6 +1,6 @@
 """Saves a user's newest GPS position, replacing their previous one."""
 
-from datetime import datetime, timezone  # to stamp when the position arrived
+from datetime import datetime, UTC  # to stamp when the position arrived
 
 from sqlalchemy import delete, insert  # the two SQL commands we need
 
@@ -19,7 +19,7 @@ def save_latest_location(user_id: int, latitude: float, longitude: float) -> Non
                 user_id=user_id,
                 latitude=latitude,
                 longitude=longitude,
-                updated_at=datetime.now(timezone.utc),  # always UTC so phones in any timezone agree
+                updated_at=datetime.now(UTC),  # always UTC so phones in any timezone agree
             )
         )
     # v2: a single "upsert" statement instead of delete plus insert.

@@ -1,0 +1,88 @@
+# Runs on every push to main and every pull request. A pull request can only be merged when this passes.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (lint, tests on SQLite, tangent-core)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest -q
+      - run: pytest -q tangent_core/tests
+
+  backend-postgres:
+    name: Backend (tests on PostgreSQL, like production)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: tangent
+          POSTGRES_PASSWORD: tangent-ci-only  # a throwaway database that exists only for this job
+          POSTGRES_DB: tangent_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U tangent" --health-interval 2s --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://tangent:tangent-ci-only@localhost:5432/tangent_test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+
+  frontend:
+    name: Phone app (types, lint, tests, Expo versions)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx eslint .
+      - run: npm test -- --ci
+      - run: npx expo install --check
+
+  docker:
+    name: Docker image builds and answers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t tangent-backend backend
+      - name: Start the container and call /v1/health
+        run: |
+          docker run -d -p 8000:8000 --name tangent tangent-backend
+          for attempt in $(seq 1 30); do curl -sf localhost:8000/v1/health && exit 0; sleep 1; done
+          docker logs tangent
+          exit 1

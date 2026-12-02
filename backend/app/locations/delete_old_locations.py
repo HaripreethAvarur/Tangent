@@ -1,6 +1,6 @@
 """Deletes positions older than the freshness window, so the server never keeps old GPS data."""
 
-from datetime import datetime, timedelta, timezone  # to work out the cutoff time
+from datetime import datetime, timedelta, UTC  # to work out the cutoff time
 
 from sqlalchemy import delete  # the SQL command we need
 
@@ -11,7 +11,7 @@ from app.settings import LOCATION_FRESH_SECONDS  # 120 seconds
 
 def delete_old_locations() -> int:
     """Remove every position older than LOCATION_FRESH_SECONDS and return how many were removed."""
-    cutoff_time = datetime.now(timezone.utc) - timedelta(seconds=LOCATION_FRESH_SECONDS)
+    cutoff_time = datetime.now(UTC) - timedelta(seconds=LOCATION_FRESH_SECONDS)
     with database_engine.begin() as connection:  # commits at the end
         delete_result = connection.execute(
             delete(latest_locations_table).where(latest_locations_table.c.updated_at < cutoff_time)

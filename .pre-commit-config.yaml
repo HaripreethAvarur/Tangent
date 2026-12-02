@@ -1,0 +1,22 @@
+# Optional: run the same checks as CI before every commit.
+#   pip install pre-commit && pre-commit install
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      - id: ruff
+        files: ^backend/
+  - repo: local
+    hooks:
+      - id: backend-tests
+        name: backend tests
+        entry: bash -c "cd backend && pytest -q"
+        language: system
+        files: ^backend/
+        pass_filenames: false
+      - id: app-checks
+        name: app typecheck, lint and tests
+        entry: bash -c "cd frontend && npm run check"
+        language: system
+        files: ^frontend/
+        pass_filenames: false

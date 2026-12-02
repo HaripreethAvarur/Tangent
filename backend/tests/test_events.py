@@ -1,6 +1,6 @@
 """Checks conference mode: create, join by code, attendees only match each other within the venue radius."""
 
-from datetime import datetime, timedelta, timezone  # to end an event early
+from datetime import datetime, timedelta, UTC  # to end an event early
 
 import httpx  # the response type the test client returns
 from sqlalchemy import update  # to move an event's end time
@@ -49,7 +49,7 @@ def test_leaving_and_ended_events_return_to_campus_mode() -> None:
     assert test_client.get("/events/current", headers=guest).json() == {"event": None}
     with database_engine.begin() as connection:  # the event finished an hour ago
         connection.execute(update(events_table).where(events_table.c.id == event["id"])
-                           .values(ends_at=datetime.now(timezone.utc) - timedelta(hours=1)))
+                           .values(ends_at=datetime.now(UTC) - timedelta(hours=1)))
     assert test_client.get("/events/current", headers=host).json() == {"event": None}  # ended events do not count
     assert join(guest, event["join_code"]).status_code == 404  # cannot join a finished event
     assert run_cleanup_once()[2] >= 1  # memberships of ended events are removed

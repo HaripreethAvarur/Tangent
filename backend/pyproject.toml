@@ -1,0 +1,19 @@
+# Tool settings for the backend. Dependencies stay in requirements.txt (runtime) and requirements-dev.txt (checks).
+
+[tool.ruff]
+line-length = 150  # long comments at the end of lines are part of this project's style
+target-version = "py311"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "S"]  # style errors, real bugs, bug-prone patterns, modern syntax, security
+ignore = [
+    "E402",  # scripts set sys.path before importing the app, on purpose
+    "S101",  # tests use assert
+    "S104",  # the server listens on 0.0.0.0 on purpose, so phones on the same Wi-Fi can reach it
+    "B008",  # FastAPI's Depends() in default arguments is the framework's standard style
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]  # test passwords are not secrets
+"scripts/**" = ["S105"]  # demo and fake-user passwords are not secrets

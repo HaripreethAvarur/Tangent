@@ -26,9 +26,9 @@ def request_friendship(body: FriendRequestCreate, user_id: int = Depends(current
     try:
         return FriendStatusResponse(status=send_friend_request(user_id, body.connection_id))
     except LookupError:  # not my connection
-        raise HTTPException(status_code=404, detail="Connection not found")
+        raise HTTPException(status_code=404, detail="Connection not found") from None  # hide internal error details
     except ValueError as reason:  # already friends or already asked
-        raise HTTPException(status_code=409, detail=str(reason))
+        raise HTTPException(status_code=409, detail=str(reason)) from None  # hide internal error details
 
 
 @friend_router.post("/friends/requests/{request_id}/answer")
@@ -37,7 +37,7 @@ def answer_request(request_id: int, body: FriendRequestAnswer, user_id: int = De
     try:
         return FriendStatusResponse(status=answer_friend_request(user_id, request_id, body.answer == "accept"))
     except LookupError:
-        raise HTTPException(status_code=404, detail="Friend request not found")
+        raise HTTPException(status_code=404, detail="Friend request not found") from None  # hide internal error details
 
 
 @friend_router.delete("/friends/{friendship_id}")
@@ -46,5 +46,5 @@ def unfriend(friendship_id: int, user_id: int = Depends(current_user_id)) -> dic
     try:
         remove_friend(user_id, friendship_id)
     except LookupError:
-        raise HTTPException(status_code=404, detail="Friend not found")
+        raise HTTPException(status_code=404, detail="Friend not found") from None  # hide internal error details
     return {"removed": True}

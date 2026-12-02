@@ -1,5 +1,11 @@
 # Tangent
 
+[![CI](https://github.com/HaripreethAvarur/Tangent/actions/workflows/ci.yml/badge.svg)](https://github.com/HaripreethAvarur/Tangent/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/HaripreethAvarur/Tangent/actions/workflows/codeql.yml/badge.svg)](https://github.com/HaripreethAvarur/Tangent/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/HaripreethAvarur/Tangent/badge)](https://securityscorecards.dev/viewer/?uri=github.com/HaripreethAvarur/Tangent)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![Privacy promises tested](https://img.shields.io/badge/privacy-test--backed-brightgreen.svg)](docs/PRIVACY.md)
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/HaripreethAvarur/Tangent)
 
 Tangent is an open-source app that nudges two nearby people who share interests to say hi.
@@ -233,7 +239,7 @@ Password hashes are deliberately left out; they are not readable anyway.
 
 - `main` must always run. Build each feature on its own branch (for example `feature/blocking`) and merge it when its tests pass.
 - Keep files small (about 30 to 40 lines, never above 60), one job per file, descriptive names, type hints, and a comment on every meaningful line.
-- Run `cd backend && pytest` and `cd frontend && npx tsc --noEmit` before every commit.
+- Run `cd backend && ruff check . && pytest` and `cd frontend && npm run check` before every commit (or install the pre-commit hooks). CI runs the same checks, plus the backend tests on PostgreSQL and a Docker build.
 - Never commit secrets. `.env` files are ignored by git.
 - Example: chat was built on `feature/chat`, tested, then merged into `main` with `git merge --no-ff feature/chat`. A teammate's parallel `chat` branch was merged the same way, keeping its history, with its on-device improvements carried into the redesigned app (see the development log).
 

@@ -1,6 +1,6 @@
 """Creating an event, joining one with its code, and leaving."""
 
-from datetime import datetime, timedelta, timezone  # event end times
+from datetime import datetime, timedelta, UTC  # event end times
 
 from sqlalchemy import Connection, delete, insert, select  # the SQL commands we need
 
@@ -14,7 +14,7 @@ from app.events.join_code import clean_join_code, new_join_code  # readable code
 def put_user_in_event(connection: Connection, user_id: int, event_id: int) -> None:
     """Move the user into this event, leaving any other event (one event at a time)."""
     connection.execute(delete(event_memberships_table).where(event_memberships_table.c.user_id == user_id))
-    connection.execute(insert(event_memberships_table).values(user_id=user_id, event_id=event_id, joined_at=datetime.now(timezone.utc)))
+    connection.execute(insert(event_memberships_table).values(user_id=user_id, event_id=event_id, joined_at=datetime.now(UTC)))
 
 
 def create_event(user_id: int, name: str, duration_days: int) -> dict:
@@ -23,7 +23,7 @@ def create_event(user_id: int, name: str, duration_days: int) -> dict:
         join_code = new_join_code()
         while connection.execute(select(events_table.c.id).where(events_table.c.join_code == join_code)).first():
             join_code = new_join_code()  # extremely rare clash: pick another
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         insert_result = connection.execute(insert(events_table).values(
             name=name, join_code=join_code, created_by_user_id=user_id, ends_at=now + timedelta(days=duration_days), created_at=now))
         put_user_in_event(connection, user_id, insert_result.inserted_primary_key[0])
@@ -34,7 +34,7 @@ def join_event(user_id: int, typed_code: str) -> dict:
     """Join a running event by its code. Raises LookupError for an unknown or ended event."""
     with database_engine.begin() as connection:
         event_id = connection.execute(select(events_table.c.id).where(
-            events_table.c.join_code == clean_join_code(typed_code), events_table.c.ends_at > datetime.now(timezone.utc))).scalar()
+            events_table.c.join_code == clean_join_code(typed_code), events_table.c.ends_at > datetime.now(UTC))).scalar()
         if event_id is None:
             raise LookupError("No running event with that code")
         put_user_in_event(connection, user_id, event_id)

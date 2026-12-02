@@ -1,7 +1,7 @@
 """Creates random login tokens and finds which user a token belongs to."""
 
 import secrets  # cryptographically safe random tokens
-from datetime import datetime, timedelta, timezone  # to stamp tokens and check their age
+from datetime import datetime, timedelta, UTC  # to stamp tokens and check their age
 
 from sqlalchemy import delete, insert, select  # the SQL commands we need
 
@@ -16,7 +16,7 @@ def create_login_token(user_id: int) -> str:
     with database_engine.begin() as connection:  # commits at the end
         connection.execute(
             insert(login_tokens_table).values(
-                token=new_token, user_id=user_id, created_at=datetime.now(timezone.utc)
+                token=new_token, user_id=user_id, created_at=datetime.now(UTC)
             )
         )
     return new_token
@@ -24,7 +24,7 @@ def create_login_token(user_id: int) -> str:
 
 def find_user_id_for_token(token: str) -> int | None:
     """Return the user id that owns this token, or None if the token is unknown or older than 60 days."""
-    oldest_allowed = datetime.now(timezone.utc) - timedelta(days=LOGIN_TOKEN_LIFETIME_DAYS)
+    oldest_allowed = datetime.now(UTC) - timedelta(days=LOGIN_TOKEN_LIFETIME_DAYS)
     with database_engine.connect() as connection:  # read only
         query = select(login_tokens_table.c.user_id).where(
             login_tokens_table.c.token == token, login_tokens_table.c.created_at >= oldest_allowed)

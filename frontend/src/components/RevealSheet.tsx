@@ -20,7 +20,7 @@ export function RevealSheet() {
   return (
     <BottomSheet isVisible onDismiss={closeReveal}>
       <View style={styles.avatarRing}><Avatar name={newConnection.other_first_name} size={80} /></View>
-      <Text style={styles.kicker}>IT'S A MATCH</Text>
+      <Text style={styles.kicker}>{"IT'S A MATCH"}</Text>
       <Text style={styles.title}>You matched with {newConnection.other_first_name}!</Text>
       <Text style={styles.body}>You both like</Text>
       <View style={styles.tags}>{newConnection.shared_tags.map((tag) => <Chip key={tag} tag={tag} small />)}</View>

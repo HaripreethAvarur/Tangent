@@ -2,7 +2,7 @@
 
 import { Ionicons } from "@expo/vector-icons"; // centre icon
 import { LinearGradient } from "expo-linear-gradient"; // glowing centre
-import { useEffect, useRef } from "react"; // React tools
+import { useEffect, useState } from "react"; // React tools
 import { Animated, Easing, StyleSheet, View } from "react-native"; // built-in animation
 
 import { colors, gradients } from "../../theme/theme"; // design system
@@ -12,7 +12,7 @@ const PULSE_MILLISECONDS = 2400; // one ring takes this long to fade out
 const SIZE = 220; // overall size of the radar
 
 export function RadarPulse({ isActive }: { isActive: boolean }) {
-  const ringProgress = useRef([...Array(RING_COUNT)].map(() => new Animated.Value(0))).current; // 0 to 1 per ring
+  const [ringProgress] = useState(() => [...Array(RING_COUNT)].map(() => new Animated.Value(0))); // made once; 0 to 1 per ring
 
   useEffect(() => {
     if (!isActive) return ringProgress.forEach((progress) => progress.setValue(0)); // still radar when paused

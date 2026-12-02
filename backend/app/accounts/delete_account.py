@@ -24,11 +24,14 @@ def delete_account(user_id: int, email: str, password: str) -> None:
     my_matches = select(matches_table.c.id).where(or_(matches_table.c.first_user_id == user_id, matches_table.c.second_user_id == user_id))
     my_events = select(events_table.c.id).where(events_table.c.created_by_user_id == user_id)
     with database_engine.begin() as connection:  # children first, because they point at their parents
-        connection.execute(delete(chat_read_marks_table).where(or_(chat_read_marks_table.c.user_id == user_id, chat_read_marks_table.c.match_id.in_(my_matches))))
+        read_marks = chat_read_marks_table.c
+        connection.execute(delete(chat_read_marks_table).where(or_(read_marks.user_id == user_id, read_marks.match_id.in_(my_matches))))
         connection.execute(delete(chat_messages_table).where(chat_messages_table.c.match_id.in_(my_matches)))  # both sides of my chats
         connection.execute(delete(matches_table).where(matches_table.c.id.in_(my_matches)))
-        connection.execute(delete(friendships_table).where(or_(friendships_table.c.requester_user_id == user_id, friendships_table.c.receiver_user_id == user_id)))
-        connection.execute(delete(event_memberships_table).where(or_(event_memberships_table.c.user_id == user_id, event_memberships_table.c.event_id.in_(my_events))))
+        friendship = friendships_table.c
+        connection.execute(delete(friendships_table).where(or_(friendship.requester_user_id == user_id, friendship.receiver_user_id == user_id)))
+        membership = event_memberships_table.c
+        connection.execute(delete(event_memberships_table).where(or_(membership.user_id == user_id, membership.event_id.in_(my_events))))
         connection.execute(delete(events_table).where(events_table.c.created_by_user_id == user_id))  # events I created end
         for table in (login_tokens_table, latest_locations_table, travel_settings_table, city_presences_table):
             connection.execute(delete(table).where(table.c.user_id == user_id))

@@ -1,5 +1,6 @@
 """Pretends to be a second person standing about 30 m from you who always says yes, so matching
-can be tested with one phone. It also replies in chat and accepts friend requests. Each run is a brand-new fake person unless --email is given. Stop it with Ctrl+C.
+can be tested with one phone. It also replies in chat and accepts friend requests.
+Each run is a brand-new fake person unless --email is given. Stop it with Ctrl+C.
 Example: python scripts/fake_nearby_user.py --latitude 42.2948 --longitude -83.6990 --server https://...onrender.com"""
 
 import argparse  # reads the command line options

@@ -1,6 +1,6 @@
 """Reads the messages of a connected match that are newer than a given message id."""
 
-from datetime import datetime, timezone  # to label times as UTC
+from datetime import datetime, UTC  # to label times as UTC
 
 from sqlalchemy import select  # the SQL command we need
 
@@ -15,7 +15,8 @@ def message_as_dictionary(message_id: int, text: str, sender_user_id: int, reade
                           created_at: datetime) -> dict:
     """The shape the phone gets: who sent it is only "me or not me", never a user id."""
     if created_at.tzinfo is None:  # SQLite forgets the time zone; every time we store is UTC
-        created_at = created_at.replace(tzinfo=timezone.utc)
+        created_at = created_at.replace(tzinfo=UTC)
+    created_at = created_at.astimezone(UTC)  # PostgreSQL answers in its own time zone; phones always get UTC
     return {"id": message_id, "text": text, "sent_by_me": sender_user_id == reader_user_id, "created_at": created_at}
 
 

@@ -28,7 +28,7 @@ def tell_my_city(body: CityReport, user_id: int = Depends(current_user_id)) -> F
     try:
         report_city(user_id, body.city, body.region, body.country)
     except PermissionError as reason:
-        raise HTTPException(status_code=403, detail=str(reason))
+        raise HTTPException(status_code=403, detail=str(reason)) from None  # hide internal error details
     return get_friends_here(user_id)
 
 

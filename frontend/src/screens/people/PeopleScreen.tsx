@@ -30,7 +30,7 @@ export function PeopleScreen() {
       .catch((error) => setProblem(problemMessage(error)));
   }, [loginToken]);
   useFocusEffect(load); // fresh when the tab opens
-  useEffect(load, [updates?.unread_message_count, updates?.connection_ids.length, updates?.incoming_friend_request_count]); // and on news
+  useEffect(load, [load, updates?.unread_message_count, updates?.connection_ids.length, updates?.incoming_friend_request_count]); // and on news
 
   async function act(work: () => Promise<unknown>): Promise<void> {
     await work().catch((error) => setProblem(problemMessage(error)));
