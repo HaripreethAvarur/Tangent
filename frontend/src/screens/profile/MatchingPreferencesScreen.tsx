@@ -2,21 +2,24 @@
 
 import { NativeStackScreenProps } from "@react-navigation/native-stack"; // screen props type
 import { useEffect, useState } from "react"; // React tools
-import { StyleSheet, Text } from "react-native"; // building blocks
+import { StyleSheet } from "react-native"; // building blocks
 
 import { Banner } from "../../components/ui/Banner"; // errors
 import { Button } from "../../components/ui/Button"; // save
-import { SegmentedControl } from "../../components/ui/SegmentedControl"; // distance choice
+import { ChoiceList } from "../../components/ui/ChoiceList"; // distance choice
 import { ToggleRow } from "../../components/ui/ToggleRow"; // quiet hours on or off
 import { useAuth } from "../../context/AuthContext"; // token
 import { MainStackParams } from "../../navigation/navigation_types"; // screen names
 import { getPreferences, MatchingPreferences, savePreferences } from "../../server_calls/preference_calls"; // GET and PUT
 import { problemMessage } from "../../server_calls/problem_message"; // readable errors
-import { colors, spacing, typography } from "../../theme/theme"; // design system
+import { spacing } from "../../theme/theme"; // design system
 import { AuthFormLayout } from "../onboarding/AuthFormLayout"; // settings frame
 import { HourStepper } from "./HourStepper"; // time pickers
 
-const DISTANCES = [{ key: "200", label: "Campus · 200 m" }, { key: "1000", label: "Area · 1 km" }];
+const DISTANCES = [
+  { key: "200", title: "Campus", description: "People within about 200 m, a short walk away" },
+  { key: "1000", title: "Nearby area", description: "People within about 1 km. More matches, less spontaneous" },
+];
 
 export function MatchingPreferencesScreen({ navigation }: NativeStackScreenProps<MainStackParams, "MatchingPreferences">) {
   const { loginToken } = useAuth();
@@ -39,8 +42,7 @@ export function MatchingPreferencesScreen({ navigation }: NativeStackScreenProps
       onBack={() => navigation.goBack()} footerText="Want a break?" footerAction="Pause discovery on Discover" onFooterPress={() => navigation.goBack()}>
       {problem && <Banner kind="error" message={problem} />}
       {choices && (<>
-        <Text style={styles.label}>How far away can people be?</Text>
-        <SegmentedControl segments={DISTANCES} selectedKey={String(choices.radius_meters)} onSelect={(key) => change({ radius_meters: Number(key) })} />
+        <ChoiceList label="How far away can people be?" choices={DISTANCES} selectedKey={String(choices.radius_meters)} onSelect={(key) => change({ radius_meters: Number(key) })} />
         <ToggleRow icon="moon-outline" title="Quiet hours" description="No buzzes during these hours, in your time zone"
           value={choices.quiet_hours_enabled} onChange={(quiet_hours_enabled) => change({ quiet_hours_enabled })} />
         {choices.quiet_hours_enabled && (<>
@@ -53,7 +55,4 @@ export function MatchingPreferencesScreen({ navigation }: NativeStackScreenProps
   );
 }
 
-const styles = StyleSheet.create({
-  label: { ...typography.small, color: colors.textMuted, marginBottom: spacing.sm },
-  save: { marginTop: spacing.xl },
-});
+const styles = StyleSheet.create({ save: { marginTop: spacing.xl } });
