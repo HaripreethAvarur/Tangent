@@ -5,7 +5,7 @@ from datetime import UTC, datetime  # to stamp the save
 
 from sqlalchemy import delete, insert, select, update  # the SQL commands we need
 
-from app.about.answer_text import fingerprint_of, text_for_matching, text_for_meaning  # texts for the judge and the model
+from app.about.answer_text import fingerprint_of, pieces_for_meaning, text_for_matching  # texts for the model and the judge
 from app.about.meaning_fingerprint import meaning_of  # the language model
 from app.database.connection import database_engine  # the shared database engine
 from app.database.tables.about_answer_table import about_answers_table  # where answers live
@@ -34,7 +34,7 @@ def work_out_meaning(user_id: int) -> None:
     answers = read_answers(user_id)
     if not answers:
         return
-    meaning = meaning_of(text_for_meaning(answers))  # answers only, never the shared question wording
+    meaning = meaning_of(pieces_for_meaning(answers))  # answers only, never the shared question wording
     if meaning is not None:
         with database_engine.begin() as connection:
             connection.execute(update(about_answers_table).where(about_answers_table.c.user_id == user_id)

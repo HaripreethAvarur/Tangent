@@ -8,10 +8,11 @@ from contextlib import asynccontextmanager  # FastAPI's standard way to run code
 from fastapi import FastAPI  # the app type
 
 from app.consent.expire_old_matches import expire_old_matches  # pending matches older than 120 s
+from app.demo.run_demo import demo_forever  # demo people for alpha testing
 from app.events.forget_ended_events import forget_ended_event_memberships  # events that are over
 from app.locations.delete_old_locations import delete_old_locations  # positions older than 120 s
 from app.safety.rate_limit import forget_quiet_keys  # rate limit memory
-from app.settings import CLEANUP_EVERY_SECONDS  # 30 seconds
+from app.settings import CLEANUP_EVERY_SECONDS, DEMO_PEOPLE_ENABLED  # 30 seconds, and whether demo people run
 from app.travel.forget_old_cities import forget_old_cities  # cities older than 12 hours
 
 
@@ -33,8 +34,11 @@ async def cleanup_forever() -> None:
 
 @asynccontextmanager
 async def run_cleanup_in_background(app: FastAPI) -> AsyncIterator[None]:
-    """Start the cleanup loop when the server starts and stop it when the server stops."""
-    cleanup_task = asyncio.create_task(cleanup_forever())  # starts running alongside the server
+    """Start the cleanup loop (and the demo people, when switched on) with the server, and stop them with it."""
+    tasks = [asyncio.create_task(cleanup_forever())]  # starts running alongside the server
+    if DEMO_PEOPLE_ENABLED:
+        tasks.append(asyncio.create_task(demo_forever()))
     yield  # the server handles requests while we wait here
-    cleanup_task.cancel()  # server is stopping
+    for task in tasks:
+        task.cancel()  # server is stopping
     # v4: Redis keys that expire on their own replace this loop.

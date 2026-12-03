@@ -7,6 +7,7 @@ from app.database.tables import about_answer_table  # noqa: F401  (imported for 
 from app.database.tables import block_table  # noqa: F401
 from app.database.tables import chat_message_table  # noqa: F401
 from app.database.tables import chat_read_mark_table  # noqa: F401
+from app.database.tables import demo_person_table  # noqa: F401
 from app.database.tables import city_presence_table  # noqa: F401
 from app.database.tables import event_membership_table  # noqa: F401
 from app.database.tables import event_table  # noqa: F401
@@ -16,6 +17,7 @@ from app.database.tables import login_token_table  # noqa: F401
 from app.database.tables import match_reason_table  # noqa: F401
 from app.database.tables import match_table  # noqa: F401
 from app.database.tables import matching_preference_table  # noqa: F401
+from app.database.tables import online_event_table  # noqa: F401
 from app.database.tables import pair_judgement_table  # noqa: F401
 from app.database.tables import report_table  # noqa: F401
 from app.database.tables import travel_setting_table  # noqa: F401

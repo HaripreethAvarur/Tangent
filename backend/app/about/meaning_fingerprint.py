@@ -12,15 +12,19 @@ loaded_model = None  # the model, once loaded
 model_lock = threading.Lock()
 
 
-def meaning_of(text: str) -> list[float] | None:
-    """The meaning numbers of a text, or None if the model cannot run here (matching then uses tags only)."""
+def meaning_of(pieces: list[str]) -> list[float] | None:
+    """The meaning numbers of someone's writing: the average of its pieces, so every answer counts, however long.
+    None if the model cannot run here (matching then uses tags only)."""
     global loaded_model
+    if not pieces:
+        return None  # nothing written
     try:
         with model_lock:
             if loaded_model is None:
                 from fastembed import TextEmbedding  # imported here so the server starts even without it
                 loaded_model = TextEmbedding(LANGUAGE_MODEL_NAME, cache_dir=LANGUAGE_MODEL_CACHE, threads=1)
-            return [float(number) for number in next(iter(loaded_model.embed([text])))]
+            piece_meanings = [list(piece_numbers) for piece_numbers in loaded_model.embed(pieces)]
+        return [float(sum(numbers) / len(piece_meanings)) for numbers in zip(*piece_meanings, strict=True)]  # average per number
     except Exception as problem:  # no model, no download, out of memory: never break saving answers
         print(f"Language model unavailable, matching by tags only: {problem}")
         return None

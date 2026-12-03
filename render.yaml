@@ -17,6 +17,8 @@ services:
         fromDatabase:
           name: tangent-db
           property: connectionString          # settings.py fixes the postgres:// prefix
+      - key: DEMO_PEOPLE_ENABLED              # alpha testing: 15 labelled demo people live on the server (docs/ALPHA_TEST.md)
+        value: "true"                         # set to "false" when real people use the server, or for your own fork
 
 databases:
   - name: tangent-db

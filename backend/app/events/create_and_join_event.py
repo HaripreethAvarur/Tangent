@@ -7,6 +7,7 @@ from sqlalchemy import Connection, delete, insert, select  # the SQL commands we
 from app.database.connection import database_engine  # the shared database engine
 from app.database.tables.event_membership_table import event_memberships_table  # who is in which event
 from app.database.tables.event_table import events_table  # event details
+from app.database.tables.online_event_table import online_events_table  # events without a distance limit
 from app.events.current_event import current_event_ids, describe_event  # my event, and its public details
 from app.events.join_code import clean_join_code, new_join_code  # readable codes
 
@@ -17,8 +18,9 @@ def put_user_in_event(connection: Connection, user_id: int, event_id: int) -> No
     connection.execute(insert(event_memberships_table).values(user_id=user_id, event_id=event_id, joined_at=datetime.now(UTC)))
 
 
-def create_event(user_id: int, name: str, duration_days: int) -> dict:
-    """Create an event, put its creator in it, and return its details including the join code."""
+def create_event(user_id: int, name: str, duration_days: int, is_online: bool = False) -> dict:
+    """Create an event, put its creator in it, and return its details including the join code.
+    In an online event everyone who joins can match, wherever they are."""
     with database_engine.begin() as connection:
         join_code = new_join_code()
         while connection.execute(select(events_table.c.id).where(events_table.c.join_code == join_code)).first():
@@ -26,6 +28,8 @@ def create_event(user_id: int, name: str, duration_days: int) -> dict:
         now = datetime.now(UTC)
         insert_result = connection.execute(insert(events_table).values(
             name=name, join_code=join_code, created_by_user_id=user_id, ends_at=now + timedelta(days=duration_days), created_at=now))
+        if is_online:
+            connection.execute(insert(online_events_table).values(event_id=insert_result.inserted_primary_key[0]))
         put_user_in_event(connection, user_id, insert_result.inserted_primary_key[0])
         return describe_event(connection, insert_result.inserted_primary_key[0])
 

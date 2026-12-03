@@ -4,6 +4,17 @@ All notable changes to Tangent. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-03: alpha test, online events, your own topics
+
+### Added
+- **Your own topics:** on About you, people add up to 5 topics of their own (a title and as much writing as they like) next to the fixed questions. They are matched by meaning like everything else, and stay private.
+- **Long writing is read in full:** the language model reads each answer separately, in pieces of about 120 words, and averages them. Before, it read only about the first 200 words of everything together.
+- **Speak instead of type:** a tip on About you points to the keyboard microphone, which works in every box in Expo Go.
+- **Online events:** a switch when creating an event. Attendees match wherever they are; the buzz says "at your online event" and never shows a distance. People outside the event never match its attendees.
+- **Demo people for alpha testing** (`DEMO_PEOPLE_ENABLED`): 15 personalities run by the server, always labelled "(demo)". 10 attend the online event `MEETUP`, taking turns being online; 5 stand at North Campus buildings and match only within 120 m. They say yes, send an opening message, reply in their own voice and accept friend requests.
+- `scripts/delete_all_accounts.py` empties the database after typing a confirmation.
+- [docs/ALPHA_TEST.md](docs/ALPHA_TEST.md): the alpha test plan.
+
 ## [2.3.2] - 2026-12-03: full health check
 
 ### Security

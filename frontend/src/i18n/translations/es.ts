@@ -15,6 +15,7 @@ export const spanish: Partial<Record<TranslationKey, string>> = {
   "welcome.createAccount": "Crear una cuenta",
   "welcome.haveAccount": "Ya tengo una cuenta",
   "buzz.someone": "Alguien {distance}",
+  "buzz.atOnlineEvent": "en tu evento en línea",
   "buzz.sharesOne": "comparte 1 de tus intereses",
   "buzz.sharesMany": "comparte {count} de tus intereses",
   "buzz.byAnswers": "parece tener mucho en común contigo",

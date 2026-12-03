@@ -33,7 +33,8 @@ export function CurrentEventCard({ event, onLeave }: Props) {
           <View key={position} style={styles.codeBox}><Text style={styles.codeCharacter}>{character}</Text></View>
         ))}
       </View>
-      <Text style={styles.explain}>While you are here, you only match with other attendees, anywhere within about 500 m.</Text>
+      <Text style={styles.explain}>{event.is_online ? "This is an online event: you match with other attendees wherever they are, and nobody sees a distance."
+        : "While you are here, you only match with other attendees, anywhere within about 500 m."}</Text>
       <Button title="Invite people" icon="share-outline" onPress={share} />
       <Button title="Leave event" variant="danger" icon="exit-outline" onPress={confirmLeave} />
     </Card>

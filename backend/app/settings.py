@@ -41,6 +41,9 @@ LANGUAGE_MODEL_NAME: str = os.environ.get("LANGUAGE_MODEL_NAME", "sentence-trans
 LANGUAGE_MODEL_CACHE: str = os.environ.get("LANGUAGE_MODEL_CACHE", "./model_cache")  # downloaded once, about 90 MB
 ANSWER_MATCH_THRESHOLD: float = number_setting("ANSWER_MATCH_THRESHOLD", 0.32)  # meaning similarity needed to match
 ANSWER_MAX_CHARACTERS: int = int(number_setting("ANSWER_MAX_CHARACTERS", 1500))  # per answer
+MAX_OWN_TOPICS: int = int(number_setting("MAX_OWN_TOPICS", 5))  # topics people add themselves, next to the fixed questions
+OWN_TOPIC_TITLE_MAX_CHARACTERS: int = 60  # for example "Formula 1" or "Learning Japanese"
+WORDS_PER_MEANING_PIECE: int = 120  # longer writing is read in pieces, because the model only reads about 200 words at once
 # Optional AI judge: any service speaking the common chat-completions format. Off unless all three are set.
 AI_JUDGE_BASE_URL: str = os.environ.get("AI_JUDGE_BASE_URL", "")  # for example the base address of a free tier
 AI_JUDGE_API_KEY: str = os.environ.get("AI_JUDGE_API_KEY", "")
@@ -65,6 +68,13 @@ LOGIN_ATTEMPTS_PER_EMAIL: int = 10  # wrong or right, per email and internet add
 LOGIN_ATTEMPTS_PER_ADDRESS: int = 50  # from one internet address across all emails, per window
 SIGNUPS_PER_ADDRESS: int = int(number_setting("SIGNUPS_PER_ADDRESS", 20))  # raise for a conference on shared Wi-Fi
 CHAT_MESSAGES_PER_MINUTE: int = 30  # per person, stops message flooding
+
+# Alpha testing: demo people who live on the server (see docs/ALPHA_TEST.md). Off unless switched on.
+DEMO_PEOPLE_ENABLED: bool = os.environ.get("DEMO_PEOPLE_ENABLED", "false") == "true"
+DEMO_EVERY_SECONDS: int = 10  # how often demo people refresh their position, answer buzzes and reply in chat
+DEMO_EVENT_CODE: str = os.environ.get("DEMO_EVENT_CODE", "MEETUP")  # the online demo event anyone can join
+DEMO_CAMPUS_RADIUS_METERS: int = 120  # demo people on campus match only this close, so each building buzzes on its own
+DEMO_NAME_SUFFIX: str = os.environ.get("DEMO_NAME_SUFFIX", " (demo)")  # shown after their first name, so nobody is fooled
 
 # Open source: the AGPL asks that people using a hosted copy can get its exact source code.
 SOURCE_CODE_URL: str = os.environ.get("SOURCE_CODE_URL", "https://github.com/HaripreethAvarur/Tangent")  # forks point to their own

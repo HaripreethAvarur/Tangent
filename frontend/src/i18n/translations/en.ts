@@ -14,6 +14,7 @@ export const english = {
   "welcome.createAccount": "Create an account",
   "welcome.haveAccount": "I already have an account",
   "buzz.someone": "Someone {distance}",
+  "buzz.atOnlineEvent": "at your online event",
   "buzz.sharesOne": "shares 1 of your interests",
   "buzz.sharesMany": "shares {count} of your interests",
   "buzz.byAnswers": "seems to have a lot in common with you",

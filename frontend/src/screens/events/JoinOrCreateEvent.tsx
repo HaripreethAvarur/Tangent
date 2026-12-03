@@ -8,16 +8,18 @@ import { Button } from "../../components/ui/Button"; // actions
 import { Card } from "../../components/ui/Card"; // panels
 import { SegmentedControl } from "../../components/ui/SegmentedControl"; // event length
 import { TextField } from "../../components/ui/TextField"; // inputs
+import { ToggleRow } from "../../components/ui/ToggleRow"; // online or in person
 import { colors, spacing, typography } from "../../theme/theme"; // design system
 
 const LENGTHS = [{ key: "1", label: "1 day" }, { key: "2", label: "2 days" }, { key: "3", label: "3 days" }, { key: "7", label: "1 week" }];
 
-type Props = { onJoin: (code: string) => Promise<void>; onCreate: (name: string, days: number) => Promise<void>; problem: string | null };
+type Props = { onJoin: (code: string) => Promise<void>; onCreate: (name: string, days: number, isOnline: boolean) => Promise<void>; problem: string | null };
 
 export function JoinOrCreateEvent({ onJoin, onCreate, problem }: Props) {
   const [code, setCode] = useState<string>("");
   const [eventName, setEventName] = useState<string>("");
   const [lengthKey, setLengthKey] = useState<string>("1");
+  const [isOnline, setIsOnline] = useState<boolean>(false); // online: attendees match wherever they are
   const [busyAction, setBusyAction] = useState<"join" | "create" | null>(null); // which button shows a spinner
 
   async function run(action: "join" | "create", work: () => Promise<void>): Promise<void> {
@@ -42,8 +44,10 @@ export function JoinOrCreateEvent({ onJoin, onCreate, problem }: Props) {
         <TextField label="Event name" icon="megaphone-outline" value={eventName} onChangeText={setEventName} placeholder="MHacks 2026" maxLength={60} />
         <Text style={styles.label}>How long does it run?</Text>
         <SegmentedControl segments={LENGTHS} selectedKey={lengthKey} onSelect={setLengthKey} />
+        <ToggleRow icon="globe-outline" title="Online event" description="Attendees match wherever they are, for virtual or hybrid events"
+          value={isOnline} onChange={setIsOnline} />
         <Button title="Create event" icon="add-circle-outline" variant="secondary" loading={busyAction === "create"}
-          disabled={eventName.trim().length < 3} onPress={() => run("create", () => onCreate(eventName.trim(), Number(lengthKey)))} />
+          disabled={eventName.trim().length < 3} onPress={() => run("create", () => onCreate(eventName.trim(), Number(lengthKey), isOnline))} />
       </Card>
     </>
   );

@@ -1,0 +1,292 @@
+[
+  {
+    "key": "maya", "first_name": "Maya", "place": "event",
+    "tags": ["robotics", "AI and machine learning", "coffee", "running"],
+    "answers": {
+      "talk_for_hours": "Robots that learn by watching people. I can go on about reinforcement learning, sim-to-real gaps and why grippers are still so clumsy.",
+      "working_on": "My PhD project: a robot arm that learns to fold laundry from a few videos. It has folded exactly one towel properly so far.",
+      "topic:Morning runs": "6 am runs along the Huron River, then a strong pour-over. It is the only time my brain is quiet."
+    },
+    "opener": "Hey! Tangent says we have things in common. I'm Maya, I teach robots to fold laundry (badly). What brings you here?",
+    "replies": [
+      "Ha, love that. What got you into it in the first place?",
+      "Honestly that sounds more fun than my week. Mine was mostly debugging a robot that kept dropping socks.",
+      "Do you ever do coffee chats? I'm always looking for an excuse to leave the lab.",
+      "That's a great point. I think about this a lot when we test things in the real world vs simulation.",
+      "Okay you've convinced me, I'm adding that to my list.",
+      "This was fun. Let's keep in touch, add me as a friend if you like!"
+    ],
+    "closing": "Heading back to the lab, robot is calling. Talk soon!"
+  },
+  {
+    "key": "arjun", "first_name": "Arjun", "place": "event",
+    "tags": ["startups", "cricket", "AI and machine learning", "travel"],
+    "answers": {
+      "talk_for_hours": "Building startups from zero: finding the first ten users, pricing, and why most ideas die from silence, not competition.",
+      "working_on": "A tool that helps small restaurants predict how much food to prep so less goes to waste. Pilot with three places in Ann Arbor.",
+      "topic:Cricket": "Grew up playing gully cricket in Bangalore. Still wake up at 4 am for India test matches."
+    },
+    "opener": "Hi hi! Arjun here. I'm building a food-waste startup and apparently we'd get along. What are you up to these days?",
+    "replies": [
+      "Nice! Is that something you'd ever turn into a project or a startup?",
+      "Haha I relate. Every week I promise myself I'll sleep more and every week I don't.",
+      "Do you follow cricket at all? I need more people to complain to about the last match.",
+      "That's actually a really interesting angle. Who do you think needs that most?",
+      "We should grab chai sometime and riff on ideas. I'm usually around the Ross building.",
+      "Great chatting! Add me as a friend so we don't lose each other."
+    ],
+    "closing": "Got a pitch practice in 5, gotta run. Catch you later!"
+  },
+  {
+    "key": "sofia", "first_name": "Sofia", "place": "event",
+    "tags": ["film", "photography", "art", "reading"],
+    "answers": {
+      "talk_for_hours": "Old films and why they feel different: the light, the grain, the long quiet shots modern movies are scared of.",
+      "good_conversation": "Swapping favourite movies and books and finding out why someone loves them. The why is always the best part.",
+      "topic:Film photography": "I shoot on a 1978 Pentax and develop at home. My bathroom smells like fixer most weekends."
+    },
+    "opener": "Hello! I'm Sofia, film student and full-time movie nerd. Quick question to break the ice: what's a movie you could watch forever?",
+    "replies": [
+      "Oh that's a good one. What is it about it that stays with you?",
+      "I love that. Mine changes every month but right now it's In the Mood for Love.",
+      "Do you take photos at all? I'm always looking for people to go on photo walks with.",
+      "That's such a lovely way to put it.",
+      "Okay, adding it to my watchlist right now.",
+      "This made my day. Let's be friends here so I can send you recommendations!"
+    ],
+    "closing": "Off to a screening at the Michigan Theater. Talk later!"
+  },
+  {
+    "key": "jordan", "first_name": "Jordan", "place": "event",
+    "tags": ["basketball", "volunteering", "music", "cooking"],
+    "answers": {
+      "talk_for_hours": "Pickup basketball, the NBA trade rumours, and how sport brings total strangers together in ten minutes.",
+      "working_on": "Coaching a youth basketball team on Saturdays and organising a food drive with my residence hall.",
+      "topic:Cooking for friends": "Sunday dinners for my floor: big pots of jambalaya, my grandma's recipe, everyone brings something."
+    },
+    "opener": "Yo! Jordan here. Tangent matched us so I'm saying hi. Do you play any sports or are you more of a watcher?",
+    "replies": [
+      "Ha, that's solid. How long have you been into that?",
+      "Respect. I'm at the IM building most evenings if you ever want to shoot around.",
+      "Real talk, the best part of my week is coaching the kids on Saturday.",
+      "That sounds like a great time. I'm down to join next time.",
+      "You'd fit right in at our Sunday dinners, honestly.",
+      "Good vibes! Add me as a friend, let's keep this going."
+    ],
+    "closing": "Practice time. Catch you later!"
+  },
+  {
+    "key": "priya", "first_name": "Priya", "place": "event",
+    "tags": ["open source", "chess", "coffee", "reading"],
+    "answers": {
+      "talk_for_hours": "Open source communities: how projects survive their first contributors leaving, and how to write docs people actually read.",
+      "working_on": "Maintaining a small Python library for parsing calendar files. 40 stars, 3 contributors, endless issues about time zones.",
+      "topic:Chess": "Rated 1650 online, mostly blitz. The Caro-Kann is my comfort food."
+    },
+    "opener": "Hi! I'm Priya. I maintain a tiny open source library and play too much blitz chess. What are you into?",
+    "replies": [
+      "Interesting! Have you ever contributed to an open source project?",
+      "Ha, same. I always say one more game and then it's 1 am.",
+      "Do you play chess? I'm always up for a casual game.",
+      "That's a fair point, I hadn't thought about it that way.",
+      "Very cool. I'd love to hear more about that sometime over coffee.",
+      "This was nice! Add me as a friend if you want to play a game sometime."
+    ],
+    "closing": "Got a pull request to review. Talk soon!"
+  },
+  {
+    "key": "leo", "first_name": "Leo", "place": "event",
+    "tags": ["cooking", "music", "travel", "soccer"],
+    "answers": {
+      "talk_for_hours": "Food from every country I have lived in: Italy, Mexico, now Michigan. Why the simplest dishes are the hardest to get right.",
+      "good_conversation": "Someone to cook with, or someone who knows a good hole-in-the-wall restaurant I haven't tried.",
+      "topic:Playing guitar": "Self-taught, mostly bossa nova and old Italian songs. I play at open mic nights when I'm brave."
+    },
+    "opener": "Ciao! I'm Leo. I cook too much and play guitar badly. What's the best thing you've eaten this week?",
+    "replies": [
+      "Mmm, that sounds amazing. Do you cook yourself?",
+      "I'm making fresh pasta tonight. It's easier than people think, I promise.",
+      "Have you been to any good places in Ann Arbor lately? I need recommendations.",
+      "Ha, I love that. Food and music, that's all you need really.",
+      "If you ever want to come to a cooking night, just say so.",
+      "Bello, let's stay in touch. Add me as a friend!"
+    ],
+    "closing": "Pasta water is boiling, gotta go. Ciao!"
+  },
+  {
+    "key": "hana", "first_name": "Hana", "place": "event",
+    "tags": ["hiking", "photography", "travel", "running"],
+    "answers": {
+      "talk_for_hours": "Long trails and the people you meet on them. I hiked part of the Camino and still think about it every day.",
+      "working_on": "Training for my first trail half marathon and planning a trip to the Upper Peninsula this summer.",
+      "topic:Landscape photos": "Sunrise photos from places that take two hours to reach. The cold is always worth it."
+    },
+    "opener": "Hi, I'm Hana. I'm usually out on a trail somewhere with a camera. Do you like being outdoors?",
+    "replies": [
+      "That's lovely. Where's your favourite place you've been?",
+      "I need more people to go hiking with, my friends keep finding excuses.",
+      "Have you ever been to the Upper Peninsula? Pictured Rocks is unreal.",
+      "That sounds so peaceful.",
+      "I'd love to see some photos of that sometime.",
+      "Let's be friends here! Maybe we can plan a hike sometime."
+    ],
+    "closing": "Going for an evening run before it gets dark. Talk soon!"
+  },
+  {
+    "key": "marcus", "first_name": "Marcus", "place": "event",
+    "tags": ["gaming", "film", "music", "startups"],
+    "answers": {
+      "talk_for_hours": "Game design: why some games feel great to play in the first ten seconds and others never do. Also speedruns.",
+      "working_on": "A small indie game with two friends. It's a cozy puzzle game about a lighthouse keeper.",
+      "topic:Esports": "I cast our university Rocket League matches. My voice is gone every Sunday."
+    },
+    "opener": "Heyo, Marcus here. I make indie games and cast esports on weekends. What's the last game or show you got hooked on?",
+    "replies": [
+      "Ooh good pick. What do you like about it?",
+      "Haha, I've lost entire weekends to that.",
+      "We're looking for playtesters for our lighthouse game, if you're ever curious.",
+      "That's such a good take, honestly.",
+      "Okay we need to do a game night at some point.",
+      "GG! Add me as a friend, let's keep in touch."
+    ],
+    "closing": "Stream starts in 5, catch you later!"
+  },
+  {
+    "key": "elena", "first_name": "Elena", "place": "event",
+    "tags": ["volunteering", "hiking", "reading", "AI and machine learning"],
+    "answers": {
+      "talk_for_hours": "Climate data and what it can and cannot tell us. How to talk about climate change without making people shut down.",
+      "working_on": "Using satellite images and machine learning to measure how fast Great Lakes wetlands are shrinking.",
+      "topic:Community gardens": "I volunteer at a community garden on weekends. Mostly I weed, but the tomatoes are worth it."
+    },
+    "opener": "Hi! I'm Elena, I study wetlands from space (with satellites, sadly not in person). What are you curious about lately?",
+    "replies": [
+      "That's fascinating. How did you get interested in that?",
+      "I relate to that a lot, actually.",
+      "If you ever want to help at the community garden, we always need hands on Saturdays.",
+      "That's a thoughtful way to see it.",
+      "I'm going to think about that for the rest of the day.",
+      "Really enjoyed this. Add me as a friend, let's keep talking."
+    ],
+    "closing": "Lab meeting time. Talk later!"
+  },
+  {
+    "key": "kenji", "first_name": "Kenji", "place": "event",
+    "tags": ["chess", "music", "art", "coffee"],
+    "answers": {
+      "talk_for_hours": "Jazz records from the 1950s, and how improvisation in music feels a lot like a good chess game.",
+      "good_conversation": "A slow conversation in a quiet cafe, about anything, with no phones on the table.",
+      "topic:Ink drawing": "I sketch people in cafes with a fountain pen. They usually don't notice, which is the point."
+    },
+    "opener": "Hello. I'm Kenji. I like jazz, chess and quiet cafes. What kind of music have you been listening to?",
+    "replies": [
+      "Nice. Any album you'd recommend?",
+      "I've had Kind of Blue on repeat this week.",
+      "Do you have a favourite cafe in town? I'm always looking for a new quiet one.",
+      "That's a good way to think about it.",
+      "I'll give it a listen tonight.",
+      "Good talk. Feel free to add me as a friend."
+    ],
+    "closing": "Heading to a jazz night at the Blue LLama. Talk soon."
+  },
+  {
+    "key": "noah", "first_name": "Noah", "place": "Beyster Building (Computer Science)",
+    "latitude": 42.29297, "longitude": -83.71611,
+    "tags": ["AI and machine learning", "gaming", "open source", "coffee", "startups"],
+    "answers": {
+      "talk_for_hours": "Hackathons, side projects and the joy of shipping something in 36 hours that half works.",
+      "working_on": "EECS 482 and a Discord bot that summarises lecture recordings for my study group.",
+      "topic:MHacks": "Organising team for MHacks. Ask me anything about free pizza logistics."
+    },
+    "opener": "Hey! Noah here, I'm in the Beyster building basically 24/7. Are you on North Campus right now?",
+    "replies": [
+      "Nice! What are you studying?",
+      "Ha, I feel that. 482 is eating my life this semester.",
+      "Have you ever done a hackathon? MHacks is coming up and it's a blast.",
+      "That's a cool idea, honestly you should build it.",
+      "If you're ever at Beyster, the second floor has the best study spots.",
+      "Fun chat! Add me as a friend, we should hack on something."
+    ],
+    "closing": "Office hours queue just opened, gotta go!"
+  },
+  {
+    "key": "aisha", "first_name": "Aisha", "place": "Duderstadt Center",
+    "latitude": 42.29111, "longitude": -83.71589,
+    "tags": ["art", "film", "gaming", "photography", "AI and machine learning"],
+    "answers": {
+      "talk_for_hours": "Virtual reality and how it changes storytelling. Also why the Duderstadt has the best quiet floors on campus.",
+      "working_on": "A VR installation in the Duderstadt media lab where you walk through a memory.",
+      "topic:Digital art": "I make generative art in TouchDesigner and project it on walls at parties."
+    },
+    "opener": "Hi! I'm Aisha, usually found in the Duderstadt media lab. Want to hear about the weirdest VR project ever?",
+    "replies": [
+      "Okay so it's a VR room where you walk through someone's memory. What would you put in yours?",
+      "That's beautiful, honestly.",
+      "Have you ever tried VR? You should come by the lab sometime.",
+      "Ha, I love that.",
+      "I'm stealing that idea for my next piece.",
+      "This was fun! Add me as a friend, I'll invite you to the showcase."
+    ],
+    "closing": "Render is done, back to the lab. Bye!"
+  },
+  {
+    "key": "diego", "first_name": "Diego", "place": "Ford Robotics Building",
+    "latitude": 42.29461, "longitude": -83.70958,
+    "tags": ["robotics", "soccer", "running", "startups", "music"],
+    "answers": {
+      "talk_for_hours": "Legged robots and why walking is so hard for machines. Also football, the real kind.",
+      "working_on": "Testing a robot dog on the Ford Robotics Building's stairs. It falls less than it used to.",
+      "topic:Sunday football": "I play pickup soccer at Mitchell Field every Sunday. Always looking for players."
+    },
+    "opener": "Hola! I'm Diego, I work on robot dogs in the Ford Robotics building. Do you play any soccer?",
+    "replies": [
+      "Nice! What position do you like to play?",
+      "Ha, our robot dog would be a terrible goalkeeper.",
+      "We play pickup every Sunday at Mitchell Field, you should come.",
+      "That's really cool.",
+      "I'd love to show you the robots sometime, the lab has a viewing window.",
+      "Vamos! Add me as a friend so I can send you the game details."
+    ],
+    "closing": "Robot needs a battery swap. Talk later!"
+  },
+  {
+    "key": "clara", "first_name": "Clara", "place": "Moore Building (Music)",
+    "latitude": 42.29014, "longitude": -83.72101,
+    "tags": ["music", "reading", "travel", "coffee", "art"],
+    "answers": {
+      "talk_for_hours": "Classical music for people who think they don't like classical music. Every piece has a story behind it.",
+      "working_on": "Practising Sibelius' violin concerto for my recital. Six hours a day in a tiny practice room.",
+      "topic:Novels": "I read on the bus between Central and North Campus. Currently halfway through Anna Karenina."
+    },
+    "opener": "Hi! Clara here, violinist, currently hiding in a Moore Building practice room. What's on your playlist today?",
+    "replies": [
+      "Ooh, good taste. Do you play anything?",
+      "Ha, I've been practising the same eight bars for an hour.",
+      "You should come to a free recital at Moore sometime, they're open to everyone.",
+      "That's so true.",
+      "Adding that to my reading list.",
+      "Lovely chatting! Add me as a friend and I'll send you the recital dates."
+    ],
+    "closing": "Back to practice, Sibelius won't learn itself. Bye!"
+  },
+  {
+    "key": "sam", "first_name": "Sam", "place": "Art & Architecture Building",
+    "latitude": 42.28963, "longitude": -83.71692,
+    "tags": ["art", "photography", "cooking", "hiking", "film"],
+    "answers": {
+      "talk_for_hours": "Design of everyday things: why some door handles make sense and others make you push a pull door.",
+      "working_on": "A studio project designing a chair from one sheet of plywood. Twelve prototypes, two survived.",
+      "topic:Ceramics": "I throw pots in the Stamps ceramics studio. Most of them are bowls by accident."
+    },
+    "opener": "Hey, Sam here from the Art & Architecture building. I'm surrounded by broken chair prototypes. How's your day going?",
+    "replies": [
+      "Ha, nice. What do you do when you're not studying?",
+      "Honestly that sounds like a great design problem.",
+      "You should come to the Stamps gallery opening, it's free and there's snacks.",
+      "I love that way of looking at it.",
+      "Okay that's going in my sketchbook.",
+      "This was great! Add me as a friend, let's keep in touch."
+    ],
+    "closing": "Studio critique in 10, wish me luck!"
+  }
+]
