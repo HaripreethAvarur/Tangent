@@ -16,7 +16,7 @@ import { DiscoveryCard } from "./DiscoveryCard"; // the radar card
 
 const PRIVACY_POINTS = [ // what is and is not shared, in plain words
   { icon: "eye-off-outline" as const, text: "Others only ever see a rough distance, never where you are." },
-  { icon: "time-outline" as const, text: "Your position is deleted after 2 minutes." },
+  { icon: "time-outline" as const, text: "Your position stops being used for matching after 2 minutes." },
   { icon: "lock-closed-outline" as const, text: "Your name is revealed only if you both say yes." },
 ];
 
@@ -29,7 +29,7 @@ export function DiscoverScreen() {
     <Screen title={`Hi ${profile?.first_name ?? "there"}`} subtitle={eventName ? `At ${eventName}` : "Campus mode"}>
       <DiscoveryCard />
       <AboutYouPrompt />
-      <Pressable onPress={() => navigation.navigate("Events")}>
+      <Pressable accessibilityRole="button" onPress={() => navigation.navigate("Events")} style={({ pressed }) => pressed && styles.pressed}>
         <Card style={styles.modeCard}>
           <View style={styles.modeIcon}><Ionicons name={eventName ? "ticket" : "school-outline"} size={22} color={colors.brand} /></View>
           <View style={styles.flex}>
@@ -42,7 +42,7 @@ export function DiscoverScreen() {
       <Card style={styles.gap}>
         <View style={styles.row}>
           <Text style={[styles.cardTitle, styles.flex]}>Your interests</Text>
-          <Pressable onPress={() => navigation.navigate("EditInterests")} hitSlop={8}><Text style={styles.link}>Edit</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Edit interests" onPress={() => navigation.navigate("EditInterests")} hitSlop={8}><Text style={styles.link}>Edit</Text></Pressable>
         </View>
         <View style={styles.tags}>{profile?.interest_tags.map((tag) => <Chip key={tag} tag={tag} small />)}</View>
       </Card>
@@ -52,6 +52,7 @@ export function DiscoverScreen() {
 }
 
 const styles = StyleSheet.create({
+  pressed: { opacity: 0.78 }, // feedback while the event card is held
   modeCard: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   modeIcon: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.brandSoft, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },

@@ -623,6 +623,28 @@ Tangent's original idea was that people describe themselves in their own words a
 
 ---
 
+## Version 2.3.1: polish and a safer discovery switch
+
+### Goal
+The owner redesigned the look of the app and reworked how the discovery switch and the location loop behave. This version reviews those changes, keeps them, and brings the files back in line with the project's code rules.
+
+### What changed
+- Look: new palette in `theme.ts` (deeper violet, darker muted text for better contrast, a dark `backgroundHero` gradient), cards with a thin border, bigger screen titles, a tab bar with a highlighted pill and a fade between tabs, buttons that shrink when pressed (still with reduce motion) and a 44 point minimum for small buttons. The welcome screen and bottom sheets scroll on small phones.
+- Radar card: a status pill announced by screen readers; the radar shows still rings and crosshairs and pulses only when discovery is live, the Discover tab is visible and the app is in front.
+- Discovery switch and location loop: the switch is paused and locked until the remembered choice loads; pausing switches sharing off immediately (through a ref the loop reads right before each send), waits for a send already on its way and then calls `DELETE /location`; the loop schedules the next round only after the last one ends, so two sends never overlap. Permission is checked again when the app returns from Settings.
+- Reveal: if loading the new connection fails, the id is forgotten so the next check retries.
+- Two new tests for the switch: a GPS reading that arrives after pausing is not sent, and pausing waits for a send in flight before deleting.
+
+### Tidy up after review
+- `LocationContext.tsx` had grown to 101 lines. It is now four files: `useDiscoveryPreference.ts` (load the switch), `change_discovery.ts` (turn it on or off), `useLocationPermission.ts` and the provider itself. The reveal lookup moved to `reveal_details.ts`, and the radar card words to `discovery_status_text.ts` (with its own test).
+- File descriptions and line comments restored where they were missing; the new colours moved into `theme.ts` with names.
+- Press and hold on the radar was limited to development builds, which would have broken the solo test on a published app (Expo Go runs a production bundle). It works everywhere again.
+
+### Result
+- App: typecheck, ESLint and 20 tests pass. No backend change.
+
+---
+
 ## What is left
 
 Everything that can be built and checked from the code is done. What remains needs a person, a phone or an account:

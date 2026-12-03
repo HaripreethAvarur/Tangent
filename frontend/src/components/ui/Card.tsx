@@ -11,5 +11,5 @@ export function Card({ children, style }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg, ...shadow.card },
+  card: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, /* thin edge so cards stand out on any screen */ padding: spacing.lg, ...shadow.card },
 });

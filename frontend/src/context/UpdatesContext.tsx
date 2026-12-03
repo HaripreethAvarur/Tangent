@@ -4,9 +4,10 @@ import * as Haptics from "expo-haptics"; // celebratory feel
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"; // React tools
 import { Vibration } from "react-native"; // the buzz
 
-import { ConnectedMatch, getConnectedMatches, PendingMatch } from "../server_calls/match_calls"; // reveal details
+import { ConnectedMatch, PendingMatch } from "../server_calls/match_calls"; // match shapes
 import { getUpdates, Updates } from "../server_calls/updates_calls"; // GET /updates
 import { useAuth } from "./AuthContext"; // the login token
+import { revealDetails } from "./reveal_details"; // name and tags for the reveal
 import { useAppIsActive } from "./useAppIsActive"; // stop in the background
 
 const CHECK_EVERY_MILLISECONDS = 5_000; // 5 seconds while the app is open
@@ -46,10 +47,11 @@ export function UpdatesProvider({ children }: { children: React.ReactNode }) {
     const brandNewId = latest.connection_ids.find((id) => !isFirstCheck && !knownConnectionIds.current!.has(id));
     knownConnectionIds.current = new Set(latest.connection_ids);
     if (brandNewId !== undefined) {
-      const details = (await getConnectedMatches(loginToken)).find((connection) => connection.id === brandNewId);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      const details = await revealDetails(loginToken, brandNewId, knownConnectionIds.current);
+      if (!details) return; // nothing to show yet; a failed load is retried on the next check
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined); // haptics can fail quietly
       setCurrentBuzz(null); // iOS shows one sheet at a time: the reveal replaces the buzz
-      setNewConnection(details ?? null);
+      setNewConnection(details);
     }
   }, [loginToken]);
 

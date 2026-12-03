@@ -1,17 +1,18 @@
 // Discovery: while the app is open and discovery is on, send GPS every 15 seconds. Pausing deletes it on the server.
 
-import * as Location from "expo-location"; // GPS access on the phone
-import { createContext, useContext, useEffect, useState } from "react"; // React tools
+import { createContext, useContext, useRef } from "react"; // React tools
 
-import { readDiscoverable, saveDiscoverable } from "../saved_login/discoverable_preference"; // remembered switch
-import { stopSharingLocation } from "../server_calls/location_calls"; // DELETE /location
 import { useAuth } from "./AuthContext"; // the login token
+import { changeDiscovery } from "./change_discovery"; // the switch, on or off
 import { useAppIsActive } from "./useAppIsActive"; // stop in the background
+import { useDiscoveryPreference } from "./useDiscoveryPreference"; // remembered switch
 import { Coordinates, useLocationLoop } from "./useLocationLoop"; // the 15 second loop
+import { Permission, useLocationPermission } from "./useLocationPermission"; // may we use GPS
 
 type LocationValue = {
   isDiscoverable: boolean;
-  permission: "unknown" | "granted" | "denied";
+  isChangingDiscovery: boolean; // true while the switch is loading or saving
+  permission: Permission;
   coordinates: Coordinates | null; // last GPS reading, used for the city too
   lastSentAt: Date | null;
   problem: string | null;
@@ -24,27 +25,19 @@ const LocationContext = createContext<LocationValue | null>(null);
 export function LocationProvider({ children }: { children: React.ReactNode }) {
   const { loginToken } = useAuth();
   const isActive = useAppIsActive();
-  const [isDiscoverable, setIsDiscoverable] = useState<boolean>(true);
-  const [permission, setPermission] = useState<LocationValue["permission"]>("unknown");
+  const preference = useDiscoveryPreference();
+  const { permission, askPermission } = useLocationPermission(isActive, preference.setPreferenceProblem);
+  const upload = useRef<Promise<void> | null>(null); // the send in flight, so a pause can wait for it
 
-  useEffect(() => { // remembered switch and current permission, without asking yet
-    readDiscoverable().then(setIsDiscoverable);
-    Location.getForegroundPermissionsAsync().then((answer) => setPermission(answer.granted ? "granted" : answer.canAskAgain ? "unknown" : "denied"));
-  }, []);
-
-  const { coordinates, lastSentAt, problem } = useLocationLoop(loginToken, isActive && permission === "granted", isDiscoverable);
+  const { coordinates, lastSentAt, problem, resetStatus } = useLocationLoop(
+    loginToken, isActive && permission === "granted", preference.isDiscoverable, upload, preference.sharingEnabled,
+  );
 
   const value: LocationValue = {
-    isDiscoverable, permission, coordinates, lastSentAt, problem,
-    setDiscoverable: async (newValue) => {
-      setIsDiscoverable(newValue);
-      await saveDiscoverable(newValue);
-      if (!newValue) await stopSharingLocation(loginToken).catch(() => undefined); // forget me on the server now
-    },
-    askPermission: async () => {
-      const answer = await Location.requestForegroundPermissionsAsync();
-      setPermission(answer.granted ? "granted" : "denied");
-    },
+    isDiscoverable: preference.isDiscoverable, isChangingDiscovery: preference.isChangingDiscovery, permission, coordinates, lastSentAt,
+    problem: preference.preferenceProblem ?? (preference.isDiscoverable ? problem : null), // send errors matter only while discoverable
+    setDiscoverable: (newValue) => changeDiscovery(newValue, { ...preference, loginToken, upload, resetStatus }),
+    askPermission,
   };
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;
 }
