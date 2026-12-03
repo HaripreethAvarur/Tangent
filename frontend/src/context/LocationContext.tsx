@@ -10,6 +10,7 @@ import { Coordinates, useLocationLoop } from "./useLocationLoop"; // the 15 seco
 import { Permission, useLocationPermission } from "./useLocationPermission"; // may we use GPS
 
 type LocationValue = {
+  hasLoadedPreference: boolean; // false for a moment at launch
   isDiscoverable: boolean;
   isChangingDiscovery: boolean; // true while the switch is loading or saving
   permission: Permission;
@@ -34,7 +35,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value: LocationValue = {
-    isDiscoverable: preference.isDiscoverable, isChangingDiscovery: preference.isChangingDiscovery, permission, coordinates, lastSentAt,
+    hasLoadedPreference: preference.hasLoadedPreference, isDiscoverable: preference.isDiscoverable, isChangingDiscovery: preference.isChangingDiscovery, permission, coordinates, lastSentAt,
     problem: preference.preferenceProblem ?? (preference.isDiscoverable ? problem : null), // send errors matter only while discoverable
     setDiscoverable: (newValue) => changeDiscovery(newValue, { ...preference, loginToken, upload, resetStatus }),
     askPermission,

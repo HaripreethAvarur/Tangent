@@ -4,6 +4,19 @@ All notable changes to Tangent. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [2.3.2] - 2026-12-03: full health check
+
+### Security
+- Server: FastAPI 0.115.6 to 0.165.1, which brings Starlette 0.41.3 to 1.10.0 and closes 14 known Starlette advisories; pytest 8.3.4 to 9.2.0 (one advisory). `pip-audit` now reports no known vulnerabilities.
+- App: cross-spawn updated (critical advisory, Windows only), and Expo's fingerprint tool pinned to minimatch 11 (moderate advisory). `npm audit --omit=dev` now reports no known vulnerabilities in anything the app ships with.
+
+### Fixed
+- The radar card no longer shows "Discovery paused" for a moment at launch; it says "Getting ready" until the saved switch is read.
+- Build leftovers of `tangent-core` (`build/`, `*.egg-info`) were committed by mistake; they are removed and ignored.
+
+### Changed
+- Expo 58.1.1 and expo-location 58.0.24, the versions Expo Go expects.
+
 ## [2.3.1] - 2026-12-03: polish and safer discovery switch
 
 ### Changed
