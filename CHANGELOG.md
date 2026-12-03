@@ -4,6 +4,11 @@ All notable changes to Tangent. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-03: one buzz at a time
+
+### Fixed
+- When several buzzes arrived together (for example at an event), the next status check replaced the buzz on screen before the person could answer it. A new buzz now waits until the sheet on screen is closed, and each buzz still appears only once.
+
 ## [2.4.0] - 2026-12-03: alpha test, online events, your own topics
 
 ### Added

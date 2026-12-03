@@ -700,6 +700,12 @@ Test Tangent in the real world before outside users (an alpha test, run by the t
 
 ---
 
+## Version 2.4.1: one buzz at a time
+
+Found while planning the demo video: standing about 110 m from the Duderstadt Center, a person can be buzzed by two people at once, and the online demo event often sends two or three buzzes together. The app showed the oldest new buzz, but 5 seconds later the next check showed the following one in its place, so the first could not be answered. `useMatchSheets.ts` now keeps one sheet (a buzz or a reveal) on screen at a time; the next buzz pops up after it is closed. A test covers the order and that each buzz appears once. App: 23 tests pass.
+
+---
+
 ## What is left
 
 Everything that can be built and checked from the code is done. What remains needs a person, a phone or an account:
