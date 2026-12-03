@@ -645,6 +645,32 @@ The owner redesigned the look of the app and reworked how the discovery switch a
 
 ---
 
+## Version 2.3.2: full health check
+
+### Goal
+Make sure nothing is wrong anywhere before the final hand in: every test, every rule, every dependency, the live server and the published app.
+
+### What was checked
+- Backend: 89 tests on SQLite and on PostgreSQL, ruff, `tangent-core` tests (12), a real server started and answering `/v1/health`, `/docs` and `/openapi.json`.
+- App: typecheck, ESLint, 20 tests, `expo install --check`, Expo doctor (18 of 20 checks pass; the other 2 need Expo's servers, which the cluster could not reach).
+- Live: `/v1/health` and the end-to-end script against Render (buzz, yes plus yes, reveal, chat, cooldown) all pass, and the published app's server address is the Render URL.
+- Whole repository: no file over 60 code lines, every file has a description, no em dashes, no secrets tracked.
+- Dependencies: `pip-audit` and `npm audit`.
+
+### Problems and what was done
+1. **Starlette 0.41.3 (under FastAPI) had 14 known advisories, pytest one.** Upgraded FastAPI to 0.165.1 (Starlette 1.10.0) and pytest to 9.2.0; all tests pass on both databases with no code change.
+2. **cross-spawn (critical, Windows only) and minimatch (moderate) in app tooling.** cross-spawn updated; Expo's fingerprint tool pinned to minimatch 11 with an npm override, and the fingerprint tool checked to still work. Nothing the app ships with has a known advisory now.
+3. **18 moderate advisories remain in test tooling only** (glob and minimatch inside Jest). Forcing newer versions into Jest produced mismatched installs, which is riskier than the advisory (it needs a hostile file pattern on a developer's own machine), so this waits for Jest's own update.
+4. **`tests/test_ai_judge.py` was 65 lines.** The contact details test moved to `tests/test_contact_details_removed.py` (the privacy promise link was updated) and a shared helper to `signup_helper.py`.
+5. **Build leftovers of `tangent-core` were tracked by git**; removed and added to `.gitignore`.
+6. **The radar card said "Discovery paused" for a moment at launch.** It now says "Getting ready" until the saved switch is read (covered by a test).
+7. **Why the live server version did not change after 2.3.1:** Render only redeploys when files under `backend/` change. 2.3.1 was app only.
+
+### Result
+- Backend: 89 tests on SQLite and PostgreSQL, ruff clean, no known vulnerabilities. App: typecheck, ESLint and 20 tests pass, no known vulnerabilities in shipped packages.
+
+---
+
 ## What is left
 
 Everything that can be built and checked from the code is done. What remains needs a person, a phone or an account:

@@ -1,13 +1,15 @@
 // The words on the radar card: a short status, a headline and one line of detail, for each discovery state.
 
-type DiscoveryState = { hasPermission: boolean; isDiscoverable: boolean; problem: string | null; lastSentAt: Date | null };
+type DiscoveryState = { hasLoadedPreference: boolean; hasPermission: boolean; isDiscoverable: boolean; problem: string | null; lastSentAt: Date | null };
 
 type StatusText = { isLive: boolean; status: string; headline: string; detail: string };
 
-export function discoveryStatusText({ hasPermission, isDiscoverable, problem, lastSentAt }: DiscoveryState): StatusText {
+export function discoveryStatusText({ hasLoadedPreference, hasPermission, isDiscoverable, problem, lastSentAt }: DiscoveryState): StatusText {
   const isLive = isDiscoverable && hasPermission && !!lastSentAt && !problem; // a location reached the server and nothing is wrong
   if (!hasPermission) return { isLive, status: "Location access", headline: "Find people nearby",
     detail: "Allow location while using Tangent to find people with shared interests." };
+  if (!hasLoadedPreference) return { isLive, status: "Starting", headline: "Getting ready", // not "paused" while the saved switch loads
+    detail: "Checking whether discovery is on." };
   if (!isDiscoverable) return { isLive, status: "Paused", headline: "Discovery paused",
     detail: "Tangent won't send new locations while discovery is paused." };
   if (problem) return { isLive, status: "Connection issue", headline: "Discovery interrupted",

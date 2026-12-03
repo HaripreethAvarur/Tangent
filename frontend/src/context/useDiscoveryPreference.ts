@@ -7,6 +7,7 @@ import { readDiscoverable } from "../saved_login/discoverable_preference"; // re
 export function useDiscoveryPreference() {
   const [isDiscoverable, setIsDiscoverable] = useState(false); // paused until the saved choice has loaded
   const [isChangingDiscovery, setIsChangingDiscovery] = useState(true); // switch locked while loading or changing
+  const [hasLoadedPreference, setHasLoadedPreference] = useState(false); // false only at launch, before the saved choice is read
   const [preferenceProblem, setPreferenceProblem] = useState<string | null>(null); // a readable message, or none
   const sharingEnabled = useRef(false); // read by the location loop right before each send
   const changing = useRef(true); // blocks a second tap while a change is still running
@@ -22,12 +23,13 @@ export function useDiscoveryPreference() {
     }).finally(() => {
       if (cancelled) return;
       changing.current = false; // the switch can be used now
+      setHasLoadedPreference(true);
       setIsChangingDiscovery(false);
     });
     return () => { cancelled = true; };
   }, []);
 
-  return { isDiscoverable, setIsDiscoverable, isChangingDiscovery, setIsChangingDiscovery, preferenceProblem, setPreferenceProblem, sharingEnabled, changing };
+  return { hasLoadedPreference, isDiscoverable, setIsDiscoverable, isChangingDiscovery, setIsChangingDiscovery, preferenceProblem, setPreferenceProblem, sharingEnabled, changing };
 }
 
 export type DiscoveryPreference = ReturnType<typeof useDiscoveryPreference>; // what change_discovery.ts works with

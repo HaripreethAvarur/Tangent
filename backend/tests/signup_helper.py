@@ -75,3 +75,10 @@ def send_chat(headers: dict[str, str], match_id: int, text: str) -> httpx.Respon
 def read_chat(headers: dict[str, str], match_id: int, after_id: int = 0) -> httpx.Response:
     """Read chat messages newer than after_id and return the raw response."""
     return test_client.get(f"/chat/{match_id}/messages", headers=headers, params={"after_id": after_id})
+
+
+def sign_up_and_write(first_name: str, interest_tag: str, text: str) -> dict[str, str]:
+    """Sign up with one tag and answer the first About you question with the given text."""
+    headers = sign_up_with_tags(first_name, [interest_tag])
+    test_client.put("/about", headers=headers, json={"answers": {"talk_for_hours": text}})  # saved and turned into meaning
+    return headers

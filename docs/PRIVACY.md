@@ -35,7 +35,7 @@ Tangent's whole point is meeting people nearby, so it handles sensitive data: wh
 
 **What you write stays private**
 - A buzz never carries anything you wrote, and nor does a match after both say yes: `tests/test_about_you_matching.py::test_people_who_write_about_similar_things_match_without_shared_tags`
-- Contact details are removed before your writing reaches the language model or a judge: `tests/test_ai_judge.py::test_contact_details_never_reach_the_language_model_or_judge`
+- Contact details are removed before your writing reaches the language model or a judge: `tests/test_contact_details_removed.py::test_contact_details_never_reach_the_language_model_or_judge`
 - The judge gets no names, and its reason is revealed only after both say yes: `tests/test_ai_judge.py::test_the_judge_decides_and_its_reason_is_revealed_only_after_both_say_yes`
 - Writing designed to game the judge cannot create a match with someone unrelated: `tests/test_ai_judge.py::test_manipulative_text_cannot_create_a_match_with_unrelated_people`
 - Your answers are in your data export and can be cleared any time: `tests/test_about_you_matching.py::test_answers_are_checked_kept_private_and_in_my_export`

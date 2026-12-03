@@ -16,11 +16,11 @@ import { discoveryStatusText } from "./discovery_status_text"; // the words for 
 import { RadarPulse } from "./RadarPulse"; // the animated radar
 
 export function DiscoveryCard() {
-  const { isDiscoverable, isChangingDiscovery, permission, coordinates, lastSentAt, problem, setDiscoverable, askPermission } = useLocationSharing();
+  const { hasLoadedPreference, isDiscoverable, isChangingDiscovery, permission, coordinates, lastSentAt, problem, setDiscoverable, askPermission } = useLocationSharing();
   const isFocused = useIsFocused(); // animate only while the Discover tab is visible
   const isActive = useAppIsActive(); // and only while the app is in front
   const hasPermission = permission === "granted";
-  const { isLive, status, headline, detail } = discoveryStatusText({ hasPermission, isDiscoverable, problem, lastSentAt });
+  const { isLive, status, headline, detail } = discoveryStatusText({ hasLoadedPreference, hasPermission, isDiscoverable, problem, lastSentAt });
 
   function showTestingDetails(): void { // press and hold the radar: coordinates for scripts/fake_nearby_user.py
     Alert.alert("Testing details", coordinates ? `Latitude ${coordinates.latitude.toFixed(5)}\nLongitude ${coordinates.longitude.toFixed(5)}` : "No GPS reading yet");
