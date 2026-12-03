@@ -1,4 +1,4 @@
-"""Keeps the online demo event running (code MEETUP by default), with every event persona in it."""
+"""Keeps the online demo event running (JacHacks, code JACHAX by default), with every event persona in it."""
 
 from datetime import UTC, datetime, timedelta  # event end times
 
@@ -11,9 +11,7 @@ from app.demo.personas import PERSONAS, is_event_persona  # who attends
 from app.events.create_and_join_event import put_user_in_event  # join, leaving any other event
 from app.events.current_event import current_event_ids  # who is already in it
 from app.events.join_code import clean_join_code  # the code exactly as joining compares it
-from app.settings import DEMO_EVENT_CODE, EVENT_MAX_DAYS  # "MEETUP", 7 days
-
-DEMO_EVENT_NAME = "Tangent Alpha Meetup"
+from app.settings import DEMO_EVENT_CODE, DEMO_EVENT_NAME, EVENT_MAX_DAYS  # "JACHAX", "JacHacks", 7 days
 
 
 def ensure_demo_event(user_ids: dict[str, int]) -> None:
@@ -30,7 +28,7 @@ def ensure_demo_event(user_ids: dict[str, int]) -> None:
             return  # a real person's event happens to use this code: leave it alone
         else:
             event_id = event.id
-            connection.execute(update(events_table).where(events_table.c.id == event_id).values(ends_at=ends_at))  # never ends
+            connection.execute(update(events_table).where(events_table.c.id == event_id).values(ends_at=ends_at, name=DEMO_EVENT_NAME))  # never ends
         current = current_event_ids(connection, attendees)
         for attendee_id in attendees:
             if current[attendee_id] != event_id:

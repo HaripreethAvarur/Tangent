@@ -47,7 +47,7 @@ Set these on your host (Render: service, Environment). All are optional; the def
 | `AI_JUDGE_MATCH_SCORE` | 60 | The judge's score (0 to 100) needed for a match |
 | `MAX_OWN_TOPICS` | 5 | How many topics of their own people can add on the About you screen |
 | `DEMO_PEOPLE_ENABLED` | false | `true` runs 15 labelled demo people for alpha testing (see [ALPHA_TEST.md](ALPHA_TEST.md)). The Render blueprint switches it on; set it to `false` for a server real people use |
-| `DEMO_EVENT_CODE`, `DEMO_NAME_SUFFIX` | `MEETUP`, " (demo)" | The demo event's join code, and what follows every demo person's first name |
+| `DEMO_EVENT_CODE`, `DEMO_EVENT_NAME`, `DEMO_NAME_SUFFIX` | `JACHAX`, JacHacks, " (demo)" | The demo event's join code and name, and what follows every demo person's first name |
 | `SOURCE_CODE_URL` | this repository | **Required for forks under the AGPL:** the link to *your* source code, shown in the app's Profile tab and at `/v1/source` |
 | `WEB_CONCURRENCY` | 1 | More server processes on a bigger plan |
 

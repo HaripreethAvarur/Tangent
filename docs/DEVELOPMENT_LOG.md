@@ -706,6 +706,14 @@ Found while planning the demo video: standing about 110 m from the Duderstadt Ce
 
 ---
 
+## Version 2.4.2: JacHacks demo event
+
+For the demo video the owner asked for a relatable event: JacHacks, the 24-hour hackathon for AI-native apps built with Jac and Jaseci, organised by their professor. The demo event became "JacHacks" (code `JACHAX`, which like every join code avoids easily confused characters such as 0, O, 1, I and L), and the 10 event personas were rewritten as hackers on its tracks, with openers and replies about their projects. Every rotation group still shares an interest with the owner's demo account.
+
+Existing demo accounts would have kept their old writing, because the server only created missing ones. `ensure_demo_people` now also updates each existing demo person once per server start (name, interests, answers, and their meaning when the answers changed). A test changes a persona, checks the account follows, and changes it back. The reset script's test moved to its own file to keep files under 60 lines.
+
+---
+
 ## What is left
 
 Everything that can be built and checked from the code is done. What remains needs a person, a phone or an account:
