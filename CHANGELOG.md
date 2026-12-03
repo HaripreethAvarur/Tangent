@@ -4,6 +4,12 @@ All notable changes to Tangent. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [2.4.2] - 2026-12-03: JacHacks demo event
+
+### Changed
+- The online demo event is now **JacHacks** (code `JACHAX`, settings `DEMO_EVENT_CODE` and `DEMO_EVENT_NAME`), and its 10 demo attendees are hackers on its tracks (Agentic AI, Fintech, Social Impact, Best Jac Builder, Best Startup Idea, Content) who talk about their projects.
+- Demo people now follow changes to `personas.json`: existing accounts get the new name, interests and answers when the server starts, so nobody has to delete them.
+
 ## [2.4.1] - 2026-12-03: one buzz at a time
 
 ### Fixed

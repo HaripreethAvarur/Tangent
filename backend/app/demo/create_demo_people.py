@@ -4,9 +4,9 @@ written answers (matched by meaning) and, on campus, a short matching distance s
 import secrets  # a random password that is never stored or shown
 from datetime import UTC, datetime  # to stamp the new account
 
-from sqlalchemy import insert, select  # the SQL commands we need
+from sqlalchemy import insert, select, update  # the SQL commands we need
 
-from app.about.save_answers import save_answers, work_out_meaning  # answers and their meaning
+from app.about.save_answers import read_answers, save_answers, work_out_meaning  # answers and their meaning
 from app.database.connection import database_engine  # the shared database engine
 from app.database.tables.demo_person_table import demo_people_table  # which accounts are demo people
 from app.database.tables.user_table import users_table  # accounts
@@ -37,10 +37,26 @@ def create_demo_person(persona: dict) -> int:
     return user_id
 
 
+def update_demo_person(user_id: int, persona: dict) -> None:
+    """Bring an existing demo person in line with personas.json (name, interests, answers), after the file changed."""
+    with database_engine.begin() as connection:
+        connection.execute(update(users_table).where(users_table.c.id == user_id).values(
+            first_name=persona["first_name"] + DEMO_NAME_SUFFIX, interest_tags=",".join(persona["tags"])))
+    if read_answers(user_id) != persona["answers"]:
+        save_answers(user_id, persona["answers"])
+        work_out_meaning(user_id)  # their new writing is matched by meaning too
+
+
+up_to_date_keys: set[str] = set()  # personas already checked since the server started
+
+
 def ensure_demo_people() -> dict[str, int]:
-    """Make sure every persona has an account (for example after all accounts were deleted). Returns their ids."""
+    """Make sure every persona has an up to date account (for example after all accounts were deleted). Returns their ids."""
     user_ids = demo_user_ids()
     for persona in PERSONAS:
         if persona["key"] not in user_ids:
             user_ids[persona["key"]] = create_demo_person(persona)
+        elif persona["key"] not in up_to_date_keys:
+            update_demo_person(user_ids[persona["key"]], persona)
+        up_to_date_keys.add(persona["key"])
     return user_ids

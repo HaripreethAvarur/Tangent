@@ -5,7 +5,7 @@ An **alpha test** is the first real-world test, run by the team itself before ou
 What to test:
 
 1. **North Campus walk:** walk to five buildings and get buzzed at each one.
-2. **Online event:** join the event `MEETUP` and match with demo attendees from anywhere.
+2. **Online event:** join **JacHacks** (code `JACHAX`) and match with demo hackers from anywhere.
 3. **A real friend in another city:** you and a teammate create an online event, match, chat and become friends.
 4. **Writing in your own words:** questions, your own topics and speaking instead of typing.
 
@@ -44,26 +44,26 @@ At each building:
 
 If no buzz comes: check that the radar card says "Live nearby", walk closer to the entrance (GPS indoors can be 30 to 50 m off), and check that you share at least one interest. The same person buzzes you at most once every 24 hours.
 
-## Test 2: Online event `MEETUP`
+## Test 2: Online event JacHacks (`JACHAX`)
 
-From anywhere (home is fine):
+JacHacks is a 24-hour hackathon for AI-native apps built with Jac and Jaseci. The demo event recreates it online, from anywhere (home is fine):
 
-1. Events tab, **Join an event**, code `MEETUP`. The card says it is an online event.
-2. Ten demo attendees take turns being online, about three at a time, changing every 4 minutes. Buzzes arrive one after another and say "Someone at your online event", never a distance.
-3. Say yes, chat, add friends, as above.
+1. Events tab, **Join an event**, code `JACHAX`. The card says "JacHacks" and that it is an online event.
+2. Ten demo hackers take turns being online, about three at a time, changing every 4 minutes. Buzzes arrive one at a time and say "Someone at your online event", never a distance.
+3. Say yes, chat about your projects, add friends, as above.
 
-| Attendee | Personality | Interests |
+| Hacker | Track and project | Interests |
 |---|---|---|
-| Maya | Robotics PhD, dry humour | robotics, AI and machine learning, coffee, running |
-| Arjun | Food-waste startup founder | startups, cricket, AI and machine learning, travel |
-| Sofia | Film student, shoots on film | film, photography, art, reading |
-| Jordan | Youth basketball coach | basketball, volunteering, music, cooking |
-| Priya | Open source maintainer, blitz chess | open source, chess, coffee, reading |
-| Leo | Home chef and guitarist | cooking, music, travel, soccer |
-| Hana | Trail runner and photographer | hiking, photography, travel, running |
-| Marcus | Indie game developer, esports caster | gaming, film, music, startups |
-| Elena | Climate and wetlands researcher | volunteering, hiking, reading, AI and machine learning |
-| Kenji | Jazz, chess and quiet cafes | chess, music, art, coffee |
+| Maya | Agentic AI: a research assistant built from Jac walkers | AI and machine learning, robotics, coffee, open source |
+| Arjun | Fintech: a fraud detection agent that explains every flag | startups, AI and machine learning, cricket, travel |
+| Sofia | Content: the JacHacks recap video and blog | film, photography, art, reading |
+| Jordan | Social Impact: a mental health check-in agent | volunteering, basketball, music, coffee |
+| Priya | Best Jac Builder: an editor extension for Jac | open source, chess, coffee, reading |
+| Leo | Social Impact: cutting restaurant food waste | cooking, music, travel, startups |
+| Hana | Social Impact: a clinic triage helper | hiking, running, volunteering, reading |
+| Marcus | Best Startup Idea: an AI study planner | gaming, startups, music, film |
+| Elena | Social Impact: wetland monitoring agents | volunteering, hiking, reading, AI and machine learning |
+| Kenji | Agentic AI: a recursive task solver | chess, music, open source, coffee |
 
 Leave the event before the North Campus walk.
 

@@ -72,7 +72,8 @@ CHAT_MESSAGES_PER_MINUTE: int = 30  # per person, stops message flooding
 # Alpha testing: demo people who live on the server (see docs/ALPHA_TEST.md). Off unless switched on.
 DEMO_PEOPLE_ENABLED: bool = os.environ.get("DEMO_PEOPLE_ENABLED", "false") == "true"
 DEMO_EVERY_SECONDS: int = 10  # how often demo people refresh their position, answer buzzes and reply in chat
-DEMO_EVENT_CODE: str = os.environ.get("DEMO_EVENT_CODE", "MEETUP")  # the online demo event anyone can join
+DEMO_EVENT_CODE: str = os.environ.get("DEMO_EVENT_CODE", "JACHAX")  # the online demo event anyone can join
+DEMO_EVENT_NAME: str = os.environ.get("DEMO_EVENT_NAME", "JacHacks")  # its name, as attendees see it
 DEMO_CAMPUS_RADIUS_METERS: int = 120  # demo people on campus match only this close, so each building buzzes on its own
 DEMO_NAME_SUFFIX: str = os.environ.get("DEMO_NAME_SUFFIX", " (demo)")  # shown after their first name, so nobody is fooled
 
