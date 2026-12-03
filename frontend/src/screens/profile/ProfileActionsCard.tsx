@@ -4,7 +4,7 @@ import { NavigationProp, ParamListBase, useNavigation } from "@react-navigation/
 import { Alert, Linking, Share, StyleSheet } from "react-native"; // building blocks
 
 import { Card } from "../../components/ui/Card"; // the panel
-import { ListRow } from "../../components/ui/ListRow"; // one action per row
+import { SettingsRow } from "../../components/ui/SettingsRow"; // one action per row, with an icon
 import { useAuth } from "../../context/AuthContext"; // the token
 import { exportMyData, getSourceCode } from "../../server_calls/account_calls"; // export and source
 import { problemMessage } from "../../server_calls/problem_message"; // readable errors
@@ -28,12 +28,12 @@ export function ProfileActionsCard() {
 
   return (
     <Card style={styles.card}>
-      <ListRow name="About you" subtitle="Answer in your own words for better matches" onPress={() => navigation.navigate("AboutYou")} />
-      <ListRow name="Matching preferences" subtitle="Discovery distance and quiet hours" onPress={() => navigation.navigate("MatchingPreferences")} />
-      <ListRow name="Download my data" subtitle="Everything the server keeps about you, as a file" onPress={downloadMyData} />
-      <ListRow name="Blocked people" subtitle="See and unblock the people you blocked" onPress={() => navigation.navigate("BlockedPeople")} />
-      <ListRow name="Source code" subtitle="Tangent is open source (AGPL-3.0). See exactly what it does." onPress={openSourceCode} />
-      <ListRow name="Delete my account" subtitle="Removes your account, matches, chats and friends" onPress={() => navigation.navigate("DeleteAccount")} />
+      <SettingsRow icon="chatbubble-ellipses-outline" title="About you" subtitle="Answer in your own words for better matches" onPress={() => navigation.navigate("AboutYou")} />
+      <SettingsRow icon="options-outline" title="Matching preferences" subtitle="Discovery distance and quiet hours" onPress={() => navigation.navigate("MatchingPreferences")} />
+      <SettingsRow icon="download-outline" title="Download my data" subtitle="Everything the server keeps about you, as a file" onPress={downloadMyData} />
+      <SettingsRow icon="ban-outline" title="Blocked people" subtitle="See and unblock the people you blocked" onPress={() => navigation.navigate("BlockedPeople")} />
+      <SettingsRow icon="code-slash-outline" title="Source code" subtitle="Tangent is open source (AGPL-3.0). See exactly what it does." onPress={openSourceCode} />
+      <SettingsRow icon="trash-outline" title="Delete my account" isDanger subtitle="Removes your account, matches, chats and friends" onPress={() => navigation.navigate("DeleteAccount")} />
     </Card>
   );
 }
