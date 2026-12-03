@@ -12,3 +12,9 @@ ABOUT_QUESTIONS: list[dict[str, str]] = [
 ]
 
 QUESTION_KEYS: set[str] = {question["key"] for question in ABOUT_QUESTIONS}  # for checking what people send
+OWN_TOPIC_PREFIX = "topic:"  # a topic someone added is stored as "topic:<their title>": their answer
+
+
+def own_topic_title(key: str) -> str | None:
+    """The title of a topic someone added themselves, or None for one of the fixed questions."""
+    return key[len(OWN_TOPIC_PREFIX):].strip() if key.startswith(OWN_TOPIC_PREFIX) else None

@@ -46,6 +46,11 @@ Tangent's whole point is meeting people nearby, so it handles sensitive data: wh
 - Pausing discovery deletes the position at once: `tests/test_scalability_and_sessions.py::test_paused_discovery_means_no_match`
 - Only rough distance labels exist: `tangent_core/tests/test_distance_in_meters.py::test_distance_buckets`
 - Event attendees and campus users never mix: `tests/test_events.py::test_attendees_match_across_the_venue_but_not_with_outsiders`
+- In an online event nobody sees any distance, only "at your online event": `tests/test_online_events.py::test_online_event_attendees_match_far_apart_without_a_distance`
+- People outside an online event never match its attendees: `tests/test_online_events.py::test_people_outside_an_online_event_never_match_its_attendees`
+
+**Demo people are never passed off as real**
+- When a server runs demo people for alpha testing, their first name always ends in "(demo)": `tests/test_demo_people.py::test_a_campus_demo_person_buzzes_at_their_building_says_yes_chats_and_accepts_friends`
 
 **Chats are private to the two people**
 - Strangers cannot read or send: `tests/test_chat_access.py::test_stranger_cannot_read_or_send`

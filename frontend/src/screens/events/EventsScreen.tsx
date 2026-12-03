@@ -41,7 +41,7 @@ export function EventsScreen() {
       ) : (
         <JoinOrCreateEvent problem={problem}
           onJoin={(code) => change(() => joinEvent(loginToken, code))}
-          onCreate={(name, days) => change(() => createEvent(loginToken, name, days))} />
+          onCreate={(name, days, isOnline) => change(() => createEvent(loginToken, name, days, isOnline))} />
       )}
     </Screen>
   );

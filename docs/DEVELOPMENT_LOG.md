@@ -671,6 +671,35 @@ Make sure nothing is wrong anywhere before the final hand in: every test, every 
 
 ---
 
+## Version 2.4: alpha test, online events, your own topics
+
+### Goal
+Test Tangent in the real world before outside users (an alpha test, run by the team). Nobody else uses the app yet, so the server needed believable people to meet: on North Campus, at an event, and a real teammate in another city. The owner also wanted more room to write about themselves, and a way to speak instead of type.
+
+### Decisions (asked and answered)
+- **Teammate in another city:** connections normally need two people near each other. Chosen: **online events** (a switch when creating an event), a real feature for virtual and hybrid conferences that also lets the team test from anywhere.
+- **Delete all accounts:** yes, everything, through a script run from a Mac (the cluster cannot reach the database), with a typed confirmation.
+- **Demo chat replies:** written lines in each personality's voice. A language model that writes replies does not fit in Render's free 512 MB, and a free API tier would send people's messages to another company.
+- **Microphone:** the keyboard's own microphone, with a tip on screen. A custom microphone button needs a native module Expo Go does not include.
+- Demo people are always labelled "(demo)", so the app never passes them off as real people.
+
+### What was built
+- **Own topics:** stored next to the fixed answers as `"topic:<title>": answer`, so the API and the database did not change shape. Up to `MAX_OWN_TOPICS` (5), titles up to 60 characters, checked by the request shape. The app splits them out for editing (`own_topics.ts`, `OwnTopicsEditor.tsx`).
+- **Long writing:** the model reads at most about 200 words at once, so a long answer was cut short. Now each answer (with its topic title) is cut into pieces of 120 words and the meanings are averaged. Checked with the real model: related writing scored 0.37 and unrelated 0.10 to 0.21 (threshold 0.32).
+- **Online events:** a separate `online_events` table, so existing databases get it from `create_all` without a migration. `app/matching/candidates.py` chooses between the nearby search and "every attendee with the app open"; the stored distance label becomes "at your online event".
+- **Demo people (`app/demo/`):** `personas.json` holds 15 personalities (interests, answers including an own topic, an opening line, six replies and a goodbye). Every 10 seconds the server makes sure they exist (so they come back after a reset), keeps the `MEETUP` event running, refreshes their positions, says yes to buzzes and friend requests, and sends the next chat line when the other person has written. They use the same functions a phone's requests use. Event personas take turns, a third at a time, every 4 minutes, so buzzes arrive one by one. Campus personas match only within 120 m (buildings like the Duderstadt Center and Art & Architecture are only about 185 m apart). Building coordinates came from a campus map site and are linked in the guide to check.
+- `scripts/delete_all_accounts.py`, `docs/ALPHA_TEST.md`, three new privacy promises with tests.
+
+### Problems and what was done
+1. **A test passed by luck:** which event personas are online depends on the minute, so a guest with only "chess" would match about two times in three. The guest now has interests that every group shares.
+2. **Two tests used the same test coordinates**, so leftover test users from one test were matched in another. The new test got its own spot.
+3. **The demo event code** was first `ALPHA1`, but join codes avoid L and 1 because they are easy to misread. It is `MEETUP`.
+
+### Result
+- Backend: 99 tests (10 new) on SQLite and PostgreSQL, ruff clean. App: typecheck, ESLint and 22 tests pass.
+
+---
+
 ## What is left
 
 Everything that can be built and checked from the code is done. What remains needs a person, a phone or an account:

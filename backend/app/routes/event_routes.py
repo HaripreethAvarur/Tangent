@@ -12,7 +12,7 @@ event_router = APIRouter()  # holds the event routes
 @event_router.post("/events")
 def make_event(body: CreateEventRequest, user_id: int = Depends(current_user_id)) -> Event:
     """Create an event; the creator is put in it and gets the join code to share."""
-    return Event(**create_event(user_id, body.name, body.duration_days))
+    return Event(**create_event(user_id, body.name, body.duration_days, body.is_online))
 
 
 @event_router.post("/events/join")

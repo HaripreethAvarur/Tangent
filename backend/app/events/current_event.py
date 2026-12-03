@@ -6,6 +6,7 @@ from sqlalchemy import Connection, func, select  # an open connection and query 
 
 from app.database.tables.event_membership_table import event_memberships_table  # who is in which event
 from app.database.tables.event_table import events_table  # event details
+from app.database.tables.online_event_table import online_events_table  # events without a distance limit
 
 
 def current_event_ids(connection: Connection, user_ids: list[int]) -> dict[int, int | None]:
@@ -18,10 +19,15 @@ def current_event_ids(connection: Connection, user_ids: list[int]) -> dict[int, 
 
 
 def describe_event(connection: Connection, event_id: int) -> dict:
-    """{id, name, join_code, ends_at, attendee_count}. Never a list of who is there."""
+    """{id, name, join_code, ends_at, attendee_count, is_online}. Never a list of who is there."""
     event_row = connection.execute(select(events_table).where(events_table.c.id == event_id)).one()
     attendee_count = connection.execute(select(func.count()).select_from(event_memberships_table)
                                         .where(event_memberships_table.c.event_id == event_id)).scalar()
     ends_at = event_row.ends_at if event_row.ends_at.tzinfo else event_row.ends_at.replace(tzinfo=UTC)
     return {"id": event_row.id, "name": event_row.name, "join_code": event_row.join_code,
-            "ends_at": ends_at, "attendee_count": attendee_count}
+            "ends_at": ends_at, "attendee_count": attendee_count, "is_online": is_online_event(connection, event_id)}
+
+
+def is_online_event(connection: Connection, event_id: int) -> bool:
+    """True when everyone in this event can match, wherever they are."""
+    return connection.execute(select(online_events_table.c.event_id).where(online_events_table.c.event_id == event_id)).first() is not None

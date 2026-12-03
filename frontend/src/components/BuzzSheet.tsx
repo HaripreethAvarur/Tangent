@@ -8,7 +8,7 @@ import { AccessibilityInfo, StyleSheet, Text } from "react-native"; // building 
 import { useAuth } from "../context/AuthContext"; // token
 import { useUpdates } from "../context/UpdatesContext"; // the current buzz
 import { t } from "../i18n/t"; // translations
-import { answerMatch } from "../server_calls/match_calls"; // yes or no
+import { answerMatch, ONLINE_EVENT_LABEL } from "../server_calls/match_calls"; // yes or no, and the online event label
 import { problemMessage } from "../server_calls/problem_message"; // readable errors
 import { colors, gradients, spacing, typography } from "../theme/theme"; // design system
 import { BottomSheet } from "./BottomSheet"; // slide-up card
@@ -41,7 +41,7 @@ export function BuzzSheet() {
   return (
     <BottomSheet isVisible onDismiss={close}>
       <LinearGradient colors={gradients.buzz} style={styles.icon}><Ionicons name="sparkles" size={30} color={colors.white} /></LinearGradient>
-      <Text style={styles.distance}>{t("buzz.someone", { distance: currentBuzz.distance_bucket })}</Text>
+      <Text style={styles.distance}>{t("buzz.someone", { distance: currentBuzz.distance_bucket === ONLINE_EVENT_LABEL ? t("buzz.atOnlineEvent") : currentBuzz.distance_bucket })}</Text>
       <Text style={styles.title}>{currentBuzz.matched_by === "answers" ? t("buzz.byAnswers") : count === 1 ? t("buzz.sharesOne") : t("buzz.sharesMany", { count })}</Text>
       <Text style={styles.body}>{note ?? t("buzz.question")}</Text>
       {note ? <Button title={t("buzz.gotIt")} variant="secondary" onPress={close} /> : (
