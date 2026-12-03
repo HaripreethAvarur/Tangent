@@ -43,10 +43,10 @@ export function Screen({ title, subtitle, right, children, onRefresh, isRefreshi
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },
+  content: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.xxl, gap: spacing.lg },
   fill: { flex: 1 },
-  header: { flexDirection: "row", alignItems: "center", marginTop: spacing.sm },
+  header: { flexDirection: "row", alignItems: "center", marginTop: spacing.sm, gap: spacing.md },
   headerText: { flex: 1 },
   title: { ...typography.title, color: colors.text },
-  subtitle: { ...typography.body, color: colors.textMuted, marginTop: 2 },
+  subtitle: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs },
 });

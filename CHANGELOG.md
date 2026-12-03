@@ -4,6 +4,18 @@ All notable changes to Tangent. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-03: polish and safer discovery switch
+
+### Changed
+- **New look:** a deeper violet palette, a dark night gradient on the welcome screen and the radar card, larger screen titles, rounder corners and a thin edge on cards. The tab bar highlights the current tab, buttons shrink slightly when pressed and wrap long titles, and small buttons are at least 44 points tall.
+- **Radar card:** a live status pill (Live nearby, Starting, Paused, Connection issue, Location access) read out by screen readers. The radar pulses only while a location has actually reached the server and the screen is visible.
+- Sheets scroll on small phones and respect reduce motion; the welcome screen scrolls too.
+
+### Fixed
+- Pausing discovery while a location was still being sent could leave that location on the server. Pausing now stops sends at once, waits for a send already on its way, and then deletes the location. A GPS reading that arrives after a pause is never sent.
+- Discovery starts paused until the remembered switch has loaded, the switch is locked while it saves, and location permission is checked again when coming back from Settings.
+- If loading a new connection failed, the reveal could open empty; it now tries again on the next check.
+
 ## [2.3.0] - 2026-12-01: matching by meaning
 
 ### Added
